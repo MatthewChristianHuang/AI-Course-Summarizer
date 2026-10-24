@@ -11,6 +11,30 @@ connect to or create a MongoDB database.
 python -m pip install -r requirements.txt
 ```
 
+### Install Ollama on Windows
+
+Ollama is the local app that runs an AI model on your computer. The model is
+downloaded separately after Ollama is installed.
+
+1. Go to the [official Ollama for Windows download page](https://ollama.com/download/windows)
+   and download and run the installer.
+2. Open a new PowerShell window and download the default model:
+
+   ```powershell
+   ollama pull llama3.1
+   ```
+
+   The model download can take a while and uses several gigabytes of disk space.
+3. Confirm it is installed:
+
+   ```powershell
+   ollama list
+   ```
+
+Ollama normally runs in the background after installation. Keep it running while
+using the app; then start the app with the command below. If PowerShell says
+`ollama` is not recognized, finish the installation and open a new terminal.
+
 ## Run the web app
 
 Start the development app on this computer:
@@ -23,10 +47,10 @@ Open `http://127.0.0.1:5000`. The app uses a local demo role selector with
 these identities:
 
 - **Demo Lecturer** and **Demo Lecturer 2** can upload lectures, manage their
-  assigned course areas, move their unassigned lecture summaries into a course,
+  assigned courses, move their unassigned lecture summaries into a course,
   and generate course aggregations.
-- **Demo Administrator** can create school and course areas, assign demo
-  lecturers, view course areas without editing them, and regenerate a school
+- **Demo Administrator** can create schools and courses, assign demo
+  lecturers, view courses without editing them, and regenerate a school
   aggregation.
 
 This is a single-machine prototype, **not a secure multi-user service**. The
@@ -56,7 +80,7 @@ development only.
 
 1. Select a demo lecturer identity.
 2. Upload a PDF, `.pptx`, `.docx`, `.txt`, or supported image file.
-3. Select an assigned course area, or save it to the personal library and move
+3. Select an assigned course, or save it to the personal library and move
    it into an assigned course later.
 4. Keep the learning outcomes generated from the lecture or provide them
    manually, one per line.
@@ -64,7 +88,7 @@ development only.
    include the course description, lecture summary, learning outcomes, topics
    and subtopics, Bloom level, a heuristic Bloom-alignment note, and source
    evidence in the JSON.
-6. Generate or regenerate a course aggregation from the course area. The
+6. Generate or regenerate a course aggregation from the course. The
    course JSON follows the
    [`course_summary.schema.json`](./schema/course_summary.schema.json) schema.
 
@@ -79,9 +103,9 @@ in [Optional free OpenRouter API](#optional-free-openrouter-api).
 1. Select **Demo Administrator**.
 2. Create a school area with university name, school name, and optional school
    learning outcomes.
-3. Create course areas inside the school with a course code, description, and
+3. Create courses inside the school with a course code, description, and
    one or more assigned demo lecturers.
-4. View each course area without editing it.
+4. View each course without editing it.
 5. Regenerate the school PDF/JSON at any time. School JSON follows the
    [`school_summary.schema.json`](./schema/school_summary.schema.json) schema
    and includes the Bloom distribution.

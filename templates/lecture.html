@@ -20,7 +20,7 @@
 
 {% if not course and courses %}
 <section class="panel compact-panel">
-  <div class="section-heading"><div><p class="eyebrow">COURSE AREA</p><h2>Move this lecture into a course</h2></div></div>
+  <div class="section-heading"><div><p class="eyebrow">COURSE</p><h2>Move this lecture into a course</h2></div></div>
   <form method="post" action="{{ url_for('move_lecture', lecture_id=lecture._id) }}" class="inline-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <label for="course_id">Course</label>

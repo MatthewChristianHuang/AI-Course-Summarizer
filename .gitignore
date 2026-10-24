@@ -5,6 +5,7 @@ SampleSlides/
 # Python runtime artifacts.
 __pycache__/
 *.py[cod]
+tests/__pycache__/
 
 # Local environment and editor files.
 .venv/

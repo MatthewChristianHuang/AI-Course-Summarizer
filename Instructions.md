@@ -25,14 +25,15 @@ A university administrator should be able to:
 1. Create an area where all courses belonging to a school can be put in
 2. Put in courses into the area
 3. Generate a pdf containing, univeristy name, school name, date created, learning outcomes, bloom levels and alignment, and course names
-4. Create a new area for a new course and put it into the school's area
-5. Assign the new course area to a lecturer, so that they can upload their lecture slides.
+4. Create a new course and put it into the school's area
+5. Assign the new course to a lecturer, so that they can upload their lecture slides.
 6. Regenerate the pdf output whenever
-7. View into individual course area without editing them 
+7. View individual courses without editing them
 
 
 #Technical Stack
 
+HTML (for now)
 Python Flask
 MongoDB
 

@@ -375,7 +375,7 @@ def create_app(data_dir: Path | None = None) -> Flask:
             {"summary": None, "learning_outcomes": [], "topics": []},
         )
         store.add_node(course)
-        flash(f"Created course area: {code} {name}.", "success")
+        flash(f"Created course: {code} {name}.", "success")
         return redirect(url_for("course_detail", course_id=course["_id"]))
 
     @app.get("/courses/<course_id>")

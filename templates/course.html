@@ -6,7 +6,7 @@
   <span>{{ course.code }}</span>
 </nav>
 <section class="hero detail-hero">
-  <div><p class="eyebrow">COURSE AREA · {{ course.code }}</p><h1>{{ course.name }}</h1><p class="hero-copy">{{ course.metadata.description }}</p>
+  <div><p class="eyebrow">COURSE · {{ course.code }}</p><h1>{{ course.name }}</h1><p class="hero-copy">{{ course.metadata.description }}</p>
     <p class="muted small">Assigned to: {% for user_id in course.assigned_user_ids %}{{ user_name(user_id) }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
   </div>
   <div class="hero-actions">
@@ -23,7 +23,7 @@
 {% if not is_admin and movable_lectures %}
 <section class="panel compact-panel">
   <div class="section-heading"><div><p class="eyebrow">PERSONAL LIBRARY</p><h2>Add an existing lecture</h2></div></div>
-  <p class="muted">Move one of your unassigned lecture summaries into this course area.</p>
+  <p class="muted">Move one of your unassigned lecture summaries into this course.</p>
   <form method="post" action="{{ url_for('move_lecture', lecture_id=movable_lectures[0]._id) }}" class="inline-form" id="move-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <label for="move_lecture_id">Lecture</label>
