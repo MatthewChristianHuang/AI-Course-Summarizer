@@ -1,5 +1,6 @@
 # Local app state can contain original lecture documents and generated reports.
 app_data/
+SampleSlides/
 
 # Python runtime artifacts.
 __pycache__/
