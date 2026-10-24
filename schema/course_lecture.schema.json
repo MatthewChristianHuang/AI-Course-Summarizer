@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Course lecture outline",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "course_title",
+    "course_code",
+    "lecture_no",
+    "learning_outcomes",
+    "topics",
+    "bloom_level",
+    "provenance"
+  ],
+  "properties": {
+    "source_document": {
+      "type": "string"
+    },
+    "course_title": {
+      "type": ["string", "null"]
+    },
+    "course_code": {
+      "type": ["string", "null"]
+    },
+    "lecture_no": {
+      "type": ["integer", "string", "null"]
+    },
+    "learning_outcomes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "topics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["topic", "subtopics"],
+        "properties": {
+          "topic": {
+            "type": "string"
+          },
+          "subtopics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "bloom_level": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "bloom_description"],
+      "properties": {
+        "level": {
+          "type": ["string", "null"]
+        },
+        "bloom_description": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "provenance": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["field", "status", "evidence"],
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["explicit", "inferred", "unknown"]
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["source", "quote"],
+              "properties": {
+                "source": {
+                  "type": "string"
+                },
+                "quote": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

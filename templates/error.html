@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · Course Summarizer{% endblock %}
+{% block content %}
+<section class="empty-state error-state">
+  <span class="eyebrow">REQUEST COULD NOT BE COMPLETED</span>
+  <h1>{{ title }}</h1>
+  <p>{{ message }}</p>
+  <a class="button" href="{{ url_for('dashboard') }}">Return to workspace</a>
+</section>
+{% endblock %}

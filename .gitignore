@@ -1,0 +1,14 @@
+# Local app state can contain original lecture documents and generated reports.
+app_data/
+
+# Python runtime artifacts.
+__pycache__/
+*.py[cod]
+
+# Local environment and editor files.
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+.vscode/

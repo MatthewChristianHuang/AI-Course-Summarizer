@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}{{ lecture.name }} · Course Summarizer{% endblock %}
+{% block content %}
+<nav class="breadcrumbs"><a href="{{ url_for('dashboard') }}">Workspace</a><span>/</span>
+  {% if course %}<a href="{{ url_for('course_detail', course_id=course._id) }}">{{ course.name }}</a><span>/</span>{% endif %}
+  <span>Lecture summary</span>
+</nav>
+{% set data = lecture.parsed_data %}
+{% set outline = data.lecture_outline %}
+<section class="hero detail-hero">
+  <div><p class="eyebrow">LECTURE SUMMARY</p><h1>{{ lecture.name }}</h1>
+    <p class="hero-copy">{{ lecture.metadata.source_filename }} · {{ lecture.created_at[:10] }}</p>
+    {% if course %}<p class="muted small">{{ course.code }} · {{ course.name }}</p>{% else %}<p class="muted small">Personal library · not assigned to a course</p>{% endif %}
+  </div>
+  <div class="hero-actions">
+    <a class="button button-outline" href="{{ url_for('download_pdf', node_id=lecture._id) }}">Download PDF</a>
+    <a class="button button-quiet" href="{{ url_for('download_json', node_id=lecture._id) }}">Course JSON</a>
+  </div>
+</section>
+
+{% if not course and courses %}
+<section class="panel compact-panel">
+  <div class="section-heading"><div><p class="eyebrow">COURSE AREA</p><h2>Move this lecture into a course</h2></div></div>
+  <form method="post" action="{{ url_for('move_lecture', lecture_id=lecture._id) }}" class="inline-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="course_id">Course</label>
+    <select id="course_id" name="course_id" required>
+      {% for item in courses %}<option value="{{ item._id }}">{{ item.code }} · {{ item.name }}</option>{% endfor %}
+    </select>
+    <button class="button" type="submit">Move lecture</button>
+  </form>
+</section>
+{% endif %}
+
+<div class="report-grid">
+  <section class="panel report-main">
+    <p class="eyebrow">LECTURE {{ outline.lecture_no or lecture.metadata.sequence_number }}</p>
+    <h2>{{ outline.course_title or lecture.name }}</h2>
+    <p class="muted">{{ outline.course_code or 'Course code not stated' }}</p>
+    <h3>Lecture summary</h3>
+    <p>{{ data.summary }}</p>
+    <h3>Learning outcomes</h3>
+    {% if data.learning_outcomes %}
+    <ul>{% for outcome in data.learning_outcomes %}<li>{{ outcome }}</li>{% endfor %}</ul>
+    {% else %}<p class="muted">No learning outcomes were established.</p>{% endif %}
+    <h3>Topics and subtopics</h3>
+    {% if data.topics %}
+    {% for topic in data.topics %}
+    <div class="topic-item"><strong>{{ topic.topic_name }}</strong>
+      {% if topic.subtopics %}<ul>{% for subtopic in topic.subtopics %}<li>{{ subtopic }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    {% endfor %}
+    {% else %}<p class="muted">No topics were established.</p>{% endif %}
+  </section>
+  <aside class="panel report-side">
+    <p class="eyebrow">BLOOM’S TAXONOMY</p>
+    <h2>{{ data.bloom_level or 'Not determined' }}</h2>
+    <p>{{ outline.bloom_level.bloom_description or 'The source did not provide enough evidence.' }}</p>
+    <div class="alignment-box">
+      <span class="alignment-status {% if data.bloom_alignment.is_aligned %}status-good{% else %}status-review{% endif %}">
+        {% if data.bloom_alignment.is_aligned %}Heuristic: aligned{% else %}Review alignment{% endif %}
+      </span>
+      <p>{{ data.bloom_alignment.alignment_notes }}</p>
+    </div>
+  </aside>
+</div>
+
+{% if outline.provenance %}
+<section class="panel content-section">
+  <div class="section-heading"><div><p class="eyebrow">TRACEABILITY</p><h2>Source evidence</h2></div></div>
+  <div class="evidence-list">
+    {% for item in outline.provenance %}
+    <article><div class="evidence-label">{{ item.field }} <span class="tag tag-{{ item.status }}">{{ item.status }}</span></div>
+      {% for reference in item.evidence %}<blockquote>{{ reference.quote }}<cite>{{ reference.source }}</cite></blockquote>{% endfor %}
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}
