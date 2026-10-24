@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Course Aggregation Summary",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "course_title",
+    "course_code",
+    "course_description",
+    "total_lectures_aggregated",
+    "overall_learning_outcomes",
+    "course_topics",
+    "overall_bloom_alignment",
+    "lectures_included"
+  ],
+  "properties": {
+    "course_title": {
+      "type": "string"
+    },
+    "course_code": {
+      "type": "string"
+    },
+    "course_description": {
+      "type": "string"
+    },
+    "total_lectures_aggregated": {
+      "type": "integer"
+    },
+    "overall_learning_outcomes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "course_topics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["topic", "subtopics", "covered_in_lectures"],
+        "properties": {
+          "topic": {
+            "type": "string"
+          },
+          "subtopics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "covered_in_lectures": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    },
+    "overall_bloom_alignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primary_level", "is_aligned", "alignment_summary"],
+      "properties": {
+        "primary_level": {
+          "type": "string"
+        },
+        "is_aligned": {
+          "type": "boolean"
+        },
+        "alignment_summary": {
+          "type": "string"
+        }
+      }
+    },
+    "lectures_included": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["lecture_no", "source_document", "node_id"],
+        "properties": {
+          "lecture_no": {
+            "type": ["integer", "string"]
+          },
+          "source_document": {
+            "type": "string"
+          },
+          "node_id": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

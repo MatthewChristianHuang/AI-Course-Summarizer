@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · Course Summarizer{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">WORKSPACE</p>
+    <h1>{% if is_admin %}School overview{% else %}Your teaching workspace{% endif %}</h1>
+    <p class="hero-copy">
+      {% if is_admin %}
+      Organize courses under schools and review their curriculum-level summaries.
+      {% else %}
+      Turn a lecture file into an evidence-backed outline, then group lectures into a course.
+      {% endif %}
+    </p>
+  </div>
+  <div class="hero-stat">
+    <strong>{{ courses|length }}</strong>
+    <span>{% if courses|length == 1 %}course area{% else %}course areas{% endif %}</span>
+  </div>
+</section>
+
+{% if is_admin %}
+<section class="panel panel-accent">
+  <div class="section-heading">
+    <div><p class="eyebrow">ADMINISTRATOR</p><h2>Create a school area</h2></div>
+    <span class="step">01</span>
+  </div>
+  <form method="post" action="{{ url_for('create_school') }}" class="form-grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>University name<input name="university_name" required maxlength="160" placeholder="Example University"></label>
+    <label>School name<input name="name" required maxlength="160" placeholder="School of Computing"></label>
+    <label>School code <span class="optional">(optional)</span><input name="code" maxlength="40" placeholder="SCIS"></label>
+    <label class="span-all">School learning outcomes <span class="optional">(one per line)</span>
+      <textarea name="learning_outcomes" rows="3" placeholder="Graduates will be able to..."></textarea>
+    </label>
+    <div class="span-all form-actions"><button class="button" type="submit">Create school</button></div>
+  </form>
+</section>
+{% else %}
+<section class="panel panel-accent">
+  <div class="section-heading">
+    <div><p class="eyebrow">LECTURER</p><h2>Summarize a lecture</h2></div>
+    <span class="step">01</span>
+  </div>
+  <p class="muted">Supported files: PDF, PowerPoint, Word, UTF-8 text, and common image formats. A local Ollama model is used by default.</p>
+  <form method="post" action="{{ url_for('upload_lecture') }}" enctype="multipart/form-data" class="form-grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label class="span-all">Lecture file
+      <input type="file" name="file" required accept=".pdf,.pptx,.docx,.txt,.png,.jpg,.jpeg,.tif,.tiff,.bmp,.gif,.webp">
+    </label>
+    <label>Course area
+      <select name="course_id">
+        <option value="">Personal library — add to a course later</option>
+        {% for course in courses %}
+        <option value="{{ course._id }}">{{ course.code }} · {{ course.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Course description <span class="optional">(used if not assigned above)</span>
+      <input name="course_description" maxlength="500" placeholder="Optional description">
+    </label>
+    <fieldset class="span-all choice-field">
+      <legend>Learning outcomes</legend>
+      <label class="choice"><input type="radio" name="outcome_mode" value="generated" checked> Use outcomes generated from the lecture</label>
+      <label class="choice"><input type="radio" name="outcome_mode" value="manual"> Use outcomes I provide</label>
+      <label class="span-all">Your learning outcomes <span class="optional">(one per line; used when the second option is selected)</span>
+        <textarea name="manual_outcomes" rows="3" placeholder="Explain the central idea of..."></textarea>
+      </label>
+    </fieldset>
+    {% if config.get('LECTURE_LLM_PROVIDER', 'ollama') == 'openrouter' %}
+    <label class="consent span-all">
+      <input type="checkbox" name="allow_remote">
+      I confirm this lecture may be sent to the configured hosted provider.
+    </label>
+    <p class="privacy-note span-all">Hosted processing is off unless you check the box. Follow your institution’s data policy.</p>
+    {% endif %}
+    <div class="span-all form-actions">
+      <button class="button" type="submit">Generate lecture summary</button>
+      <span class="muted small">Processing time depends on the model and file.</span>
+    </div>
+  </form>
+</section>
+{% endif %}
+
+<section class="content-section">
+  <div class="section-heading">
+    <div><p class="eyebrow">SAVED AREAS</p><h2>{% if is_admin %}Schools{% else %}Courses{% endif %}</h2></div>
+  </div>
+  {% if is_admin %}
+    {% if schools %}
+    <div class="card-grid">
+      {% for school in schools %}
+      <article class="card">
+        <div class="card-topline"><span class="tag tag-school">SCHOOL</span><span class="muted">{{ school.code or 'No code' }}</span></div>
+        <h3><a href="{{ url_for('school_detail', school_id=school._id) }}">{{ school.name }}</a></h3>
+        <p>{{ school.metadata.university_name }}</p>
+        <div class="card-actions">
+          <a class="text-link" href="{{ url_for('school_detail', school_id=school._id) }}">Open school area →</a>
+          {% if school.generated_pdf_url %}<a class="text-link" href="{{ url_for('download_pdf', node_id=school._id) }}">School PDF</a>{% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state"><strong>No school areas yet</strong><span>Create a school above to start organizing courses.</span></div>
+    {% endif %}
+  {% else %}
+    {% if courses %}
+    <div class="card-grid">
+      {% for course in courses %}
+      <article class="card">
+        <div class="card-topline"><span class="tag tag-course">{{ course.code }}</span><span class="muted">{{ course.metadata.description }}</span></div>
+        <h3><a href="{{ url_for('course_detail', course_id=course._id) }}">{{ course.name }}</a></h3>
+        {% set ns = namespace(count=0) %}
+        {% for lecture in lectures %}{% if lecture.parent_id == course._id %}{% set ns.count = ns.count + 1 %}{% endif %}{% endfor %}
+        <p>{{ ns.count }} lecture{% if ns.count != 1 %}s{% endif %} in this area</p>
+        <div class="card-actions">
+          <a class="text-link" href="{{ url_for('course_detail', course_id=course._id) }}">Open course area →</a>
+          {% if course.generated_pdf_url %}<a class="text-link" href="{{ url_for('download_pdf', node_id=course._id) }}">Course PDF</a>{% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state"><strong>No assigned course areas</strong><span>Ask an administrator to create a school and assign a course to this demo lecturer.</span></div>
+    {% endif %}
+  {% endif %}
+</section>
+
+{% if not is_admin %}
+<section class="content-section">
+  <div class="section-heading">
+    <div><p class="eyebrow">LECTURE LIBRARY</p><h2>Recent lecture summaries</h2></div>
+  </div>
+  {% if lectures %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Lecture</th><th>Course</th><th>Bloom level</th><th>Generated</th><th></th></tr></thead>
+      <tbody>
+      {% for lecture in lectures|sort(attribute='created_at', reverse=true) %}
+      {% set parent = (courses|selectattr('_id', 'equalto', lecture.parent_id)|first) %}
+      <tr>
+        <td><a href="{{ url_for('lecture_detail', lecture_id=lecture._id) }}">{{ lecture.name }}</a><small>{{ lecture.metadata.source_filename }}</small></td>
+        <td>{% if parent %}<a href="{{ url_for('course_detail', course_id=parent._id) }}">{{ parent.code }} · {{ parent.name }}</a>{% else %}<span class="muted">Personal library</span>{% endif %}</td>
+        <td>{{ lecture.parsed_data.bloom_level or 'Not determined' }}</td>
+        <td>{{ lecture.created_at[:10] }}</td>
+        <td><a class="text-link" href="{{ url_for('download_pdf', node_id=lecture._id) }}">PDF ↓</a></td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><strong>Your library is empty</strong><span>Upload a lecture to create a persistent summary and PDF.</span></div>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

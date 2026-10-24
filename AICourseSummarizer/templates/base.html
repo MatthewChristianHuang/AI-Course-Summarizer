@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Course Summarizer{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('dashboard') }}">
+      <span class="brand-mark">CS</span>
+      <span>Course Summarizer<small>Lecture and curriculum insights</small></span>
+    </a>
+    <div class="topbar-right">
+      <div class="identity">
+        <span class="eyebrow">DEMO MODE · {{ current_user.role|upper }}</span>
+        <strong>{{ current_user.name }}</strong>
+      </div>
+      <form method="post" action="{{ url_for('switch_role') }}" class="role-switch">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label for="user_id" class="visually-hidden">Switch demo user</label>
+        <select id="user_id" name="user_id" aria-label="Switch demo user">
+          {% for user_id, user in demo_users.items() %}
+          <option value="{{ user_id }}" {% if session.get('user_id', 'demo-lecturer') == user_id %}selected{% endif %}>
+            {{ user.name }}
+          </option>
+          {% endfor %}
+        </select>
+        <button class="button button-small button-quiet" type="submit">Switch</button>
+      </form>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="flash-list" role="status">
+        {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    Local prototype · Data is stored on this machine · No MongoDB connection
+  </footer>
+</body>
+</html>

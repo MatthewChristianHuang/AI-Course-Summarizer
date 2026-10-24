@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "School Level Aggregation Summary",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "university_name",
+    "school_name",
+    "date_created",
+    "school_learning_outcomes",
+    "courses_overview",
+    "school_bloom_distribution"
+  ],
+  "properties": {
+    "university_name": {
+      "type": "string"
+    },
+    "school_name": {
+      "type": "string"
+    },
+    "date_created": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "school_learning_outcomes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "courses_overview": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["course_code", "course_title", "assigned_lecturer", "bloom_level", "is_bloom_aligned"],
+        "properties": {
+          "course_code": {
+            "type": "string"
+          },
+          "course_title": {
+            "type": "string"
+          },
+          "assigned_lecturer": {
+            "type": ["string", "null"]
+          },
+          "bloom_level": {
+            "type": "string"
+          },
+          "is_bloom_aligned": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "school_bloom_distribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["Remember", "Understand", "Apply", "Analyze", "Evaluate", "Create"],
+      "properties": {
+        "Remember": { "type": "integer" },
+        "Understand": { "type": "integer" },
+        "Apply": { "type": "integer" },
+        "Analyze": { "type": "integer" },
+        "Evaluate": { "type": "integer" },
+        "Create": { "type": "integer" }
+      }
+    }
+  }
+}
