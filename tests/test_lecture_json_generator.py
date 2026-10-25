@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from io import BytesIO
 from pathlib import Path
 import sys
 import tempfile
@@ -9,6 +10,7 @@ import unittest
 from unittest.mock import patch
 
 from backend_tools.LectureJsonGenerator import (
+    _generate_with_openrouter,
     generate_lecture_json,
     main,
     validate_generated_course,
@@ -16,7 +18,7 @@ from backend_tools.LectureJsonGenerator import (
 from backend_tools.normalizer import normalize_raw_ai_response
 
 
-def _valid_outline() -> dict[str, object]:
+def _valid_outline() -> dict[str, Any]:
     topics = [
         {
             "topic": f"Topic {index}",
@@ -66,6 +68,32 @@ def _valid_outline() -> dict[str, object]:
 
 
 class LectureJsonGeneratorTests(unittest.TestCase):
+    def test_openrouter_request_uses_api_key_as_bearer_token(self) -> None:
+        response_body = {
+            "choices": [
+                {
+                    "message": {
+                        "content": json.dumps(_valid_outline()),
+                    }
+                }
+            ]
+        }
+        with patch(
+            "backend_tools.LectureJsonGenerator.urlopen",
+            return_value=BytesIO(json.dumps(response_body).encode("utf-8")),
+        ) as urlopen:
+            _generate_with_openrouter(
+                {"paragraph:1": "Computer Science"},
+                model="openrouter/free",
+                api_key="test-key",
+                timeout=1,
+                max_input_characters=1000,
+                schema={},
+            )
+
+        request = urlopen.call_args.args[0]
+        self.assertEqual(request.get_header("Authorization"), "Bearer test-key")
+
     def test_cli_renders_course_outline_with_shared_report_renderer(self) -> None:
         outline = _valid_outline()
         with tempfile.TemporaryDirectory() as temporary_directory:
@@ -138,10 +166,14 @@ class LectureJsonGeneratorTests(unittest.TestCase):
                 encoding="utf-8",
             )
             with patch(
-                "backend_tools.LectureJsonGenerator._generate_with_ollama",
+                "backend_tools.LectureJsonGenerator._generate_with_openrouter",
                 return_value=outline,
             ):
-                result = generate_lecture_json(input_path)
+                result = generate_lecture_json(
+                    input_path,
+                    allow_remote=True,
+                    openrouter_api_key="test-key",
+                )
 
         self.assertEqual(
             result["learning_outcomes"],
@@ -202,10 +234,14 @@ class LectureJsonGeneratorTests(unittest.TestCase):
                 encoding="utf-8",
             )
             with patch(
-                "backend_tools.LectureJsonGenerator._generate_with_ollama",
+                "backend_tools.LectureJsonGenerator._generate_with_openrouter",
                 side_effect=response_for_attempt,
             ) as generate:
-                result = generate_lecture_json(input_path)
+                result = generate_lecture_json(
+                    input_path,
+                    allow_remote=True,
+                    openrouter_api_key="test-key",
+                )
 
         self.assertEqual(len(generate.call_args_list), 2)
         correction_prompt = generate.call_args_list[1].kwargs["correction_prompt"]
@@ -290,6 +326,37 @@ class LectureJsonGeneratorTests(unittest.TestCase):
         self.assertEqual(
             normalized["provenance"][0]["evidence"][0]["source"],
             "document:metadata",
+        )
+
+    def test_normalize_raw_ai_response_canonicalizes_bloom_aliases(self) -> None:
+        outline = _valid_outline()
+        outline["bloom_level"]["level"] = "Analysis"
+
+        normalized = normalize_raw_ai_response(json.dumps(outline))
+
+        self.assertEqual(normalized["bloom_level"]["level"], "Analyze")
+        self.assertEqual(
+            normalized["bloom_level"]["bloom_description"],
+            "Break information into parts and examine relationships or evidence.",
+        )
+
+    def test_normalize_raw_ai_response_marks_unknown_bloom_level_undetermined(self) -> None:
+        outline = _valid_outline()
+        outline["bloom_level"]["level"] = "Not explained"
+        normalized = normalize_raw_ai_response(json.dumps(outline))
+
+        self.assertIsNone(normalized["bloom_level"]["level"])
+        self.assertEqual(
+            next(
+                item
+                for item in normalized["provenance"]
+                if item["field"] == "bloom_level.level"
+            ),
+            {
+                "field": "bloom_level.level",
+                "status": "unknown",
+                "evidence": [],
+            },
         )
 
     def test_normalize_raw_ai_response_merges_duplicate_paths_and_page_aliases(self) -> None:
@@ -385,7 +452,7 @@ class LectureJsonGeneratorTests(unittest.TestCase):
             )
             debug_path = Path(temporary_directory) / "reports" / "model-output.json"
             with patch(
-                "backend_tools.LectureJsonGenerator._generate_with_ollama",
+                "backend_tools.LectureJsonGenerator._generate_with_openrouter",
                 side_effect=invalid_response,
             ):
                 with self.assertRaisesRegex(
@@ -394,13 +461,15 @@ class LectureJsonGeneratorTests(unittest.TestCase):
                 ) as error:
                     generate_lecture_json(
                         input_path,
+                        allow_remote=True,
+                        openrouter_api_key="test-key",
                         debug_output_path=debug_path,
                     )
 
             diagnostic = json.loads(debug_path.read_text(encoding="utf-8"))
 
         self.assertIn(str(debug_path), str(error.exception))
-        self.assertEqual(diagnostic["provider"], "ollama")
+        self.assertEqual(diagnostic["provider"], "openrouter")
         self.assertEqual(len(diagnostic["attempts"]), 2)
         for attempt in diagnostic["attempts"]:
             self.assertEqual(attempt["raw_response"], raw_response)

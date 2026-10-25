@@ -129,6 +129,27 @@ class LocalStore:
                     return updated
         raise KeyError(f"Node '{node_id}' was not found.")
 
+    def delete_nodes(self, node_ids: set[str]) -> list[dict[str, Any]]:
+        """Utility: Atomically remove a set of hierarchy nodes.
+
+        Input: Identifiers for nodes to delete.
+        Output: Removed node mappings; storage errors raise RuntimeError.
+        """
+        if not node_ids:
+            return []
+        with _STORE_LOCK:
+            data = self._read()
+            removed = [
+                node for node in data["nodes"] if node.get("_id") in node_ids
+            ]
+            if not removed:
+                return []
+            data["nodes"] = [
+                node for node in data["nodes"] if node.get("_id") not in node_ids
+            ]
+            self._write(data)
+            return removed
+
     def add_draft(self, draft_id: str, draft: dict[str, Any]) -> None:
         """Utility: Atomically save an upload draft.
 
@@ -174,6 +195,34 @@ class LocalStore:
                 self._draft_path(draft_id).unlink(missing_ok=True)
             except OSError as exc:
                 raise RuntimeError(f"Could not delete lecture draft: {exc}") from exc
+
+    def list_drafts(self) -> list[tuple[str, dict[str, Any]]]:
+        """Utility: Read all valid persisted upload drafts.
+
+        Input: None; reads JSON files from the draft directory.
+        Output: Draft identifier/mapping pairs; malformed files raise RuntimeError.
+        """
+        drafts: list[tuple[str, dict[str, Any]]] = []
+        with _STORE_LOCK:
+            try:
+                paths = list(self.drafts_dir.glob("*.json"))
+            except OSError as exc:
+                raise RuntimeError(f"Could not list lecture drafts: {exc}") from exc
+            for path in paths:
+                draft_id = path.stem
+                try:
+                    self._draft_path(draft_id)
+                    value = json.loads(path.read_text(encoding="utf-8"))
+                except (OSError, json.JSONDecodeError, ValueError) as exc:
+                    raise RuntimeError(
+                        f"Could not read lecture draft '{path.name}': {exc}"
+                    ) from exc
+                if not isinstance(value, dict):
+                    raise RuntimeError(
+                        f"Lecture draft '{path.name}' must contain a JSON object."
+                    )
+                drafts.append((draft_id, value))
+        return drafts
 
     def _draft_path(self, draft_id: str) -> Path:
         """Utility: Resolve a draft ID to its local JSON file.

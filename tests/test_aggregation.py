@@ -7,6 +7,7 @@ import unittest
 from unittest.mock import patch
 
 from backend_tools.aggregation import aggregate_course, aggregate_school, main
+from backend_tools.normalizer import canonical_bloom_level
 
 
 class AggregationTests(unittest.TestCase):
@@ -107,6 +108,30 @@ class AggregationTests(unittest.TestCase):
             },
         )
 
+    def test_course_aggregation_normalizes_bloom_level_aliases(self) -> None:
+        result = aggregate_course(
+            {
+                "schema_version": 1,
+                "course": {
+                    "course_code": "CS101",
+                    "course_title": "Programming Fundamentals",
+                    "course_description": "",
+                },
+                "lectures": [
+                    {**self.lecture_one, "bloom_level": "Understanding"},
+                    {**self.lecture_two, "bloom_level": "Analysis"},
+                ],
+            }
+        )
+
+        self.assertEqual(
+            result["overall_bloom_alignment"]["primary_level"],
+            "Analyze",
+        )
+        self.assertEqual(canonical_bloom_level("Knowledge"), "Remember")
+        self.assertEqual(canonical_bloom_level("Synthesis"), "Create")
+        self.assertIsNone(canonical_bloom_level("not a Bloom level"))
+
     def test_school_aggregation_accepts_course_reports_without_lecture_records(
         self,
     ) -> None:
@@ -129,7 +154,7 @@ class AggregationTests(unittest.TestCase):
                                 "Design robust programs",
                             ],
                             "overall_bloom_alignment": {
-                                "primary_level": "Understand",
+                                "primary_level": "Comprehension",
                                 "is_aligned": True,
                             },
                         },

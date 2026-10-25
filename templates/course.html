@@ -17,6 +17,12 @@
       <button class="button" type="submit">Generate course aggregation</button>
     </form>
     {% endif %}
+    {% if is_admin %}
+    <form method="post" action="{{ url_for('delete_course', course_id=course._id) }}" onsubmit="return confirm('Delete this course and all its lectures, reports, uploads, and course drafts? This cannot be undone.');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="button button-quiet" type="submit">Delete course and lectures</button>
+    </form>
+    {% endif %}
   </div>
 </section>
 
@@ -53,15 +59,22 @@
   <input id="lecture-search" type="search" placeholder="Search by title or lecture number" autocomplete="off">
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Lecture</th><th>Learning outcomes</th><th>Bloom</th><th></th></tr></thead>
+      <thead><tr><th>Lecture</th><th>Learning outcomes</th><th></th></tr></thead>
       <tbody>
       {% for lecture in lectures|sort(attribute='metadata.sequence_number') %}
       {% set lecture_title = lecture.parsed_data.lecture_title or lecture.parsed_data.lecture_outline.lecture_title or lecture.name %}
       <tr data-lecture-row data-search-text="{{ (lecture_title ~ ' ' ~ lecture.name ~ ' ' ~ lecture.metadata.source_filename)|lower }}">
         <td><a href="{{ url_for('lecture_detail', lecture_id=lecture._id) }}">{{ lecture_title }}</a><small>{{ lecture.name }} · {{ lecture.metadata.source_filename }}</small></td>
         <td>{{ lecture.parsed_data.learning_outcomes|length }}</td>
-        <td>{{ lecture.parsed_data.bloom_level or 'Not determined' }}</td>
-        <td><a class="text-link" href="{{ url_for('download_pdf', node_id=lecture._id) }}">PDF ↓</a></td>
+        <td>
+          <a class="text-link" href="{{ url_for('download_pdf', node_id=lecture._id) }}">PDF ↓</a>
+          {% if is_admin %}
+          <form method="post" action="{{ url_for('delete_lecture', lecture_id=lecture._id) }}" onsubmit="return confirm('Delete this lecture summary, its report, and its uploaded file? This cannot be undone.');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="text-link" type="submit">Delete</button>
+          </form>
+          {% endif %}
+        </td>
       </tr>
       {% endfor %}
       </tbody>

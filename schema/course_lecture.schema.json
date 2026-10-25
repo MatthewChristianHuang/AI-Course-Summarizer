@@ -4,9 +4,7 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "course_title",
     "lecture_title",
-    "course_code",
     "lecture_no",
     "learning_outcomes",
     "topics",
@@ -16,13 +14,7 @@
     "source_document": {
       "type": "string"
     },
-    "course_title": {
-      "type": ["string", "null"]
-    },
     "lecture_title": {
-      "type": ["string", "null"]
-    },
-    "course_code": {
       "type": ["string", "null"]
     },
     "lecture_no": {
@@ -59,7 +51,16 @@
       "required": ["level", "bloom_description"],
       "properties": {
         "level": {
-          "type": ["string", "null"]
+          "type": ["string", "null"],
+          "enum": [
+            "Remember",
+            "Understand",
+            "Apply",
+            "Analyze",
+            "Evaluate",
+            "Create",
+            null
+          ]
         },
         "bloom_description": {
           "type": ["string", "null"]

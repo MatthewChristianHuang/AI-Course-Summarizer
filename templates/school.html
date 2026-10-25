@@ -8,6 +8,10 @@
   </div>
   <div class="hero-actions">
     {% if school.generated_pdf_url %}<a class="button button-outline" href="{{ url_for('download_pdf', node_id=school._id) }}">Download school PDF</a><a class="button button-quiet" href="{{ url_for('download_json', node_id=school._id) }}">JSON</a>{% endif %}
+    <form method="post" action="{{ url_for('delete_school', school_id=school._id) }}" onsubmit="return confirm('Delete this school and all its courses, lectures, reports, uploads, and course drafts? This cannot be undone.');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="button button-quiet" type="submit">Delete school and all data</button>
+    </form>
   </div>
 </section>
 
@@ -45,6 +49,10 @@
       <p class="muted small">Assigned: {% for user_id in course.assigned_user_ids %}{{ user_name(user_id) }}{% if not loop.last %}, {% endif %}{% else %}Unassigned{% endfor %}</p>
       <div class="card-actions"><a class="text-link" href="{{ url_for('course_detail', course_id=course._id) }}">View course (read-only) →</a>
         {% if course.generated_pdf_url %}<a class="text-link" href="{{ url_for('download_pdf', node_id=course._id) }}">Course PDF</a>{% endif %}
+        <form method="post" action="{{ url_for('delete_course', course_id=course._id) }}" onsubmit="return confirm('Delete this course and all its lectures, reports, uploads, and course drafts? This cannot be undone.');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="text-link" type="submit">Delete course and lectures</button>
+        </form>
       </div>
     </article>
     {% endfor %}

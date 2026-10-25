@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 from io import BytesIO
-import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -66,6 +65,153 @@ class AppWorkflowTests(unittest.TestCase):
         self.assertIn(b"data-processing-status", response.data)
         self.assertIn(b"data-processing-timer", response.data)
 
+    def test_admin_dashboard_discloses_active_persistent_data_directory(self) -> None:
+        self.post("/switch-role", {"user_id": "demo-admin"})
+
+        response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(
+            str(Path(self.temp_dir.name).resolve()).encode(),
+            response.data,
+        )
+        self.assertIn(b"store.json", response.data)
+
+    def test_admin_deleting_course_cascades_lectures_and_local_files(self) -> None:
+        school_id, course_id = self.create_school_and_course()
+        store = self.app.extensions["local_store"]
+        lecture_id = LocalStore.new_id()
+        upload_name = f"{lecture_id}.txt"
+        upload_path = store.uploads_dir / upload_name
+        report_path = store.reports_dir / f"{lecture_id}.pdf"
+        course_report = store.reports_dir / f"{course_id}.pdf"
+        school_report = store.reports_dir / f"{school_id}.pdf"
+        upload_path.write_text("source", encoding="utf-8")
+        report_path.write_text("report", encoding="utf-8")
+        course_report.write_text("course report", encoding="utf-8")
+        school_report.write_text("school report", encoding="utf-8")
+        school = store.get_node(school_id)
+        store.update_node(
+            school_id,
+            {
+                "generated_pdf_url": f"reports/{school_id}.pdf",
+                "parsed_data": {
+                    **school["parsed_data"],
+                    "school_summary": {"courses_overview": []},
+                    "summary": "Old school report",
+                },
+            },
+        )
+        lecture = {
+            "_id": lecture_id,
+            "type": "LECTURE",
+            "name": "Lecture 1: Test",
+            "parent_id": course_id,
+            "created_by": "demo-lecturer",
+            "metadata": {
+                "original_file_url": f"uploads/{upload_name}",
+                "sequence_number": 1,
+            },
+            "parsed_data": {},
+        }
+        store.add_node(lecture)
+        draft_id = LocalStore.new_id()
+        draft_upload = store.uploads_dir / f"{draft_id}.txt"
+        draft_upload.write_text("draft source", encoding="utf-8")
+        store.add_draft(
+            draft_id,
+            {
+                "course_id": course_id,
+                "upload_filename": draft_upload.name,
+                "created_by": "demo-lecturer",
+            },
+        )
+        self.post("/switch-role", {"user_id": "demo-admin"})
+
+        response = self.post(
+            f"/courses/{course_id}/delete",
+            {},
+            follow_redirects=True,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNone(store.get_node(course_id))
+        self.assertIsNone(store.get_node(lecture_id))
+        self.assertFalse(upload_path.exists())
+        self.assertFalse(report_path.exists())
+        self.assertFalse(course_report.exists())
+        self.assertFalse(draft_upload.exists())
+        self.assertIsNone(store.get_draft(draft_id))
+        self.assertFalse(school_report.exists())
+        updated_school = store.get_node(school_id)
+        self.assertIsNone(updated_school["generated_pdf_url"])
+        self.assertNotIn("school_summary", updated_school["parsed_data"])
+
+    def test_admin_deleting_school_cascades_courses_and_lectures(self) -> None:
+        school_id, course_id = self.create_school_and_course()
+        store = self.app.extensions["local_store"]
+        lecture_id = LocalStore.new_id()
+        store.add_node(
+            {
+                "_id": lecture_id,
+                "type": "LECTURE",
+                "name": "Lecture 1: Test",
+                "parent_id": course_id,
+                "created_by": "demo-lecturer",
+                "metadata": {},
+                "parsed_data": {},
+            }
+        )
+        self.post("/switch-role", {"user_id": "demo-admin"})
+
+        response = self.post(
+            f"/schools/{school_id}/delete",
+            {},
+            follow_redirects=True,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNone(store.get_node(school_id))
+        self.assertIsNone(store.get_node(course_id))
+        self.assertIsNone(store.get_node(lecture_id))
+
+    def test_lecturer_can_delete_owned_lecture_but_not_another_users(self) -> None:
+        store = self.app.extensions["local_store"]
+        owned_id = LocalStore.new_id()
+        other_id = LocalStore.new_id()
+        for lecture_id, owner in (
+            (owned_id, "demo-lecturer"),
+            (other_id, "demo-lecturer-2"),
+        ):
+            store.add_node(
+                {
+                    "_id": lecture_id,
+                    "type": "LECTURE",
+                    "name": f"Lecture {lecture_id}",
+                    "parent_id": None,
+                    "created_by": owner,
+                    "metadata": {},
+                    "parsed_data": {},
+                    "created_at": "2026-10-25T00:00:00+00:00",
+                }
+            )
+
+        response = self.post(
+            f"/lectures/{owned_id}/delete",
+            {},
+            follow_redirects=True,
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNone(store.get_node(owned_id))
+        self.assertIsNotNone(store.get_node(other_id))
+        self.assertEqual(
+            self.client.post(
+                f"/lectures/{other_id}/delete",
+                data={"csrf_token": self.csrf()},
+            ).status_code,
+            403,
+        )
+
     def test_upload_failure_surfaces_local_model_diagnostic_path(self) -> None:
         diagnostic_path = (
             Path(self.temp_dir.name) / "reports" / "model-output.json"
@@ -94,6 +240,108 @@ class AppWorkflowTests(unittest.TestCase):
             generate.call_args.kwargs["debug_output_path"].parent,
             (Path(self.temp_dir.name) / "reports").resolve(),
         )
+
+    def test_multiple_uploads_are_reviewed_and_saved_in_sequence(self) -> None:
+        second_outline = {
+            **_OUTLINE,
+            "lecture_title": "Loops and Iteration",
+            "lecture_no": 2,
+        }
+        with patch(
+            "app.generate_lecture_json",
+            side_effect=[_OUTLINE, second_outline],
+        ) as generate:
+            response = self.client.post(
+                "/lectures/upload",
+                data={
+                    "csrf_token": self.csrf(),
+                    "course_id": "",
+                    "course_description": "",
+                    "files": [
+                        (BytesIO(b"lecture one"), "lecture-1.txt"),
+                        (BytesIO(b"lecture two"), "lecture-2.txt"),
+                    ],
+                },
+                content_type="multipart/form-data",
+            )
+
+        self.assertEqual(generate.call_count, 2)
+        self.assertEqual(response.status_code, 302)
+        first_draft_id = response.location.split("/")[-2]
+        drafts = self.app.extensions["local_store"].list_drafts()
+        self.assertEqual(len(drafts), 2)
+        first_draft = self.app.extensions["local_store"].get_draft(first_draft_id)
+        self.assertEqual(first_draft["batch_index"], 1)
+        self.assertEqual(first_draft["batch_count"], 2)
+        self.assertEqual(first_draft["source_filename"], "lecture-1.txt")
+
+        first_review = self.client.get(response.location)
+        self.assertEqual(first_review.status_code, 200)
+        self.assertIn(b"lecture 1 of 2", first_review.data)
+        response = self.post(
+            response.location,
+            {},
+        )
+
+        self.assertEqual(response.status_code, 302)
+        second_draft_id = response.location.split("/")[-2]
+        self.assertNotEqual(first_draft_id, second_draft_id)
+        second_draft = self.app.extensions["local_store"].get_draft(second_draft_id)
+        self.assertEqual(second_draft["batch_index"], 2)
+        self.assertEqual(second_draft["source_filename"], "lecture-2.txt")
+
+        response = self.post(
+            response.location,
+            {},
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/lectures/", response.location)
+        lectures = self.app.extensions["local_store"].list_nodes("LECTURE")
+        self.assertEqual(len(lectures), 2)
+        self.assertEqual(
+            {lecture["metadata"]["source_filename"] for lecture in lectures},
+            {"lecture-1.txt", "lecture-2.txt"},
+        )
+        self.assertEqual(self.app.extensions["local_store"].list_drafts(), [])
+
+    def test_cancelling_multi_upload_discards_remaining_drafts_and_files(self) -> None:
+        second_outline = {**_OUTLINE, "lecture_title": "Loops"}
+        with patch(
+            "app.generate_lecture_json",
+            side_effect=[_OUTLINE, second_outline],
+        ):
+            response = self.client.post(
+                "/lectures/upload",
+                data={
+                    "csrf_token": self.csrf(),
+                    "course_id": "",
+                    "files": [
+                        (BytesIO(b"lecture one"), "lecture-1.txt"),
+                        (BytesIO(b"lecture two"), "lecture-2.txt"),
+                    ],
+                },
+                content_type="multipart/form-data",
+            )
+
+        draft_id = response.location.split("/")[-2]
+        drafts = self.app.extensions["local_store"].list_drafts()
+        upload_paths = [
+            self.app.extensions["local_store"].uploads_dir
+            / draft["upload_filename"]
+            for _, draft in drafts
+        ]
+
+        response = self.post(
+            f"/lectures/drafts/{draft_id}/cancel",
+            {},
+            follow_redirects=True,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.app.extensions["local_store"].list_drafts(), [])
+        self.assertTrue(all(not path.exists() for path in upload_paths))
+        self.assertEqual(self.app.extensions["local_store"].list_nodes("LECTURE"), [])
 
     def create_school_and_course(self) -> tuple[str, str]:
         response = self.post(
@@ -153,17 +401,20 @@ class AppWorkflowTests(unittest.TestCase):
         outcomes_page = self.client.get(outcomes_url)
         self.assertEqual(outcomes_page.status_code, 200)
         self.assertIn(b"Explain a program&#39;s control flow", outcomes_page.data)
-        response = self.post(
-            outcomes_url,
-            {"manual_outcomes": "Explain the flow of a program"},
-            follow_redirects=True,
-        )
+        self.assertIn(b"Generated", outcomes_page.data)
+        self.assertNotIn(b'name="generated_outcomes"', outcomes_page.data)
+        self.assertNotIn(b'name="manual_outcomes"', outcomes_page.data)
+        response = self.post(outcomes_url, {}, follow_redirects=True)
         self.assertEqual(response.status_code, 200)
         lecture = self.app.extensions["local_store"].list_nodes("LECTURE")[0]
         self.assertIsNone(lecture["parent_id"])
         self.assertEqual(
             lecture["parsed_data"]["learning_outcomes"],
-            ["Explain the flow of a program"],
+            ["Explain a program's control flow"],
+        )
+        self.assertEqual(
+            lecture["parsed_data"]["learning_outcome_origins"],
+            ["Generated"],
         )
         self.assertEqual(
             lecture["parsed_data"]["lecture_title"],
@@ -173,10 +424,9 @@ class AppWorkflowTests(unittest.TestCase):
             lecture["parsed_data"]["bloom_alignment"]["alignment_percent"],
             None,
         )
-        self.assertEqual(
-            lecture["parsed_data"]["topics"][0]["topic_alignment"]["alignment"],
-            "unassessed",
-        )
+        self.assertNotIn("topic_alignment", lecture["parsed_data"]["topics"][0])
+        self.assertNotIn("bloom_level", lecture["parsed_data"]["topics"][0])
+        self.assertIn("items", lecture["parsed_data"]["bloom_alignment"])
         self.assertEqual(
             lecture["parsed_data"]["lecture_outline"]["bloom_level"][
                 "bloom_description"
@@ -185,7 +435,7 @@ class AppWorkflowTests(unittest.TestCase):
         )
         self.assertEqual(
             lecture["parsed_data"]["lecture_outline"]["provenance"][-1]["status"],
-            "explicit",
+            "inferred",
         )
         self.assertIsNone(
             self.app.extensions["local_store"].get_draft(draft_id)
@@ -202,9 +452,14 @@ class AppWorkflowTests(unittest.TestCase):
         self.assertIn("Course Description", lecture_text)
         self.assertIn("Lecture Summary", lecture_text)
         self.assertIn("Learning Outcomes", lecture_text)
+        self.assertIn("Generated:", lecture_text)
         self.assertIn("Bloom Level and Alignment", lecture_text)
         self.assertIn("Topic and Subtopic Bloom Assessment", lecture_text)
         self.assertIn("Control Flow and Decision Making", lecture_text)
+        self.assertNotIn("detected level", lecture_text.lower())
+        lecture_page = self.client.get(f"/lectures/{lecture['_id']}")
+        self.assertIn(b"Topic and subtopic alignment", lecture_page.data)
+        self.assertNotIn(b"Detected action level", lecture_page.data)
 
         response = self.post(
             f"/lectures/{lecture['_id']}/move",
@@ -215,6 +470,7 @@ class AppWorkflowTests(unittest.TestCase):
         course_page = self.client.get(f"/courses/{course_id}")
         self.assertIn(b"Search lecture titles", course_page.data)
         self.assertIn(b"Control Flow and Decision Making", course_page.data)
+        self.assertNotIn(b"Bloom", course_page.data)
         self.assertEqual(
             self.app.extensions["local_store"].get_node(lecture["_id"])["parent_id"],
             course_id,
@@ -241,7 +497,7 @@ class AppWorkflowTests(unittest.TestCase):
             )
         )
         self.assertIn(
-            "Explain the flow of a program",
+            "Explain a program's control flow",
             unaggregated_school_summary["school_learning_outcomes"],
         )
         self.assertEqual(
@@ -261,7 +517,10 @@ class AppWorkflowTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 200)
         course = self.app.extensions["local_store"].get_node(course_id)
-        self.assertEqual(course["parsed_data"]["learning_outcomes"], ["Explain the flow of a program"])
+        self.assertEqual(
+            course["parsed_data"]["learning_outcomes"],
+            ["Explain a program's control flow"],
+        )
         self.assertTrue((Path(self.temp_dir.name) / "reports" / f"{course_id}.pdf").is_file())
         course_pdf_text = "\n".join(
             page.extract_text() or ""
@@ -335,7 +594,7 @@ class AppWorkflowTests(unittest.TestCase):
         response = self.client.get(f"/courses/{course_id}")
         self.assertEqual(response.status_code, 403)
 
-    def test_generated_learning_outcome_must_be_selected_before_saving(self) -> None:
+    def test_generated_learning_outcome_is_saved_without_selection(self) -> None:
         with patch("app.generate_lecture_json", return_value=_OUTLINE):
             response = self.client.post(
                 "/lectures/upload",
@@ -354,11 +613,13 @@ class AppWorkflowTests(unittest.TestCase):
         )
         response = self.client.get(outcomes_url)
         self.assertEqual(response.status_code, 200)
-        self.assertIn(b'name="generated_outcomes" value="0"', response.data)
+        self.assertIn(b"Source-stated or generated", response.data)
+        self.assertNotIn(b'name="generated_outcomes"', response.data)
+        self.assertNotIn(b'name="manual_outcomes"', response.data)
 
         response = self.post(
             outcomes_url,
-            {"generated_outcomes": "0"},
+            {},
             follow_redirects=True,
         )
         self.assertEqual(response.status_code, 200)
@@ -368,6 +629,10 @@ class AppWorkflowTests(unittest.TestCase):
             ["Explain a program's control flow"],
         )
         self.assertEqual(lecture["metadata"]["outcome_mode"], "generated")
+        self.assertEqual(
+            lecture["parsed_data"]["learning_outcome_origins"],
+            ["Generated"],
+        )
         self.assertEqual(
             lecture["parsed_data"]["lecture_outline"]["provenance"][-1]["status"],
             "inferred",
@@ -398,7 +663,7 @@ class AppWorkflowTests(unittest.TestCase):
         outcomes_url = f"/lectures/drafts/{draft_id}/outcomes"
         response = self.post(
             outcomes_url,
-            {"generated_outcomes": "0"},
+            {},
             follow_redirects=True,
         )
 
@@ -407,11 +672,15 @@ class AppWorkflowTests(unittest.TestCase):
         outcome_provenance = lecture["parsed_data"]["lecture_outline"]["provenance"]
         self.assertEqual(
             outcome_provenance,
-            [],
+            None,
         )
         self.assertEqual(
             lecture["parsed_data"]["lecture_title"],
             "Control flow",
+        )
+        self.assertEqual(
+            lecture["parsed_data"]["learning_outcome_origins"],
+            ["Generated"],
         )
 
     def test_alignment_assesses_topic_and_subtopic_action_verbs(self) -> None:
@@ -436,8 +705,20 @@ class AppWorkflowTests(unittest.TestCase):
         self.assertEqual(result["alignment_percent"], 67)
         self.assertFalse(result["is_aligned"])
 
-    def test_outcome_selection_is_required_and_draft_is_preserved(self) -> None:
-        with patch("app.generate_lecture_json", return_value=_OUTLINE):
+    def test_source_stated_outcomes_are_labeled_without_selection(self) -> None:
+        source_outline = {
+            **_OUTLINE,
+            "provenance": [
+                {
+                    "field": "learning_outcomes[0]",
+                    "status": "explicit",
+                    "evidence": [
+                        {"source": "page:1", "quote": "Explain a program's control flow"}
+                    ],
+                }
+            ],
+        }
+        with patch("app.generate_lecture_json", return_value=source_outline):
             response = self.client.post(
                 "/lectures/upload",
                 data={
@@ -449,47 +730,17 @@ class AppWorkflowTests(unittest.TestCase):
             )
         draft_id = response.location.split("/")[-2]
         outcomes_url = f"/lectures/drafts/{draft_id}/outcomes"
-
+        outcomes_page = self.client.get(outcomes_url)
+        self.assertIn(b"Source-stated", outcomes_page.data)
         response = self.post(outcomes_url, {}, follow_redirects=True)
 
         self.assertEqual(response.status_code, 200)
-        self.assertIn(b"Select at least one suggested outcome", response.data)
-        self.assertIsNotNone(
-            self.app.extensions["local_store"].get_draft(draft_id)
-        )
+        lecture = self.app.extensions["local_store"].list_nodes("LECTURE")[0]
         self.assertEqual(
-            self.app.extensions["local_store"].list_nodes("LECTURE"), []
+            lecture["parsed_data"]["learning_outcome_origins"],
+            ["Source-stated"],
         )
-
-    def test_generated_and_manual_outcome_modes_are_exclusive(self) -> None:
-        with patch("app.generate_lecture_json", return_value=_OUTLINE):
-            response = self.client.post(
-                "/lectures/upload",
-                data={
-                    "csrf_token": self.csrf(),
-                    "course_id": "",
-                    "file": (BytesIO(b"Lecture content"), "lecture.txt"),
-                },
-                content_type="multipart/form-data",
-            )
-        draft_id = response.location.split("/")[-2]
-        response = self.post(
-            f"/lectures/drafts/{draft_id}/outcomes",
-            {
-                "generated_outcomes": "0",
-                "manual_outcomes": "Explain the flow of a program",
-            },
-            follow_redirects=True,
-        )
-
-        self.assertEqual(response.status_code, 200)
-        self.assertIn(
-            b"Choose generated suggestions or enter your own outcomes",
-            response.data,
-        )
-        self.assertEqual(
-            self.app.extensions["local_store"].list_nodes("LECTURE"), []
-        )
+        self.assertEqual(lecture["metadata"]["outcome_mode"], "source-stated")
 
     def test_discarding_lecture_draft_removes_temporary_data(self) -> None:
         with patch("app.generate_lecture_json", return_value=_OUTLINE):
@@ -557,18 +808,17 @@ class AppWorkflowTests(unittest.TestCase):
         )
 
     def test_remote_provider_rejects_upload_without_consent(self) -> None:
-        with patch.dict(os.environ, {"LECTURE_LLM_PROVIDER": "openrouter"}):
-            response = self.client.post(
-                "/lectures/upload",
-                data={
-                    "csrf_token": self.csrf(),
-                    "course_id": "",
-                    "outcome_mode": "generated",
-                    "file": (BytesIO(b"Lecture content"), "lecture.txt"),
-                },
-                content_type="multipart/form-data",
-                follow_redirects=True,
-            )
+        response = self.client.post(
+            "/lectures/upload",
+            data={
+                "csrf_token": self.csrf(),
+                "course_id": "",
+                "outcome_mode": "generated",
+                "file": (BytesIO(b"Lecture content"), "lecture.txt"),
+            },
+            content_type="multipart/form-data",
+            follow_redirects=True,
+        )
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"pass --allow-remote", response.data)
         self.assertEqual(

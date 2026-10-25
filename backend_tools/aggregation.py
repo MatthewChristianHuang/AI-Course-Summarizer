@@ -9,6 +9,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from backend_tools.normalizer import canonical_bloom_level
+
 
 _SCHEMA_VERSION = 1
 _BLOOM_ORDER = ("Remember", "Understand", "Apply", "Analyze", "Evaluate", "Create")
@@ -129,12 +131,11 @@ def _validate_lecture(lecture: Any, index: int) -> dict[str, Any]:
             f"'lectures[{index}].lecture_no' must be a non-empty string or integer."
         )
     bloom_level = item.get("bloom_level")
-    if bloom_level is not None and (
-        not isinstance(bloom_level, str) or bloom_level not in _BLOOM_ORDER
-    ):
+    if bloom_level is not None and not isinstance(bloom_level, str):
         raise ValueError(
             f"'lectures[{index}].bloom_level' must be a Bloom level or null."
         )
+    bloom_level = canonical_bloom_level(bloom_level)
     alignment = item.get("bloom_alignment")
     if alignment is not None:
         alignment = _require_mapping(
@@ -162,6 +163,7 @@ def _validate_lecture(lecture: Any, index: int) -> dict[str, Any]:
         "lecture_title": title,
         "learning_outcomes": outcomes,
         "topics": topics,
+        "bloom_level": bloom_level,
         "summary": summary,
     }
 
@@ -342,7 +344,7 @@ def _course_summary_for_school(course: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("Course alignment must be a boolean.")
     return {
         "learning_outcomes": outcomes,
-        "bloom_level": level,
+        "bloom_level": canonical_bloom_level(level) or "Not determined",
         "is_bloom_aligned": aligned,
     }
 

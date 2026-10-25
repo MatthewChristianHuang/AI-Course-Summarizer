@@ -29,7 +29,10 @@ from backend_tools.aggregation import (
     aggregate_school as _aggregate_school_data,
 )
 from backend_tools.local_store import LocalStore, utc_now
-from backend_tools.normalizer import bloom_level_description
+from backend_tools.normalizer import (
+    bloom_level_description,
+    canonical_bloom_level,
+)
 from backend_tools.web_reports import render_pdf
 
 
@@ -111,18 +114,49 @@ def _outcome_bloom_level(outcome: str) -> str | None:
     return None
 
 
-def _alignment(topics: list[dict[str, Any]], bloom_level: Any) -> dict[str, Any]:
-    """Utility: Compare topic/subtopic action levels with the intended Bloom level.
-
-    Input: Structured lecture topics and the intended Bloom level.
-    Output: Exact-match percentage, per-item assessment, and review notes.
-    """
+def _alignment(
+    topics: list[dict[str, Any]], 
+    bloom_level: Any, 
+    learning_outcomes: list[str] | None = None  # Add learning_outcomes parameter
+) -> dict[str, Any]:
     selected_rank = (
         _BLOOM_RANK.get(bloom_level.casefold())
         if isinstance(bloom_level, str)
         else None
     )
     items: list[dict[str, Any]] = []
+
+    # 1. Assess Learning Outcomes (Primary Target)
+    if learning_outcomes:
+        for outcome_index, outcome in enumerate(learning_outcomes):
+            if not isinstance(outcome, str):
+                continue
+            inferred_level = _outcome_bloom_level(outcome)
+            if selected_rank is None:
+                alignment = "target_not_set"
+            elif inferred_level is None:
+                alignment = "unassessed"
+            else:
+                inferred_rank = _BLOOM_RANK[inferred_level.casefold()]
+                alignment = (
+                    "below_target"
+                    if inferred_rank < selected_rank
+                    else "above_target"
+                    if inferred_rank > selected_rank
+                    else "aligned"
+                )
+            items.append(
+                {
+                    "kind": "outcome",
+                    "topic_index": None,
+                    "subtopic_index": outcome_index,
+                    "description": outcome,
+                    "inferred_level": inferred_level,
+                    "alignment": alignment,
+                }
+            )
+
+    # 2. Assess Topics & Subtopics
     for topic_index, topic in enumerate(topics):
         topic_name = topic.get("topic")
         if not isinstance(topic_name, str):
@@ -159,27 +193,27 @@ def _alignment(topics: list[dict[str, Any]], bloom_level: Any) -> dict[str, Any]
                 }
             )
 
-    assessed = [item for item in items if item["alignment"] in {
-        "aligned",
-        "below_target",
-        "above_target",
-    }]
+    assessed = [
+        item for item in items 
+        if item["alignment"] in {"aligned", "below_target", "above_target"}
+    ]
     aligned_count = sum(item["alignment"] == "aligned" for item in assessed)
     percent = round(aligned_count * 100 / len(assessed)) if assessed else None
     is_aligned = bool(assessed) and aligned_count == len(assessed)
+    
     if selected_rank is None:
-        notes = "Set an intended Bloom level to assess topic and subtopic alignment."
+        notes = "Set an intended Bloom level to assess alignment."
     elif not assessed:
         notes = (
-            "No topic or subtopic contains a recognized Bloom action verb, so "
-            "alignment could not be estimated."
+            "No outcome, topic, or subtopic contains a recognized Bloom action verb, "
+            "so alignment could not be estimated."
         )
     else:
         notes = (
-            f"{aligned_count} of {len(assessed)} assessable topic/subtopic "
-            f"descriptions match the intended {bloom_level} level exactly "
-            f"({percent}%). This action-verb heuristic requires lecturer review."
+            f"{aligned_count} of {len(assessed)} assessable items match the intended "
+            f"{bloom_level} level exactly ({percent}%). This action-verb heuristic requires lecturer review."
         )
+        
     return {
         "is_aligned": is_aligned,
         "alignment_percent": percent,
@@ -201,88 +235,27 @@ def _lecture_summary(outline: dict[str, Any]) -> str:
     return "No topics could be established from the lecture source."
 
 
-def _apply_learning_outcomes(
-    outline: dict[str, Any],
-    selected_values: list[str],
-    manual_text: str,
-) -> str:
-    generated_outcomes = outline["learning_outcomes"]
+def _learning_outcome_origins(outline: dict[str, Any]) -> list[str]:
+    """Utility: Label outcomes by whether the lecture source stated them.
+
+    Input: A normalized lecture outline with optional outcome provenance.
+    Output: An origin label for each outcome, in the same order.
+    """
     raw_provenance = outline.get("provenance")
-    generated_provenance = {
+    provenance_by_field = {
         item["field"]: item
         for item in (raw_provenance if isinstance(raw_provenance, list) else [])
         if isinstance(item, dict)
         and isinstance(item.get("field"), str)
         and item["field"].startswith("learning_outcomes[")
     }
-    selected_indices: list[int] = []
-    for value in selected_values:
-        if not value.isascii() or not value.isdecimal():
-            raise ValueError("Select valid generated learning outcomes.")
-        index = int(value)
-        if index >= len(generated_outcomes):
-            raise ValueError("A selected learning outcome is no longer available.")
-        if index in selected_indices:
-            raise ValueError("A generated learning outcome was selected more than once.")
-        selected_indices.append(index)
-
-    manual_outcomes = _split_lines(manual_text)
-    if selected_indices and manual_outcomes:
-        raise ValueError(
-            "Choose generated suggestions or enter your own outcomes, not both."
-        )
-    if len(selected_indices) + len(manual_outcomes) > 30:
-        raise ValueError("Choose or enter no more than 30 learning outcomes.")
-    if not selected_indices and not manual_outcomes:
-        raise ValueError("Select at least one suggested outcome or enter your own.")
-
-    outcomes: list[str] = []
-    learning_outcome_provenance: list[dict[str, Any]] = []
-    seen: set[str] = set()
-    for index in selected_indices:
-        outcome = generated_outcomes[index]
-        normalized = " ".join(outcome.split()).casefold()
-        if normalized in seen:
-            continue
-        seen.add(normalized)
-        source_item = generated_provenance.get(f"learning_outcomes[{index}]")
-        outcomes.append(outcome)
-        if source_item is not None:
-            learning_outcome_provenance.append(
-                {
-                    **source_item,
-                    "field": f"learning_outcomes[{len(outcomes) - 1}]",
-                }
-            )
-
-    for outcome in manual_outcomes:
-        normalized = " ".join(outcome.split()).casefold()
-        if normalized in seen:
-            continue
-        seen.add(normalized)
-        outcomes.append(outcome)
-        learning_outcome_provenance.append(
-            {
-                "field": f"learning_outcomes[{len(outcomes) - 1}]",
-                "status": "explicit",
-                "evidence": [{"source": "lecturer:provided", "quote": outcome}],
-            }
-        )
-
-    outline["learning_outcomes"] = outcomes
-    outline["provenance"] = [
-        item
-        for item in (raw_provenance if isinstance(raw_provenance, list) else [])
-        if not (
-            isinstance(item, dict)
-            and isinstance(item.get("field"), str)
-            and item["field"].startswith("learning_outcomes")
-        )
-    ] + learning_outcome_provenance
-
-    if selected_indices:
-        return "generated"
-    return "manual"
+    return [
+        "Source-stated"
+        if provenance_by_field.get(f"learning_outcomes[{index}]", {}).get("status")
+        == "explicit"
+        else "Generated"
+        for index, _ in enumerate(outline.get("learning_outcomes", []))
+    ]
 
 
 def _node(
@@ -343,6 +316,109 @@ def create_app(data_dir: Path | None = None) -> Flask:
         if node is None or (expected_type and node.get("type") != expected_type):
             abort(404)
         return node
+
+    def delete_records(node_ids: set[str]) -> tuple[list[str], list[str]]:
+        nodes = [
+            node for node in store.list_nodes() if node.get("_id") in node_ids
+        ]
+        drafts = store.list_drafts()
+        removed = store.delete_nodes(node_ids)
+        removed_ids = {node.get("_id") for node in removed}
+        cleanup_errors: list[str] = []
+        ancestors_to_invalidate: dict[str, str] = {}
+        for node in removed:
+            parent_id = node.get("parent_id")
+            if not isinstance(parent_id, str) or parent_id in removed_ids:
+                continue
+            if node.get("type") == "LECTURE":
+                ancestors_to_invalidate[parent_id] = "COURSE"
+                parent = store.get_node(parent_id)
+                if parent and isinstance(parent.get("parent_id"), str):
+                    ancestors_to_invalidate[parent["parent_id"]] = "SCHOOL"
+            elif node.get("type") == "COURSE":
+                ancestors_to_invalidate[parent_id] = "SCHOOL"
+
+        for node in removed:
+            node_id = node.get("_id")
+            if not isinstance(node_id, str):
+                continue
+            for suffix in (".pdf", ".json"):
+                try:
+                    (store.reports_dir / f"{node_id}{suffix}").unlink(
+                        missing_ok=True
+                    )
+                except OSError as exc:
+                    cleanup_errors.append(f"{node_id}{suffix}: {exc}")
+            original_file_url = node.get("metadata", {}).get("original_file_url")
+            if isinstance(original_file_url, str):
+                upload_name = Path(original_file_url.replace("\\", "/")).name
+                if upload_name:
+                    try:
+                        (store.uploads_dir / upload_name).unlink(missing_ok=True)
+                    except OSError as exc:
+                        cleanup_errors.append(f"{upload_name}: {exc}")
+
+        for draft_id, draft in drafts:
+            if draft.get("course_id") not in removed_ids:
+                continue
+            upload_name = draft.get("upload_filename")
+            if isinstance(upload_name, str) and upload_name:
+                safe_name = Path(upload_name.replace("\\", "/")).name
+                try:
+                    (store.uploads_dir / safe_name).unlink(missing_ok=True)
+                except OSError as exc:
+                    cleanup_errors.append(f"{safe_name}: {exc}")
+            try:
+                store.delete_draft(draft_id)
+            except (OSError, RuntimeError, ValueError) as exc:
+                cleanup_errors.append(f"draft {draft_id}: {exc}")
+
+        for ancestor_id, ancestor_type in ancestors_to_invalidate.items():
+            ancestor = store.get_node(ancestor_id)
+            if ancestor is None or ancestor.get("type") != ancestor_type:
+                continue
+            parsed_data = dict(ancestor.get("parsed_data", {}))
+            metadata = dict(ancestor.get("metadata", {}))
+            metadata.pop("summary_json_url", None)
+            parsed_data.update(
+                {
+                    "summary": None,
+                    "learning_outcomes": (
+                        metadata.get("school_learning_outcomes", [])
+                        if ancestor_type == "SCHOOL"
+                        else []
+                    ),
+                    "topics": [],
+                }
+            )
+            if ancestor_type == "SCHOOL":
+                parsed_data.pop("school_summary", None)
+            else:
+                parsed_data.pop("overall_bloom_alignment", None)
+            try:
+                store.update_node(
+                    ancestor_id,
+                    {
+                        "parsed_data": parsed_data,
+                        "metadata": metadata,
+                        "generated_pdf_url": None,
+                    },
+                )
+            except (KeyError, RuntimeError) as exc:
+                cleanup_errors.append(
+                    f"could not invalidate {ancestor_type.lower()} "
+                    f"aggregation {ancestor_id}: {exc}"
+                )
+                continue
+            for suffix in (".pdf", ".json"):
+                try:
+                    (store.reports_dir / f"{ancestor_id}{suffix}").unlink(
+                        missing_ok=True
+                    )
+                except OSError as exc:
+                    cleanup_errors.append(f"{ancestor_id}{suffix}: {exc}")
+
+        return [node.get("name", "record") for node in nodes], cleanup_errors
 
     def accessible_course(course: dict[str, Any]) -> bool:
         return is_admin() or session.get("user_id", "demo-lecturer") in course.get(
@@ -516,6 +592,42 @@ def create_app(data_dir: Path | None = None) -> Flask:
         ]
         return render_template("school.html", school=school, courses=courses)
 
+    @app.post("/schools/<school_id>/delete")
+    def delete_school(school_id: str) -> Any:
+        if not is_admin():
+            abort(403)
+        school = find_node(school_id, "SCHOOL")
+        course_ids = {
+            course["_id"]
+            for course in store.list_nodes("COURSE")
+            if course.get("parent_id") == school_id
+        }
+        lecture_ids = {
+            lecture["_id"]
+            for lecture in store.list_nodes("LECTURE")
+            if lecture.get("parent_id") in course_ids
+        }
+        try:
+            deleted_names, cleanup_errors = delete_records(
+                {school_id, *course_ids, *lecture_ids}
+            )
+        except (OSError, RuntimeError, ValueError) as exc:
+            flash(f"Could not delete school '{school['name']}': {exc}", "error")
+            return redirect(url_for("school_detail", school_id=school_id))
+        if cleanup_errors:
+            flash(
+                "School and related records were deleted, but some associated "
+                "files could not be removed: " + "; ".join(cleanup_errors),
+                "error",
+            )
+        else:
+            flash(
+                f"Deleted school '{school['name']}' and "
+                f"{len(deleted_names) - 1} related record(s).",
+                "success",
+            )
+        return redirect(url_for("dashboard"))
+
     @app.post("/schools/<school_id>/courses")
     def create_course(school_id: str) -> Any:
         if not is_admin():
@@ -577,96 +689,166 @@ def create_app(data_dir: Path | None = None) -> Flask:
             movable_lectures=movable_lectures,
         )
 
+    @app.post("/courses/<course_id>/delete")
+    def delete_course(course_id: str) -> Any:
+        if not is_admin():
+            abort(403)
+        course = find_node(course_id, "COURSE")
+        parent_school_id = course.get("parent_id")
+        lecture_ids = {
+            lecture["_id"]
+            for lecture in store.list_nodes("LECTURE")
+            if lecture.get("parent_id") == course_id
+        }
+        try:
+            _, cleanup_errors = delete_records({course_id, *lecture_ids})
+        except (OSError, RuntimeError, ValueError) as exc:
+            flash(f"Could not delete course '{course['name']}': {exc}", "error")
+            return redirect(url_for("course_detail", course_id=course_id))
+        if cleanup_errors:
+            flash(
+                f"Course '{course['name']}' and its records were deleted, but "
+                "some associated files could not be removed: "
+                + "; ".join(cleanup_errors),
+                "error",
+            )
+        else:
+            flash(
+                f"Deleted course '{course['name']}' and "
+                f"{len(lecture_ids)} lecture(s).",
+                "success",
+            )
+        if parent_school_id:
+            return redirect(url_for("school_detail", school_id=parent_school_id))
+        return redirect(url_for("dashboard"))
+
     @app.post("/lectures/upload")
     def upload_lecture() -> Any:
         if is_admin():
             abort(403)
-        uploaded_file = request.files.get("file")
-        if uploaded_file is None or not uploaded_file.filename:
+        uploaded_files = [
+            item
+            for item in request.files.getlist("files")
+            if item.filename
+        ]
+        if not uploaded_files:
+            legacy_file = request.files.get("file")
+            if legacy_file is not None and legacy_file.filename:
+                uploaded_files = [legacy_file]
+        if not uploaded_files:
             flash("Choose a lecture file to upload.", "error")
             return redirect(url_for("dashboard"))
-        original_name = secure_filename(uploaded_file.filename)
-        suffix = Path(original_name).suffix.lower()
-        if suffix not in _ALLOWED_EXTENSIONS:
-            flash(
-                "Unsupported file type. Upload a PDF, DOCX, PPTX, TXT, or supported image.",
-                "error",
-            )
-            return redirect(url_for("dashboard"))
+        named_files: list[tuple[Any, str, str]] = []
+        for uploaded_file in uploaded_files:
+            original_name = secure_filename(uploaded_file.filename or "")
+            suffix = Path(original_name).suffix.lower()
+            if not original_name or suffix not in _ALLOWED_EXTENSIONS:
+                flash(
+                    f"Unsupported file type for '{uploaded_file.filename}'. "
+                    "Upload a PDF, DOCX, PPTX, TXT, or supported image.",
+                    "error",
+                )
+                return redirect(url_for("dashboard"))
+            named_files.append((uploaded_file, original_name, suffix))
+
         course_id = request.form.get("course_id", "").strip() or None
         course = find_node(course_id, "COURSE") if course_id else None
         if course and not accessible_course(course):
             abort(403)
 
-        draft_id = LocalStore.new_id()
-        upload_path = store.uploads_dir / f"{draft_id}{suffix}"
+        allow_remote = request.form.get("allow_remote") == "on"
+        course_description = (
+            course.get("metadata", {}).get("description", "")
+            if course
+            else request.form.get("course_description", "").strip()
+        )
+        batch_id = LocalStore.new_id() if len(named_files) > 1 else None
+        created_drafts: list[tuple[str, Path]] = []
         try:
-            uploaded_file.save(upload_path)
-            provider = os.environ.get("LECTURE_LLM_PROVIDER", "ollama")
-            allow_remote = request.form.get("allow_remote") == "on"
-            outline = generate_lecture_json(
-                upload_path,
-                model=os.environ.get(
-                    "OPENROUTER_MODEL" if provider == "openrouter" else "OLLAMA_MODEL"
-                ),
-                ollama_url=os.environ.get(
-                    "OLLAMA_URL", "http://localhost:11434"
-                ),
-                provider=provider,
-                allow_remote=allow_remote,
-                debug_output_path=(
-                    store.reports_dir / f"{draft_id}_generation_debug.json"
-                ),
-            )
-            outline["source_document"] = original_name
-            course_description = (
-                course.get("metadata", {}).get("description", "")
-                if course
-                else request.form.get("course_description", "").strip()
-            )
-            store.add_draft(
-                draft_id,
-                {
-                    "created_by": session.get("user_id", "demo-lecturer"),
-                    "created_at": utc_now(),
-                    "upload_filename": upload_path.name,
-                    "source_filename": original_name,
-                    "course_id": course_id,
-                    "course_description": course_description,
-                    "outline": outline,
-                },
-            )
+            for index, (uploaded_file, original_name, suffix) in enumerate(
+                named_files, start=1
+            ):
+                draft_id = LocalStore.new_id()
+                upload_path = store.uploads_dir / f"{draft_id}{suffix}"
+                created_drafts.append((draft_id, upload_path))
+                uploaded_file.save(upload_path)
+                outline = generate_lecture_json(
+                    upload_path,
+                    model=os.environ.get("OPENROUTER_MODEL"),
+                    allow_remote=allow_remote,
+                    debug_output_path=(
+                        store.reports_dir / f"{draft_id}_generation_debug.json"
+                    ),
+                )
+                outline["source_document"] = original_name
+                store.add_draft(
+                    draft_id,
+                    {
+                        "created_by": session.get("user_id", "demo-lecturer"),
+                        "created_at": utc_now(),
+                        "upload_filename": upload_path.name,
+                        "source_filename": original_name,
+                        "course_id": course_id,
+                        "course_description": course_description,
+                        "outline": outline,
+                        "batch_id": batch_id,
+                        "batch_index": index,
+                        "batch_count": len(named_files),
+                    },
+                )
         except (FileNotFoundError, OSError, RuntimeError, ValueError) as exc:
-            upload_path.unlink(missing_ok=True)
-            flash(str(exc), "error")
+            cleanup_errors: list[str] = []
+            for draft_id, upload_path in created_drafts:
+                try:
+                    upload_path.unlink(missing_ok=True)
+                    store.delete_draft(draft_id)
+                except (OSError, RuntimeError, ValueError) as cleanup_exc:
+                    cleanup_errors.append(str(cleanup_exc))
+            message = str(exc)
+            if cleanup_errors:
+                message += " Some temporary uploads could not be removed: " + "; ".join(
+                    cleanup_errors
+                )
+            flash(message, "error")
             return redirect(url_for("dashboard"))
 
-        return redirect(url_for("lecture_outcomes", draft_id=draft_id))
+        first_draft_id = created_drafts[0][0]
+        if len(created_drafts) > 1:
+            flash(
+                f"Generated {len(created_drafts)} lecture summaries. Review each "
+                "summary to finish the batch.",
+                "success",
+            )
+        return redirect(url_for("lecture_outcomes", draft_id=first_draft_id))
 
     @app.route("/lectures/drafts/<draft_id>/outcomes", methods=["GET", "POST"])
     def lecture_outcomes(draft_id: str) -> Any:
         draft = lecture_draft(draft_id)
         outline = copy.deepcopy(draft["outline"])
+        batch_index = draft.get("batch_index")
+        batch_count = draft.get("batch_count")
         if request.method == "GET":
             return render_template(
                 "lecture_outcomes.html",
                 draft_id=draft_id,
                 draft=draft,
                 outline=outline,
-                selected_outcomes=[],
-                manual_outcomes="",
+                batch_index=batch_index,
+                batch_count=batch_count,
+                outcome_origins=_learning_outcome_origins(outline),
                 error=None,
             )
 
         json_path: Path | None = None
         pdf_path: Path | None = None
         try:
-            selected_indices = request.form.getlist("generated_outcomes")
-            manual_text = request.form.get("manual_outcomes", "")
-            outcome_mode = _apply_learning_outcomes(
-                outline,
-                selected_indices,
-                manual_text,
+            outcome_origins = _learning_outcome_origins(outline)
+            outcome_mode = (
+                "mixed"
+                if "Source-stated" in outcome_origins and "Generated" in outcome_origins
+                else "source-stated"
+                if "Source-stated" in outcome_origins
+                else "generated"
             )
             course_id = draft.get("course_id")
             course = find_node(course_id, "COURSE") if course_id else None
@@ -683,29 +865,24 @@ def create_app(data_dir: Path | None = None) -> Flask:
             course_description = draft.get("course_description", "").strip()
             if not course_description:
                 course_description = "Course description not provided."
+            bloom_level = outline.get("bloom_level")
+            if not isinstance(bloom_level, dict):
+                raise ValueError("The generated Bloom level must be an object.")
+            bloom_level["level"] = canonical_bloom_level(bloom_level.get("level"))
+            bloom_level["bloom_description"] = bloom_level_description(
+                bloom_level.get("level")
+            )
             alignment = _alignment(
                 outline["topics"],
-                outline.get("bloom_level", {}).get("level"),
+                bloom_level.get("level"),
+                learning_outcomes=outline.get("learning_outcomes"), # Pass outcomes here
             )
-            alignment_by_topic = {
-                item["topic_index"]: item
-                for item in alignment["items"]
-                if item["kind"] == "topic"
-            }
             topic_blocks = [
                 {
                     "topic_name": item["topic"],
                     "subtopics": item["subtopics"],
-                    "bloom_level": outline.get("bloom_level", {}).get("level"),
-                    "topic_alignment": alignment_by_topic.get(index),
-                    "subtopic_alignment": [
-                        alignment_item
-                        for alignment_item in alignment["items"]
-                        if alignment_item["topic_index"] == index
-                        and alignment_item["kind"] == "subtopic"
-                    ],
                 }
-                for index, item in enumerate(outline["topics"])
+                for item in outline["topics"]
             ]
             lecture_title = outline.get("lecture_title")
             if not isinstance(lecture_title, str) or not lecture_title.strip():
@@ -733,16 +910,12 @@ def create_app(data_dir: Path | None = None) -> Flask:
                         )
                     ]
             outline["lecture_title"] = lecture_title
-            bloom_level = outline.get("bloom_level", {})
-            if isinstance(bloom_level, dict):
-                bloom_level["bloom_description"] = bloom_level_description(
-                    bloom_level.get("level")
-                )
             parsed_data = {
                 "summary": _lecture_summary(outline),
                 "course_description": course_description,
                 "lecture_title": lecture_title,
                 "learning_outcomes": outline["learning_outcomes"],
+                "learning_outcome_origins": outcome_origins,
                 "topics": topic_blocks,
                 "bloom_level": outline.get("bloom_level", {}).get("level"),
                 "bloom_alignment": alignment,
@@ -784,15 +957,20 @@ def create_app(data_dir: Path | None = None) -> Flask:
             sections = [
                 ("Course Description", [course_description]),
                 ("Lecture Summary", [parsed_data["summary"]]),
-                ("Learning Outcomes", parsed_data["learning_outcomes"]),
+                (
+                    "Learning Outcomes",
+                    [
+                        f"{origin}: {outcome}"
+                        for outcome, origin in zip(
+                            parsed_data["learning_outcomes"],
+                            parsed_data["learning_outcome_origins"],
+                        )
+                    ],
+                ),
                 (
                     "Topics and Subtopics",
                     [
-                        f"{topic['topic_name']} "
-                        f"(detected level: "
-                        f"{(topic['topic_alignment'] or {}).get('inferred_level') or 'not assessed'}; "
-                        f"alignment: "
-                        f"{(topic['topic_alignment'] or {}).get('alignment', 'unassessed')}): "
+                        f"{topic['topic_name']}: "
                         + (
                             "; ".join(topic["subtopics"])
                             if topic["subtopics"]
@@ -856,8 +1034,9 @@ def create_app(data_dir: Path | None = None) -> Flask:
                 draft_id=draft_id,
                 draft=draft,
                 outline=draft["outline"],
-                selected_outcomes=request.form.getlist("generated_outcomes"),
-                manual_outcomes=request.form.get("manual_outcomes", ""),
+                batch_index=batch_index,
+                batch_count=batch_count,
+                outcome_origins=_learning_outcome_origins(draft["outline"]),
                 error=str(exc),
             )
 
@@ -865,19 +1044,62 @@ def create_app(data_dir: Path | None = None) -> Flask:
             store.delete_draft(draft_id)
         except RuntimeError as exc:
             flash(f"Lecture saved, but its temporary draft could not be removed: {exc}", "error")
+        batch_id = draft.get("batch_id")
+        if isinstance(batch_id, str):
+            pending_batch = [
+                (pending_id, pending)
+                for pending_id, pending in store.list_drafts()
+                if pending.get("batch_id") == batch_id
+                and pending_id != draft_id
+                and pending.get("created_by")
+                == session.get("user_id", "demo-lecturer")
+            ]
+            if pending_batch:
+                pending_batch.sort(
+                    key=lambda item: item[1].get("batch_index", 0)
+                )
+                next_draft_id = pending_batch[0][0]
+                flash(
+                    f"Lecture {batch_index} of {batch_count} saved. "
+                    f"Continue reviewing {pending_batch[0][1]['source_filename']}.",
+                    "success",
+                )
+                return redirect(
+                    url_for("lecture_outcomes", draft_id=next_draft_id)
+                )
         flash("Lecture summary and PDF generated.", "success")
         return redirect(url_for("lecture_detail", lecture_id=lecture_id))
 
     @app.post("/lectures/drafts/<draft_id>/cancel")
     def cancel_lecture_draft(draft_id: str) -> Any:
         draft = lecture_draft(draft_id)
+        batch_id = draft.get("batch_id")
+        drafts_to_delete = (
+            [
+                (candidate_id, candidate)
+                for candidate_id, candidate in store.list_drafts()
+                if candidate.get("batch_id") == batch_id
+                and candidate.get("created_by")
+                == session.get("user_id", "demo-lecturer")
+            ]
+            if isinstance(batch_id, str)
+            else [(draft_id, draft)]
+        )
         try:
-            (store.uploads_dir / draft["upload_filename"]).unlink(missing_ok=True)
-            store.delete_draft(draft_id)
+            for candidate_id, candidate in drafts_to_delete:
+                upload_name = candidate.get("upload_filename")
+                if isinstance(upload_name, str):
+                    safe_name = Path(upload_name.replace("\\", "/")).name
+                    if safe_name:
+                        (store.uploads_dir / safe_name).unlink(missing_ok=True)
+                store.delete_draft(candidate_id)
         except (OSError, RuntimeError) as exc:
             flash(str(exc), "error")
             return redirect(url_for("lecture_outcomes", draft_id=draft_id))
-        flash("Lecture draft discarded.", "success")
+        flash(
+            f"Discarded {len(drafts_to_delete)} lecture draft(s).",
+            "success",
+        )
         return redirect(url_for("dashboard"))
 
     @app.get("/lectures/<lecture_id>")
@@ -889,9 +1111,77 @@ def create_app(data_dir: Path | None = None) -> Flask:
         courses = [
             item for item in store.list_nodes("COURSE") if accessible_course(item)
         ]
-        return render_template(
-            "lecture.html", lecture=lecture, course=course, courses=courses
+        parsed_data = lecture.get("parsed_data", {})
+        report_data = dict(parsed_data)
+        outline = copy.deepcopy(parsed_data.get("lecture_outline", {}))
+        if not isinstance(outline, dict):
+            outline = {}
+        outline_bloom = outline.get("bloom_level")
+        if not isinstance(outline_bloom, dict):
+            outline_bloom = {}
+            outline["bloom_level"] = outline_bloom
+        raw_bloom_level = parsed_data.get("bloom_level")
+        if raw_bloom_level is None:
+            raw_bloom_level = outline_bloom.get("level")
+        bloom_level = canonical_bloom_level(raw_bloom_level)
+        outline_bloom["level"] = bloom_level
+        outline_bloom["bloom_description"] = bloom_level_description(bloom_level)
+        report_data["bloom_level"] = bloom_level
+        report_data["lecture_outline"] = outline
+        topics_for_alignment = [
+            {
+                "topic": item["topic_name"],
+                "subtopics": item.get("subtopics", []),
+            }
+            for item in parsed_data.get("topics", [])
+            if isinstance(item, dict)
+            and isinstance(item.get("topic_name"), str)
+            and isinstance(item.get("subtopics", []), list)
+        ]
+        report_data["bloom_alignment"] = _alignment(
+            topics_for_alignment,
+            bloom_level,
         )
+        outcome_origins = parsed_data.get("learning_outcome_origins")
+        if not isinstance(outcome_origins, list) or len(outcome_origins) != len(
+            parsed_data.get("learning_outcomes", [])
+        ):
+            outcome_origins = _learning_outcome_origins(
+                outline
+            )
+        return render_template(
+            "lecture.html",
+            lecture=lecture,
+            course=course,
+            courses=courses,
+            report_data=report_data,
+            outcome_origins=outcome_origins,
+        )
+
+    @app.post("/lectures/<lecture_id>/delete")
+    def delete_lecture(lecture_id: str) -> Any:
+        lecture = find_node(lecture_id, "LECTURE")
+        if not is_admin() and lecture.get("created_by") != session.get(
+            "user_id", "demo-lecturer"
+        ):
+            abort(403)
+        parent_id = lecture.get("parent_id")
+        try:
+            _, cleanup_errors = delete_records({lecture_id})
+        except (OSError, RuntimeError, ValueError) as exc:
+            flash(f"Could not delete lecture '{lecture['name']}': {exc}", "error")
+            return redirect(url_for("lecture_detail", lecture_id=lecture_id))
+        if cleanup_errors:
+            flash(
+                f"Lecture '{lecture['name']}' was deleted, but some associated "
+                "files could not be removed: " + "; ".join(cleanup_errors),
+                "error",
+            )
+        else:
+            flash(f"Deleted lecture '{lecture['name']}'.", "success")
+        if parent_id and store.get_node(parent_id):
+            return redirect(url_for("course_detail", course_id=parent_id))
+        return redirect(url_for("dashboard"))
 
     @app.post("/lectures/<lecture_id>/move")
     def move_lecture(lecture_id: str) -> Any:
@@ -1029,10 +1319,11 @@ def create_app(data_dir: Path | None = None) -> Flask:
                     if isinstance(alignment, dict)
                     else "Review required"
                 )
+                bloom_level = canonical_bloom_level(parsed.get("bloom_level"))
                 lecture_bloom_lines.append(
                     f"Lecture {lecture_number} — "
                     f"{parsed.get('lecture_title') or outline.get('lecture_title') or lecture.get('name', 'Lecture')}: "
-                    f"{parsed.get('bloom_level') or 'Not determined'} — {notes}"
+                    f"{bloom_level or 'Not determined'} — {notes}"
                 )
             sections = [
                 ("Course Description", [summary["course_description"]]),
@@ -1226,17 +1517,21 @@ def create_app(data_dir: Path | None = None) -> Flask:
                     "Courses Overview",
                     [
                         f"{course['course_code']} — {course['course_title']} | "
-                        f"Lecturer: {course['assigned_lecturer'] or 'Unassigned'} | "
-                        f"Bloom: {course['bloom_level']} | "
-                        f"Aligned: {'Yes' if course['is_bloom_aligned'] else 'No / review'}"
+                        f"Lecturer: {course['assigned_lecturer'] or 'Unassigned'}"
                         for course in summary["courses_overview"]
                     ],
                 ),
                 (
-                    "Bloom Distribution",
+                    "Bloom Distribution and Course Alignment",
                     [
                         f"{level}: {summary['school_bloom_distribution'][level]}"
                         for level in _BLOOM_ORDER
+                    ]
+                    + [
+                        f"{course['course_code']} — {course['course_title']}: "
+                        f"{course['bloom_level']} — "
+                        f"{'Aligned' if course['is_bloom_aligned'] else 'Not aligned / review'}"
+                        for course in summary["courses_overview"]
                     ],
                 ),
             ]

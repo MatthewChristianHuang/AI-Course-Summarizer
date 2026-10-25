@@ -5,7 +5,7 @@
   {% if course %}<a href="{{ url_for('course_detail', course_id=course._id) }}">{{ course.name }}</a><span>/</span>{% endif %}
   <span>Lecture summary</span>
 </nav>
-{% set data = lecture.parsed_data %}
+{% set data = report_data %}
 {% set outline = data.lecture_outline %}
 <section class="hero detail-hero">
   <div><p class="eyebrow">LECTURE SUMMARY</p><h1>{{ lecture.name }}</h1>
@@ -15,6 +15,12 @@
   <div class="hero-actions">
     <a class="button button-outline" href="{{ url_for('download_pdf', node_id=lecture._id) }}">Download PDF</a>
     <a class="button button-quiet" href="{{ url_for('download_json', node_id=lecture._id) }}">Course JSON</a>
+    {% if is_admin or lecture.created_by == session.get('user_id', 'demo-lecturer') %}
+    <form method="post" action="{{ url_for('delete_lecture', lecture_id=lecture._id) }}" onsubmit="return confirm('Delete this lecture summary, its report, and its uploaded file? This cannot be undone.');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="button button-quiet" type="submit">Delete lecture</button>
+    </form>
+    {% endif %}
   </div>
 </section>
 
@@ -40,24 +46,21 @@
     <p class="muted">{{ outline.course_code or 'Course code not stated' }}</p>
     <h3>Lecture summary</h3>
     <p>{{ data.summary }}</p>
-    <h3>Learning outcomes</h3>
+    <h3>Learning outcomes — source-stated or generated</h3>
     {% if data.learning_outcomes %}
-    <ul>{% for outcome in data.learning_outcomes %}<li>{{ outcome }}</li>{% endfor %}</ul>
+    <ul>{% for outcome in data.learning_outcomes %}
+      <li>{{ outcome }}
+        <span class="tag">{{ outcome_origins[loop.index0] }}</span>
+      </li>
+    {% endfor %}</ul>
     {% else %}<p class="muted">No learning outcomes were established.</p>{% endif %}
     <h3>Topics and subtopics</h3>
     {% if data.topics %}
     {% for topic in data.topics %}
     <div class="topic-item"><strong>{{ topic.topic_name }}</strong>
-      {% if topic.topic_alignment %}
-      <p class="muted small">Detected action level: {{ topic.topic_alignment.inferred_level or 'Not assessed' }} · {{ topic.topic_alignment.alignment|replace('_', ' ') }}</p>
-      {% endif %}
       {% if topic.subtopics %}<ul>
         {% for subtopic in topic.subtopics %}
-        <li>{{ subtopic }}
-          {% if loop.index0 < topic.subtopic_alignment|length %}
-          <small class="muted"> — {{ topic.subtopic_alignment[loop.index0].inferred_level or 'Not assessed' }} · {{ topic.subtopic_alignment[loop.index0].alignment|replace('_', ' ') }}</small>
-          {% endif %}
-        </li>
+        <li>{{ subtopic }}</li>
         {% endfor %}
       </ul>{% endif %}
     </div>
@@ -74,6 +77,14 @@
       </span>
       <p>{{ data.bloom_alignment.alignment_notes or 'Review the topic and subtopic assessments; this action-verb heuristic is only an estimate.' }}</p>
     </div>
+    <h3>Topic and subtopic alignment</h3>
+    {% if data.bloom_alignment["items"] %}
+    <ul>
+      {% for item in data.bloom_alignment["items"] %}
+      <li>{{ item.kind|title }}: {{ item.description }} — {{ item.inferred_level or 'Not assessed' }} · {{ item.alignment|replace('_', ' ') }}</li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="muted">No topic or subtopic action levels were assessed.</p>{% endif %}
   </aside>
 </div>
 
