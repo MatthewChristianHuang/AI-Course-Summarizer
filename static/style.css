@@ -91,11 +91,22 @@ input:focus, select:focus, textarea:focus { border-color: #4e9ab7; box-shadow: 0
 .choice-field { margin: 0; padding: 14px 15px; border: 1px solid var(--line); border-radius: 9px; }
 .choice-field legend { padding: 0 5px; color: #31485b; font-size: 12px; font-weight: 700; }
 .choice { display: flex; align-items: center; gap: 8px; margin: 5px 0; color: #455c6e; font-weight: 500; }
+.outcome-choice { align-items: flex-start; padding: 8px 0; }
+.outcome-choice input { margin-top: 5px; }
+.outcome-choice .tag { margin-left: 5px; vertical-align: middle; }
 .choice-field > label:last-child { margin-top: 13px; }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--blue); }
 .consent { display: flex; align-items: center; gap: 9px; color: #7c4b16; }
 .privacy-note { margin: -11px 0 0; color: #8b5c26; font-size: 11px; }
 .form-actions { display: flex; align-items: center; gap: 13px; }
+.button:disabled { cursor: wait; opacity: .75; }
+.processing-status { display: flex; align-items: center; gap: 14px; padding: 15px; border: 1px solid #cfe2eb; border-radius: 10px; background: #f4fafc; }
+.processing-status[hidden] { display: none; }
+.processing-status strong { color: var(--ink); font-size: 13px; }
+.processing-status p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+.processing-status .processing-elapsed { color: #40576a; font-variant-numeric: tabular-nums; }
+.processing-spinner { width: 22px; height: 22px; flex: 0 0 auto; border: 3px solid #cfe2eb; border-top-color: var(--blue); border-radius: 50%; animation: processing-spin .8s linear infinite; }
+@keyframes processing-spin { to { transform: rotate(360deg); } }
 .button { display: inline-flex; justify-content: center; align-items: center; min-height: 42px; border: 1px solid var(--blue); border-radius: 8px; background: var(--blue); color: #fff; padding: 9px 15px; font-size: 12px; font-weight: 750; cursor: pointer; }
 .button:hover { border-color: var(--blue-dark); background: var(--blue-dark); color: #fff; text-decoration: none; }
 .button-outline { background: #fff; color: var(--blue); }
@@ -176,4 +187,8 @@ blockquote cite { display: block; margin-top: 5px; color: var(--muted); font-siz
   .span-all { grid-column: auto; }
   .span-all.form-actions { grid-column: auto; }
   .breadcrumbs { flex-wrap: wrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .processing-spinner { animation: none; }
 }

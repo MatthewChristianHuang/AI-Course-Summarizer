@@ -21,8 +21,7 @@ downloaded separately after Ollama is installed.
 2. Open a new PowerShell window and download the default model:
 
    ```powershell
-   ollama pull llama3.1
-   ```
+   ollama pull llama3.1 ```
 
    The model download can take a while and uses several gigabytes of disk space.
 3. Confirm it is installed:
@@ -65,7 +64,10 @@ contains:
 - `store.json`: school, course, and lecture hierarchy nodes using the
   `Instructions.md` database fields.
 - `uploads/`: uploaded original lecture files.
-- `reports/`: generated lecture, course, and school JSON and PDF reports.
+- `drafts/`: temporary generated outlines awaiting lecturer outcome selection.
+- `reports/`: generated lecture, course, and school JSON/PDF reports. If model
+  output repeatedly fails validation, raw model responses and validation errors
+  are saved here as `*_generation_debug.json`.
 
 `app_data/` is excluded from Git so original lecture uploads and generated
 reports are not accidentally included when sharing the source repository.
@@ -76,18 +78,100 @@ restarts. The server binds to `127.0.0.1` by default; `LECTURE_APP_HOST` and
 `LECTURE_APP_PORT` can change the bind address and port for trusted local
 development only.
 
+Python backend utilities are organized in the [`backend_tools/`](./backend_tools/)
+package. It contains document extraction, outline generation, the standalone
+AI-response normalizer, local storage, and PDF report rendering. The utility
+functions document their purpose, inputs, and outputs in their docstrings.
+
+### Standalone aggregation for external summarizers
+
+Aggregation is deterministic and independent of the lecture-generation model.
+Supervisors can export their own lecture summaries to the versioned JSON
+contracts and use the same aggregation functions as the web app:
+
+```powershell
+python -m backend_tools.aggregation course .\course-input.json --output .\course-summary.json
+python -m backend_tools.aggregation school .\school-input.json --output .\school-summary.json
+```
+
+Course input follows
+[`course_aggregation_input.schema.json`](./schema/course_aggregation_input.schema.json).
+It has `schema_version: 1`, one `course` object (`course_code`,
+`course_title`, `course_description`), and a non-empty `lectures` array. Each
+lecture supplies `lecture_no`, `lecture_title`, `learning_outcomes`, and
+`topics` (`topic` plus `subtopics`). Optional values include
+`source_document`, `node_id`, a prewritten `summary`, `bloom_level`, and
+`bloom_alignment` (`is_aligned` and `alignment_percent`). Example:
+
+```json
+{
+  "schema_version": 1,
+  "course": {
+    "course_code": "CS101",
+    "course_title": "Programming Fundamentals",
+    "course_description": "An introduction to programming."
+  },
+  "lectures": [
+    {
+      "lecture_no": 1,
+      "lecture_title": "Control Flow",
+      "source_document": "lecture-1.pdf",
+      "learning_outcomes": ["Explain conditional logic"],
+      "topics": [
+        {
+          "topic": "Control flow",
+          "subtopics": ["Conditionals", "Loops"]
+        }
+      ],
+      "summary": "Introduces conditionals and loops.",
+      "bloom_level": "Understand",
+      "bloom_alignment": {
+        "is_aligned": true,
+        "alignment_percent": 100
+      }
+    }
+  ]
+}
+```
+
+The course result follows
+[`course_summary.schema.json`](./schema/course_summary.schema.json) and
+contains merged outcomes, case-insensitively merged topic names, deduplicated
+subtopics, lecture coverage, Bloom results, and included lecture identifiers.
+It also includes a concise summary assembled from the supplied lecture summary
+strings; this text is concatenated, not regenerated.
+
+School input follows
+[`school_aggregation_input.schema.json`](./schema/school_aggregation_input.schema.json).
+It has `schema_version: 1`, a `school` object, and a non-empty `courses`
+array. Each course provides its code, title, and assigned lecturer, plus
+either:
+
+- `lectures` in the same normalized format above, for aggregation directly
+  from lecture summaries; or
+- `course_summary`, containing `overall_learning_outcomes` and
+  `overall_bloom_alignment`, for consuming an existing course report without
+  the original lecture records.
+
+The school result follows
+[`school_summary.schema.json`](./schema/school_summary.schema.json). Bloom
+distribution counts courses, not lectures. Both public Python functions are
+also available as `backend_tools.aggregation.aggregate_course(data)` and
+`aggregate_school(data)`. Inputs are validated with actionable errors;
+unsupported schema versions are rejected rather than silently interpreted.
+
 ### Lecturer workflow
 
 1. Select a demo lecturer identity.
 2. Upload a PDF, `.pptx`, `.docx`, `.txt`, or supported image file.
 3. Select an assigned course, or save it to the personal library and move
    it into an assigned course later.
-4. Keep the learning outcomes generated from the lecture or provide them
-   manually, one per line.
+4. Review the generated learning outcome suggestions, select one or more, and
+   optionally add your own outcomes one per line before creating the summary.
 5. Review and download the generated lecture PDF and JSON. Lecture reports
-   include the course description, lecture summary, learning outcomes, topics
-   and subtopics, Bloom level, a heuristic Bloom-alignment note, and source
-   evidence in the JSON.
+   distinguish the lecture title from the course title, include the course
+   description, summary, learning outcomes, topics and subtopics, Bloom level,
+   topic/subtopic alignment estimates, and source evidence in the JSON.
 6. Generate or regenerate a course aggregation from the course. The
    course JSON follows the
    [`course_summary.schema.json`](./schema/course_summary.schema.json) schema.
@@ -127,12 +211,14 @@ cross-process transaction guarantees.
 
 ### Bloom alignment
 
-The app estimates alignment using a small local action-verb mapping and the
-selected Bloom level. This is a transparent heuristic, not a validated
-pedagogical assessment. Reports explicitly describe the heuristic and should
-be reviewed by a lecturer. School reports derive alignment from the current
-lecture records, even if a lecturer has not generated or refreshed the course
-aggregation yet.
+The app estimates topic and subtopic alignment using a small local action-verb
+mapping and the selected Bloom level. It reports the exact-match percentage
+among descriptions containing recognized verbs; descriptions without a
+recognized action verb are marked unassessed, not guessed. This is a
+transparent heuristic, not a validated pedagogical assessment. Reports
+explicitly describe the heuristic and should be reviewed by a lecturer. School
+reports derive alignment from the current lecture records, even if a lecturer
+has not generated or refreshed the course aggregation yet.
 
 ### Tests
 
@@ -154,13 +240,13 @@ aggregation output.
 Write JSON beside the input file:
 
 ```powershell
-python .\DocumentParser.py .\lecture.pdf
+python -m backend_tools.DocumentParser .\lecture.pdf
 ```
 
 Choose an output path:
 
 ```powershell
-python .\DocumentParser.py .\lecture.pptx --output .\output\lecture.json
+python -m backend_tools.DocumentParser .\lecture.pptx --output .\output\lecture.json
 ```
 
 Supported inputs are PDF, Word (`.docx`), PowerPoint (`.pptx`), UTF-8 text
@@ -170,39 +256,26 @@ page-level text blocks can be extracted.
 Parse a standalone image:
 
 ```powershell
-python .\DocumentParser.py .\chart.png
+python -m backend_tools.DocumentParser .\chart.png
 ```
-
-Convert a course-outline JSON file into a structured PDF:
-
-```powershell
-python .\JsonToPdf.py .\lecture_course.json
-```
-
-This writes `lecture_course.pdf` beside the JSON. Choose another output path
-with `--output .\output\lecture.pdf`. The course PDF presents the course title
-and code, lecture number, learning outcomes, topic/subtopic hierarchy, and
-Bloom level description in separate sections. The expected input structure is
-defined by the
-[`course_lecture.schema.json`](./schema/course_lecture.schema.json) schema.
 
 ## Generate a course outline from a lecture
 
 The end-to-end generator extracts a PDF, DOCX, PPTX, image, or
-`DocumentParser.py` JSON file, then asks the configured local or hosted LLM to
+`backend_tools.DocumentParser` JSON file, then asks the configured local or hosted LLM to
 structure its contents. Install [Ollama](https://ollama.com/) and download a
 model to use the private local mode:
 
 ```powershell
 ollama pull llama3.1
-python .\LectureJsonGenerator.py .\lecture.pdf
+python -m backend_tools.LectureJsonGenerator .\lecture.pdf
 ```
 
 By default this writes `lecture_course.json` and `lecture_course.pdf`. To use
 another installed model or choose output paths:
 
 ```powershell
-python .\LectureJsonGenerator.py .\lecture.pdf --model llama3.1 `
+python -m backend_tools.LectureJsonGenerator .\lecture.pdf --model llama3.1 `
   --output .\output\lecture.json --pdf-output .\output\lecture.pdf
 ```
 
@@ -212,7 +285,18 @@ each field as `explicit`, `inferred`, or
 `unknown`, includes page/slide references and verbatim evidence quotes, and
 checks those quotes against extracted text before writing results. Missing
 information is left `null` or as an empty list rather than guessed. Treat
-inferred outcomes and Bloom levels as drafts for human review.
+inferred outcomes and Bloom levels as drafts for human review. If provenance
+is unavailable for a field, its provenance entry may be omitted, null, or
+empty. Any provenance entry that is supplied is still checked against the
+outline path and source evidence. If an invalid path remains after a
+schema-constrained retry, the error identifies a local diagnostic JSON
+containing both model responses and validation errors.
+These diagnostics can include lecture content; keep them local and do not share
+them without reviewing their contents.
+
+To choose a diagnostic location when running the CLI, pass
+`--debug-output .\output\model-debug.json`. By default, a diagnostic is saved
+beside the input document only when generated output fails validation.
 
 The model defaults to `llama3.1`. For long lectures, increase
 `--max-input-characters` if needed; the generator rejects oversized content
@@ -235,7 +319,7 @@ each remote run:
 
 ```powershell
 $env:OPENROUTER_API_KEY = "your-api-key"
-python .\LectureJsonGenerator.py .\public-lecture.pdf `
+python -m backend_tools.LectureJsonGenerator .\public-lecture.pdf `
   --provider openrouter --allow-remote
 ```
 
@@ -245,7 +329,7 @@ currently available model without editing the source:
 ```powershell
 $env:OPENROUTER_MODEL = "provider/model:free"
 $env:LECTURE_LLM_PROVIDER = "openrouter"
-python .\LectureJsonGenerator.py .\public-lecture.pdf --allow-remote
+python -m backend_tools.LectureJsonGenerator .\public-lecture.pdf --allow-remote
 ```
 
 Always check the selected model's pricing: a custom model may be paid even
@@ -295,10 +379,6 @@ The course JSON schema is (`source_document` is added by the generator):
   ]
 }
 ```
-
-For backward compatibility, `JsonToPdf.py` also continues to accept the
-document-extraction JSON format described below and render it as a general
-document PDF.
 
 The JSON contains `source`, `format`, `metadata`, and `content`. PDF content is
 organized by page, PowerPoint content by slide, and Word content by paragraph

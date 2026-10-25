@@ -35,7 +35,8 @@
 <div class="report-grid">
   <section class="panel report-main">
     <p class="eyebrow">LECTURE {{ outline.lecture_no or lecture.metadata.sequence_number }}</p>
-    <h2>{{ outline.course_title or lecture.name }}</h2>
+    <h2>{{ data.lecture_title or outline.lecture_title or lecture.name }}</h2>
+    <p class="muted">{{ outline.course_title or 'Course title not stated' }}</p>
     <p class="muted">{{ outline.course_code or 'Course code not stated' }}</p>
     <h3>Lecture summary</h3>
     <p>{{ data.summary }}</p>
@@ -47,7 +48,18 @@
     {% if data.topics %}
     {% for topic in data.topics %}
     <div class="topic-item"><strong>{{ topic.topic_name }}</strong>
-      {% if topic.subtopics %}<ul>{% for subtopic in topic.subtopics %}<li>{{ subtopic }}</li>{% endfor %}</ul>{% endif %}
+      {% if topic.topic_alignment %}
+      <p class="muted small">Detected action level: {{ topic.topic_alignment.inferred_level or 'Not assessed' }} · {{ topic.topic_alignment.alignment|replace('_', ' ') }}</p>
+      {% endif %}
+      {% if topic.subtopics %}<ul>
+        {% for subtopic in topic.subtopics %}
+        <li>{{ subtopic }}
+          {% if loop.index0 < topic.subtopic_alignment|length %}
+          <small class="muted"> — {{ topic.subtopic_alignment[loop.index0].inferred_level or 'Not assessed' }} · {{ topic.subtopic_alignment[loop.index0].alignment|replace('_', ' ') }}</small>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>{% endif %}
     </div>
     {% endfor %}
     {% else %}<p class="muted">No topics were established.</p>{% endif %}
@@ -58,9 +70,9 @@
     <p>{{ outline.bloom_level.bloom_description or 'The source did not provide enough evidence.' }}</p>
     <div class="alignment-box">
       <span class="alignment-status {% if data.bloom_alignment.is_aligned %}status-good{% else %}status-review{% endif %}">
-        {% if data.bloom_alignment.is_aligned %}Heuristic: aligned{% else %}Review alignment{% endif %}
+        {% if data.bloom_alignment.alignment_percent is defined and data.bloom_alignment.alignment_percent is not none %}Heuristic match: {{ data.bloom_alignment.alignment_percent }}%{% else %}Alignment not assessed{% endif %}
       </span>
-      <p>{{ data.bloom_alignment.alignment_notes }}</p>
+      <p>{{ data.bloom_alignment.alignment_notes or 'Review the topic and subtopic assessments; this action-verb heuristic is only an estimate.' }}</p>
     </div>
   </aside>
 </div>
@@ -70,9 +82,11 @@
   <div class="section-heading"><div><p class="eyebrow">TRACEABILITY</p><h2>Source evidence</h2></div></div>
   <div class="evidence-list">
     {% for item in outline.provenance %}
-    <article><div class="evidence-label">{{ item.field }} <span class="tag tag-{{ item.status }}">{{ item.status }}</span></div>
-      {% for reference in item.evidence %}<blockquote>{{ reference.quote }}<cite>{{ reference.source }}</cite></blockquote>{% endfor %}
-    </article>
+      {% if item.field %}
+      <article><div class="evidence-label">{{ item.field }} <span class="tag tag-{{ item.status or 'not-provided' }}">{{ item.status or 'Not provided' }}</span></div>
+        {% for reference in (item.evidence or []) %}<blockquote>{{ reference.quote }}<cite>{{ reference.source }}</cite></blockquote>{% endfor %}
+      </article>
+      {% endif %}
     {% endfor %}
   </div>
 </section>

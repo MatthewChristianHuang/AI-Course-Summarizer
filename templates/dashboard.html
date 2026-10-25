@@ -42,8 +42,8 @@
     <div><p class="eyebrow">LECTURER</p><h2>Summarize a lecture</h2></div>
     <span class="step">01</span>
   </div>
-  <p class="muted">Supported files: PDF, PowerPoint, Word, UTF-8 text, and common image formats. A local Ollama model is used by default.</p>
-  <form method="post" action="{{ url_for('upload_lecture') }}" enctype="multipart/form-data" class="form-grid">
+  <p class="muted">Supported files: PDF, PowerPoint, Word, UTF-8 text, and common image formats. Generate outcome suggestions first, then select the ones to include or enter your own.</p>
+  <form method="post" action="{{ url_for('upload_lecture') }}" enctype="multipart/form-data" class="form-grid" data-lecture-upload>
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <label class="span-all">Lecture file
       <input type="file" name="file" required accept=".pdf,.pptx,.docx,.txt,.png,.jpg,.jpeg,.tif,.tiff,.bmp,.gif,.webp">
@@ -59,14 +59,6 @@
     <label>Course description <span class="optional">(used if not assigned above)</span>
       <input name="course_description" maxlength="500" placeholder="Optional description">
     </label>
-    <fieldset class="span-all choice-field">
-      <legend>Learning outcomes</legend>
-      <label class="choice"><input type="radio" name="outcome_mode" value="generated" checked> Use outcomes generated from the lecture</label>
-      <label class="choice"><input type="radio" name="outcome_mode" value="manual"> Use outcomes I provide</label>
-      <label class="span-all">Your learning outcomes <span class="optional">(one per line; used when the second option is selected)</span>
-        <textarea name="manual_outcomes" rows="3" placeholder="Explain the central idea of..."></textarea>
-      </label>
-    </fieldset>
     {% if config.get('LECTURE_LLM_PROVIDER', 'ollama') == 'openrouter' %}
     <label class="consent span-all">
       <input type="checkbox" name="allow_remote">
@@ -77,6 +69,14 @@
     <div class="span-all form-actions">
       <button class="button" type="submit">Generate lecture summary</button>
       <span class="muted small">Processing time depends on the model and file.</span>
+    </div>
+    <div class="span-all processing-status" data-processing-status role="status" aria-live="polite" hidden>
+      <span class="processing-spinner" aria-hidden="true"></span>
+      <div>
+        <strong>Processing your lecture</strong>
+        <p data-processing-message>Extracting content and preparing suggested learning outcomes.</p>
+        <p class="processing-elapsed">Elapsed time: <time data-processing-timer>00:00</time></p>
+      </div>
     </div>
   </form>
 </section>
@@ -155,4 +155,33 @@
   {% endif %}
 </section>
 {% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const uploadForm = document.querySelector("[data-lecture-upload]");
+  if (uploadForm) {
+    uploadForm.addEventListener("submit", () => {
+      const status = uploadForm.querySelector("[data-processing-status]");
+      const timer = uploadForm.querySelector("[data-processing-timer]");
+      const button = uploadForm.querySelector('button[type="submit"]');
+      const startTime = Date.now();
+
+      status.hidden = false;
+      uploadForm.setAttribute("aria-busy", "true");
+      button.disabled = true;
+      button.textContent = "Processing…";
+
+      const updateElapsedTime = () => {
+        const elapsedSeconds = Math.floor((Date.now() - startTime) / 1000);
+        const minutes = String(Math.floor(elapsedSeconds / 60)).padStart(2, "0");
+        const seconds = String(elapsedSeconds % 60).padStart(2, "0");
+        timer.textContent = `${minutes}:${seconds}`;
+      };
+
+      updateElapsedTime();
+      window.setInterval(updateElapsedTime, 1000);
+    });
+  }
+</script>
 {% endblock %}

@@ -49,13 +49,16 @@
 <section class="content-section">
   <div class="section-heading"><div><p class="eyebrow">LECTURE SUMMARIES</p><h2>{{ lectures|length }} lecture{% if lectures|length != 1 %}s{% endif %}</h2></div></div>
   {% if lectures %}
+  <label for="lecture-search">Search lecture titles</label>
+  <input id="lecture-search" type="search" placeholder="Search by title or lecture number" autocomplete="off">
   <div class="table-wrap">
     <table>
       <thead><tr><th>Lecture</th><th>Learning outcomes</th><th>Bloom</th><th></th></tr></thead>
       <tbody>
       {% for lecture in lectures|sort(attribute='metadata.sequence_number') %}
-      <tr>
-        <td><a href="{{ url_for('lecture_detail', lecture_id=lecture._id) }}">{{ lecture.name }}</a><small>{{ lecture.metadata.source_filename }}</small></td>
+      {% set lecture_title = lecture.parsed_data.lecture_title or lecture.parsed_data.lecture_outline.lecture_title or lecture.name %}
+      <tr data-lecture-row data-search-text="{{ (lecture_title ~ ' ' ~ lecture.name ~ ' ' ~ lecture.metadata.source_filename)|lower }}">
+        <td><a href="{{ url_for('lecture_detail', lecture_id=lecture._id) }}">{{ lecture_title }}</a><small>{{ lecture.name }} · {{ lecture.metadata.source_filename }}</small></td>
         <td>{{ lecture.parsed_data.learning_outcomes|length }}</td>
         <td>{{ lecture.parsed_data.bloom_level or 'Not determined' }}</td>
         <td><a class="text-link" href="{{ url_for('download_pdf', node_id=lecture._id) }}">PDF ↓</a></td>
@@ -64,6 +67,24 @@
       </tbody>
     </table>
   </div>
+  <p id="lecture-search-empty" class="muted" hidden>No lecture titles match your search.</p>
+  <script>
+    const lectureSearch = document.getElementById("lecture-search");
+    const lectureRows = [...document.querySelectorAll("[data-lecture-row]")];
+    const noLectureMatches = document.getElementById("lecture-search-empty");
+    if (lectureSearch && noLectureMatches) {
+      lectureSearch.addEventListener("input", () => {
+        const query = lectureSearch.value.trim().toLocaleLowerCase();
+        let visibleCount = 0;
+        for (const row of lectureRows) {
+          const matches = row.dataset.searchText.includes(query);
+          row.hidden = !matches;
+          if (matches) visibleCount += 1;
+        }
+        noLectureMatches.hidden = visibleCount !== 0;
+      });
+    }
+  </script>
   {% else %}
   <div class="empty-state"><strong>No lectures in this course</strong><span>Assigned lecturers can upload lecture slides from their workspace.</span></div>
   {% endif %}

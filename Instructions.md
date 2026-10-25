@@ -5,9 +5,11 @@
 A lecturer should be able to:
 1. Enter the app
 2. Upload the lecture slides (pptx, word, txt, pdf, etc.)
-3. Be able to pick generated learning outcomes or input learning outcomes, if none exist in the lecture slides
+3. See lecture learning outcomes
+4. If no learning outcomes, the system should generate at least one learning outcome (explicitly stated to be generated) and present it as an option that can be picked. The lecturer can either pick one or more of these outcomes, or input lecture outcomes manually. This happens after the user clicks generate lecture summary
 4. Receive a pdf output with uniform structure, containing course code, course name, course description, lecture number, lecture summary, learning outcomes, topics, subtopics, bloom levels and whether or not it is bloom aligned with the learning outcomes
-5. View it again even if the lecturer exits the app
+5. See the status and timer of the generation
+6. View it again even if the lecturer exits the app
 
 2) As a lecturer, I want to be able to get an aggregation of my course slides, so that I can see the summary of my course.
 
@@ -39,52 +41,7 @@ MongoDB
 
 #Database Specification
 
-{
-  "_id": { "$oid": "660a24df9f1d2c001a8b4700" },
-  
-  // 1. Core Hierarchy Properties
-  "type": "COURSE", // Allowed: "SCHOOL" | "COURSE" | "LECTURE"
-  "name": "Introduction to Computer Science",
-  "code": "CS101", // Optional: e.g. "CS101" for courses, "CS-DEPT" for schools
-  "parent_id": { "$oid": "660a221f9f1d2c001a8b4590" }, // Points to parent SCHOOL (or NULL if top-level)
-  
-  // 2. Access Control
-  "created_by": { "$oid": "660a1f2b9f1d2c001a8b4500" },
-  "assigned_user_ids": [
-    { "$oid": "660a1f2b9f1d2c001a8b4567" } // Lecturers assigned to this node
-  ],
-
-  // 3. Dynamic Flexible Content (PDF inputs & metadata)
-  "metadata": {
-    "description": "Fundamentals of programming and logic.",
-    "university_name": "Tech University", // Used if type == SCHOOL
-    "original_file_url": "s3://bucket/uploads/lecture1.pptx", // Used if type == LECTURE
-    "sequence_number": 1 // e.g. Lecture 1, Lecture 2
-  },
-
-  // 4. Uniform Parsed JSON Payload (All levels use the same output format)
-  "parsed_data": {
-    "summary": "Covers algorithm design, Big-O notation, and foundational data structures.",
-    "learning_outcomes": [
-      "Analyze runtime using Big-O",
-      "Implement binary search"
-    ],
-    "topics": [
-      {
-        "topic_name": "Big-O Notation",
-        "subtopics": ["Worst-case analysis", "Space complexity"],
-        "bloom_level": "Analyze",
-        "is_bloom_aligned": true,
-        "alignment_notes": "Outcomes match the taxonomy applied."
-      }
-    ]
-  },
-
-  // 5. Output Artifacts
-  "generated_pdf_url": "s3://bucket/reports/cs101_course_report.pdf",
-  "created_at": "2026-03-31T11:00:00Z",
-  "updated_at": "2026-03-31T11:00:00Z"
-}
+School ->(one to many) Course ->(one to many) lectures
 
 #JSON output
 

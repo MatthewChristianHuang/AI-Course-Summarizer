@@ -8,6 +8,7 @@
     "course_code",
     "course_description",
     "total_lectures_aggregated",
+    "summary",
     "overall_learning_outcomes",
     "course_topics",
     "overall_bloom_alignment",
@@ -25,6 +26,9 @@
     },
     "total_lectures_aggregated": {
       "type": "integer"
+    },
+    "summary": {
+      "type": "string"
     },
     "overall_learning_outcomes": {
       "type": "array",
@@ -78,10 +82,13 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["lecture_no", "source_document", "node_id"],
+        "required": ["lecture_no", "lecture_title", "source_document", "node_id"],
         "properties": {
           "lecture_no": {
             "type": ["integer", "string"]
+          },
+          "lecture_title": {
+            "type": "string"
           },
           "source_document": {
             "type": "string"

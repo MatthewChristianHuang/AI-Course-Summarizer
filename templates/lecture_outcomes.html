@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Review learning outcomes · Course Summarizer{% endblock %}
+{% block content %}
+<nav class="breadcrumbs">
+  <a href="{{ url_for('dashboard') }}">Workspace</a><span>/</span>
+  <span>Review learning outcomes</span>
+</nav>
+<section class="hero">
+  <div>
+    <p class="eyebrow">LECTURE SUMMARY · STEP 2 OF 2</p>
+    <h1>Review learning outcomes</h1>
+    <p class="hero-copy">{{ draft.source_filename }} · {{ outline.lecture_title or (outline.topics[0].topic if outline.topics else 'Lecture title not determined') }}</p>
+    <p class="muted small">{{ outline.course_title or 'Course title not stated' }}</p>
+  </div>
+</section>
+
+{% if error %}
+<div class="flash flash-error" role="alert">{{ error }}</div>
+{% endif %}
+
+<section class="panel panel-accent">
+  <div class="section-heading">
+    <div><p class="eyebrow">SUGGESTED FROM THE LECTURE</p><h2>Choose outcomes to include</h2></div>
+  </div>
+  <p class="muted">Review these generated suggestions and select one or more, or enter your own outcomes below. Generated suggestions are drafts and may need editing.</p>
+  <form method="post" action="{{ url_for('lecture_outcomes', draft_id=draft_id) }}" class="form-grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <fieldset class="span-all choice-field">
+      <legend>Learning outcome suggestions</legend>
+      {% for outcome in outline.learning_outcomes %}
+      <label class="choice outcome-choice">
+        <input type="checkbox" name="generated_outcomes" value="{{ loop.index0 }}"
+          {% if loop.index0|string in selected_outcomes %}checked{% endif %}>
+        <span>{{ outcome }} <span class="tag tag-inferred">generated suggestion</span></span>
+      </label>
+      {% endfor %}
+    </fieldset>
+    <label class="span-all">Add your own learning outcomes <span class="optional">(optional; one per line)</span>
+      <textarea name="manual_outcomes" rows="4" placeholder="Enter outcomes you want included in the lecture summary">{{ manual_outcomes }}</textarea>
+    </label>
+    <p class="muted small span-all">Choose generated suggestions or enter your own outcomes. Do not use both options at once.</p>
+    <div class="span-all form-actions">
+      <button class="button" type="submit">Create lecture summary</button>
+    </div>
+  </form>
+</section>
+
+<section class="panel compact-panel">
+  <div class="section-heading">
+    <div><p class="eyebrow">LECTURE PREVIEW</p><h2>Topics identified</h2></div>
+  </div>
+  {% if outline.topics %}
+  <ul>{% for topic in outline.topics %}<li><strong>{{ topic.topic }}</strong>{% if topic.subtopics %}: {{ topic.subtopics|join(', ') }}{% endif %}</li>{% endfor %}</ul>
+  {% else %}
+  <p class="muted">No topics were identified in the source.</p>
+  {% endif %}
+</section>
+
+<form method="post" action="{{ url_for('cancel_lecture_draft', draft_id=draft_id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <button class="button button-quiet" type="submit">Discard draft</button>
+</form>
+{% endblock %}
