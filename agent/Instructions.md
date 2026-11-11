@@ -58,13 +58,9 @@ Build the app, use the database specifications but do not create the database ye
 -----------------------------------------------------------------------------------------------------------
 Iteration 2
 
-Bloom levels for each lecture can now only be derived from the learning outcomes of the lecture, not the content.
+Bloom levels for each lecture can now be derived only from the learning outcomes of the lecture, without evaluation of the content or alignment. Learning outcomes can be identified directly from the slides/lecture material and generated (indicate if it is generated).
 
-Learning outcomes can be identified directly from the slides/lecture material and generated (indicate if it is generated).
-
-When creating a summary of the whole course, all the learning outcomes of the lectures inside a course must be condensed into 15-20 learning outcomes, the same applies to school level summaries.
-
-Each summary should also contain the number of each type of bloom in each group, preferably in percentage form.
+When creating a summary of the whole course, all the learning outcomes of the lectures inside a course must be condensed/summarised into 15-20 learning outcomes, the same applies to school level summaries. In order to do this, an LLM may have to be used. Each summary should also contain the number of each type of bloom in each group, preferably in percentage form.
 
 For each run, update the readme appropriately as well as create a new changelog for each second point version (i.e. 0.1 to 0.2), the current version is 0.1 and current changes will be 0.1.1 until I decide to change the versions.
 

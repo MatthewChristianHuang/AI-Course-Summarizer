@@ -114,11 +114,41 @@ def _outcome_bloom_level(outcome: str) -> str | None:
     return None
 
 
+def _derive_bloom_level_from_learning_outcomes(
+    learning_outcomes: list[str] | None,
+) -> str | None:
+    """Utility: Infer the lecture Bloom level from learning outcomes only."""
+    if not isinstance(learning_outcomes, list):
+        return None
+
+    best_level: str | None = None
+    best_rank = -1
+    for outcome in learning_outcomes:
+        if not isinstance(outcome, str):
+            continue
+        inferred_level = _outcome_bloom_level(outcome)
+        if inferred_level is None:
+            continue
+        inferred_rank = _BLOOM_RANK.get(inferred_level.casefold())
+        if inferred_rank is None:
+            continue
+        if inferred_rank > best_rank:
+            best_rank = inferred_rank
+            best_level = inferred_level
+    return best_level
+
+
 def _alignment(
-    topics: list[dict[str, Any]], 
-    bloom_level: Any, 
-    learning_outcomes: list[str] | None = None  # Add learning_outcomes parameter
+    topics: list[dict[str, Any]],
+    bloom_level: Any,
+    learning_outcomes: list[str] | None = None,
 ) -> dict[str, Any]:
+    """Utility: Measure alignment only against the lecture's learning outcomes.
+
+    Iteration 2 requires Bloom assessment to be based exclusively on the outcome
+    statements. Topic and subtopic text should not influence the derived Bloom
+    category or alignment percentage.
+    """
     selected_rank = (
         _BLOOM_RANK.get(bloom_level.casefold())
         if isinstance(bloom_level, str)
@@ -126,7 +156,6 @@ def _alignment(
     )
     items: list[dict[str, Any]] = []
 
-    # 1. Assess Learning Outcomes (Primary Target)
     if learning_outcomes:
         for outcome_index, outcome in enumerate(learning_outcomes):
             if not isinstance(outcome, str):
@@ -156,43 +185,6 @@ def _alignment(
                 }
             )
 
-    # 2. Assess Topics & Subtopics
-    for topic_index, topic in enumerate(topics):
-        topic_name = topic.get("topic")
-        if not isinstance(topic_name, str):
-            continue
-        descriptions = [("topic", topic_name, None)]
-        descriptions.extend(
-            ("subtopic", subtopic, subtopic_index)
-            for subtopic_index, subtopic in enumerate(topic.get("subtopics", []))
-            if isinstance(subtopic, str)
-        )
-        for kind, description, subtopic_index in descriptions:
-            inferred_level = _outcome_bloom_level(description)
-            if selected_rank is None:
-                alignment = "target_not_set"
-            elif inferred_level is None:
-                alignment = "unassessed"
-            else:
-                inferred_rank = _BLOOM_RANK[inferred_level.casefold()]
-                alignment = (
-                    "below_target"
-                    if inferred_rank < selected_rank
-                    else "above_target"
-                    if inferred_rank > selected_rank
-                    else "aligned"
-                )
-            items.append(
-                {
-                    "kind": kind,
-                    "topic_index": topic_index,
-                    "subtopic_index": subtopic_index,
-                    "description": description,
-                    "inferred_level": inferred_level,
-                    "alignment": alignment,
-                }
-            )
-
     assessed = [
         item for item in items
         if item["alignment"] in {"aligned", "below_target", "above_target"}
@@ -205,12 +197,12 @@ def _alignment(
         notes = "Set an intended Bloom level to assess alignment."
     elif not assessed:
         notes = (
-            "No outcome, topic, or subtopic contains a recognized Bloom action verb, "
+            "No learning outcome contains a recognized Bloom action verb, "
             "so alignment could not be estimated."
         )
     else:
         notes = (
-            f"{aligned_count} of {len(assessed)} assessable items match the intended "
+            f"{aligned_count} of {len(assessed)} assessable learning outcomes match the intended "
             f"{bloom_level} level exactly ({percent}%). This action-verb heuristic requires lecturer review."
         )
 
@@ -868,7 +860,12 @@ def create_app(data_dir: Path | None = None) -> Flask:
             bloom_level = outline.get("bloom_level")
             if not isinstance(bloom_level, dict):
                 raise ValueError("The generated Bloom level must be an object.")
-            bloom_level["level"] = canonical_bloom_level(bloom_level.get("level"))
+            derived_bloom = _derive_bloom_level_from_learning_outcomes(
+                outline.get("learning_outcomes")
+            )
+            bloom_level["level"] = (
+                canonical_bloom_level(bloom_level.get("level")) or derived_bloom
+            )
             bloom_level["bloom_description"] = bloom_level_description(
                 bloom_level.get("level")
             )
@@ -1145,7 +1142,10 @@ def create_app(data_dir: Path | None = None) -> Flask:
         raw_bloom_level = parsed_data.get("bloom_level")
         if raw_bloom_level is None:
             raw_bloom_level = outline_bloom.get("level")
-        bloom_level = canonical_bloom_level(raw_bloom_level)
+        derived_bloom = _derive_bloom_level_from_learning_outcomes(
+            parsed_data.get("learning_outcomes")
+        )
+        bloom_level = canonical_bloom_level(raw_bloom_level) or derived_bloom
         outline_bloom["level"] = bloom_level
         outline_bloom["bloom_description"] = bloom_level_description(bloom_level)
         report_data["bloom_level"] = bloom_level
@@ -1163,6 +1163,7 @@ def create_app(data_dir: Path | None = None) -> Flask:
         report_data["bloom_alignment"] = _alignment(
             topics_for_alignment,
             bloom_level,
+            learning_outcomes=parsed_data.get("learning_outcomes", []),
         )
         outcome_origins = parsed_data.get("learning_outcome_origins")
         if not isinstance(outcome_origins, list) or len(outcome_origins) != len(

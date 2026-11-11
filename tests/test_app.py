@@ -683,7 +683,7 @@ class AppWorkflowTests(unittest.TestCase):
             ["Generated"],
         )
 
-    def test_alignment_assesses_topic_and_subtopic_action_verbs(self) -> None:
+    def test_alignment_assesses_learning_outcomes_only(self) -> None:
         result = _alignment(
             [
                 {
@@ -692,17 +692,21 @@ class AppWorkflowTests(unittest.TestCase):
                 }
             ],
             "Analyze",
+            learning_outcomes=[
+                "Compare sorting algorithms",
+                "Identify stable sorts",
+            ],
         )
 
         self.assertEqual(
             [item["inferred_level"] for item in result["items"]],
-            ["Analyze", "Analyze", "Remember"],
+            ["Analyze", "Remember"],
         )
         self.assertEqual(
             [item["alignment"] for item in result["items"]],
-            ["aligned", "aligned", "below_target"],
+            ["aligned", "below_target"],
         )
-        self.assertEqual(result["alignment_percent"], 67)
+        self.assertEqual(result["alignment_percent"], 50)
         self.assertFalse(result["is_aligned"])
 
     def test_source_stated_outcomes_are_labeled_without_selection(self) -> None:
