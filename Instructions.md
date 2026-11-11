@@ -1,3 +1,5 @@
+Iteration 1
+
 #Use Cases
 
 1) As a lecturer, I want to be able to get a summary of my lecture slide, so I can determine whether my slides are aligned with the lecture's learning goals.
@@ -53,3 +55,19 @@ School ->(one to many) Course ->(one to many) lectures
 #Instructions
 
 Build the app, use the database specifications but do not create the database yet. 
+-----------------------------------------------------------------------------------------------------------
+Iteration 2
+
+Bloom levels for each lecture can now only be derived from the learning outcomes of the lecture, not the content.
+
+Learning outcomes can be identified directly from the slides/lecture material and generated (indicate if it is generated).
+
+When creating a summary of the whole course, all the learning outcomes of the lectures inside a course must be condensed into 15-20 learning outcomes, the same applies to school level summaries.
+
+Each summary should also contain the number of each type of bloom in each group, preferably in percentage form.
+
+For each run, update the readme appropriately as well as create a new changelog for each second point version (i.e. 0.1 to 0.2), the current version is 0.1 and current changes will be 0.1.1 until I decide to change the versions.
+
+A new requirement is another data group, named programme. Programme works similarly to school, but this time the courses are specific to a certain programme. The courses included in the programme need not be in the same school and administrators can drag and drop individual courses into a programme, even if the course is already part of a school and does not change its status as belonging to a school.
+
+

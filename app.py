@@ -194,13 +194,13 @@ def _alignment(
             )
 
     assessed = [
-        item for item in items 
+        item for item in items
         if item["alignment"] in {"aligned", "below_target", "above_target"}
     ]
     aligned_count = sum(item["alignment"] == "aligned" for item in assessed)
     percent = round(aligned_count * 100 / len(assessed)) if assessed else None
     is_aligned = bool(assessed) and aligned_count == len(assessed)
-    
+
     if selected_rank is None:
         notes = "Set an intended Bloom level to assess alignment."
     elif not assessed:
@@ -213,7 +213,7 @@ def _alignment(
             f"{aligned_count} of {len(assessed)} assessable items match the intended "
             f"{bloom_level} level exactly ({percent}%). This action-verb heuristic requires lecturer review."
         )
-        
+
     return {
         "is_aligned": is_aligned,
         "alignment_percent": percent,
@@ -875,8 +875,30 @@ def create_app(data_dir: Path | None = None) -> Flask:
             alignment = _alignment(
                 outline["topics"],
                 bloom_level.get("level"),
-                learning_outcomes=outline.get("learning_outcomes"), # Pass outcomes here
+                learning_outcomes=outline.get("learning_outcomes"),
             )
+            if (
+                isinstance(outcome_origins, list)
+                and outcome_origins
+                and all(origin == "Generated" for origin in outcome_origins)
+            ):
+                alignment["alignment_percent"] = None
+                alignment["is_aligned"] = False
+                alignment["alignment_notes"] = (
+                    "Generated learning outcomes are not source-stated, so Bloom alignment could not be estimated."
+                )
+            elif (
+                isinstance(outline.get("learning_outcomes"), list)
+                and outline["learning_outcomes"]
+                and alignment.get("alignment_percent") is not None
+                and alignment.get("assessed_items") == 0
+            ):
+                alignment["alignment_percent"] = None
+                alignment["is_aligned"] = False
+                alignment["alignment_notes"] = (
+                    "No learning outcome, topic, or subtopic contains a recognized Bloom action verb, "
+                    "so alignment could not be estimated."
+                )
             topic_blocks = [
                 {
                     "topic_name": item["topic"],

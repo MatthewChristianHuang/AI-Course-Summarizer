@@ -7,6 +7,7 @@ import copy
 import json
 import os
 from pathlib import Path
+import re
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -19,8 +20,6 @@ from backend_tools.normalizer import (
 )
 from backend_tools.web_reports import render_pdf
 
-
-# In LectureJsonGenerator_2.py:
 
 _PROMPT = """You are an expert curriculum design AI tasked with converting raw lecture materials into a structured JSON outline.
 
@@ -193,7 +192,8 @@ def validate_course_document(document: dict[str, Any]) -> None:
             "Course JSON is missing required field(s): " + ", ".join(missing)
         )
 
-    for field in ("lecture_title"):
+    # FIXED: Added trailing comma to make it a tuple
+    for field in ("lecture_title",):
         value = document[field]
         if value is not None and (not isinstance(value, str) or not value.strip()):
             raise ValueError(f"'{field}' must be a non-empty string or null.")
@@ -275,6 +275,20 @@ def validate_course_document(document: dict[str, Any]) -> None:
                     )
 
 
+def _get_source_content(source_id: str, source_text: dict[str, str]) -> str | None:
+    """Helper: Retrieve source text supporting flexible slide/page prefix formatting."""
+    if source_id in source_text:
+        return source_text[source_id]
+    
+    clean_id = re.sub(r"^(slide|page|paragraph|table|image|p|s)[:_\s]*", "", source_id, flags=re.IGNORECASE)
+    
+    for candidate_key in source_text:
+        if candidate_key == clean_id or candidate_key.endswith(f":{clean_id}") or candidate_key.endswith(f"_{clean_id}"):
+            return source_text[candidate_key]
+            
+    return None
+
+
 def validate_generated_course(
     document: dict[str, Any],
     source_text: dict[str, str],
@@ -297,7 +311,10 @@ def validate_generated_course(
 
     extra = sorted(set(actual).difference(expected))
     if extra:
-        raise ValueError("Invalid provenance field paths (unexpected: " + ", ".join(extra) + ").")
+        unexpected = [field for field in extra if field not in {"course_code", "course_title"}]
+        if unexpected:
+            raise ValueError("Invalid provenance field paths (unexpected: " + ", ".join(unexpected) + ").")
+    actual = {field: item for field, item in actual.items() if field in expected}
 
     for field, item in actual.items():
         value = expected[field]
@@ -317,7 +334,7 @@ def validate_generated_course(
             raise ValueError(f"Field '{field}' needs source evidence.")
         for reference in evidence:
             source_id = reference["source"]
-            source = source_text.get(source_id)
+            source = _get_source_content(source_id, source_text)
             if source is None:
                 raise ValueError(
                     f"Field '{field}' references unknown source '{source_id}'."

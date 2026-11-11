@@ -9,8 +9,10 @@ from typing import Any
 
 
 def normalized_quote(text: str) -> str:
-    """Utility: Normalize whitespace and case for evidence comparisons."""
-    return " ".join(text.casefold().split())
+    """Utility: Normalize punctuation, whitespace, and case for evidence comparisons."""
+    # Strip all non-alphanumeric characters (bullets, brackets, punctuation) to compare word tokens
+    cleaned = re.sub(r"[^\w\s]", " ", text)
+    return " ".join(cleaned.casefold().split())
 
 
 def canonical_bloom_level(level: Any) -> str | None:
@@ -48,11 +50,15 @@ def canonical_bloom_level(level: Any) -> str | None:
 def expected_provenance_values(document: dict[str, Any]) -> dict[str, Any]:
     """Utility: Derive provenance paths represented by an outline."""
     values: dict[str, Any] = {
-        "lecture_title": document["lecture_title"],
-        "lecture_no": document["lecture_no"],
-        "bloom_level.level": document["bloom_level"]["level"],
+        "lecture_title": document.get("lecture_title"),
+        "lecture_no": document.get("lecture_no"),
+        "bloom_level.level": document.get("bloom_level", {}).get("level"),
     }
-    outcomes = document["learning_outcomes"]
+    if "course_title" in document:
+        values["course_title"] = document["course_title"]
+    if "course_code" in document:
+        values["course_code"] = document["course_code"]
+    outcomes = document.get("learning_outcomes", [])
     if outcomes:
         values.update(
             {f"learning_outcomes[{index}]": value for index, value in enumerate(outcomes)}
@@ -60,16 +66,20 @@ def expected_provenance_values(document: dict[str, Any]) -> dict[str, Any]:
     else:
         values["learning_outcomes"] = None
 
-    topics = document["topics"]
+    topics = document.get("topics", [])
     if topics:
         for topic_index, topic in enumerate(topics):
+            if not isinstance(topic, dict):
+                continue
             topic_path = f"topics[{topic_index}]"
-            values[f"{topic_path}.topic"] = topic["topic"]
-            if topic["subtopics"]:
+            if isinstance(topic.get("topic"), str):
+                values[f"{topic_path}.topic"] = topic["topic"]
+            subtopics = topic.get("subtopics", [])
+            if isinstance(subtopics, list) and subtopics:
                 values.update(
                     {
                         f"{topic_path}.subtopics[{subtopic_index}]": subtopic
-                        for subtopic_index, subtopic in enumerate(topic["subtopics"])
+                        for subtopic_index, subtopic in enumerate(subtopics)
                     }
                 )
             else:
@@ -106,6 +116,13 @@ def _normalize_source_reference(
             return source_reference
 
     normalized = source_reference.strip()
+    
+    # 1. Fuzzy key resolution for prefixes like "slide:3", "slide_3", "page 3"
+    clean_num = re.sub(r"^(slide|page|paragraph|table|image|p|s)[:_\s]*", "", normalized, flags=re.IGNORECASE)
+    for key in source_material:
+        if key == clean_num or key.endswith(f":{clean_num}") or key.endswith(f"_{clean_num}"):
+            return key
+
     page_reference = re.fullmatch(
         r"(page|slide|paragraph|table|image)[\s:_-]+(\d+)",
         normalized,
@@ -124,13 +141,19 @@ def _normalize_source_reference(
             if norm_q in normalized_quote(text):
                 return source_id
 
+    source_hint = normalized_quote(source_reference)
+    if source_hint:
+        for source_id, text in source_material.items():
+            if source_hint in normalized_quote(text):
+                return source_id
+
     return source_reference
 
 
 def _clean_provenance_field_paths(
     document: dict[str, Any],
 ) -> None:
-    """Utility: Remap unindexed array paths and filter non-schema provenance fields."""
+    """Utility: Remap unindexed array paths while preserving invalid paths for validation retries."""
     provenance = document.get("provenance")
     if not isinstance(provenance, list):
         return
@@ -138,7 +161,7 @@ def _clean_provenance_field_paths(
     try:
         expected = expected_provenance_values(document)
     except Exception:
-        return
+        expected = {}
 
     cleaned: list[dict[str, Any]] = []
     for item in provenance:
@@ -148,7 +171,7 @@ def _clean_provenance_field_paths(
         if not isinstance(field, str) or not field.strip():
             continue
 
-        if field in ("bloom_level.bloom_description", "source_document", "course_title", "course_code"):
+        if field in ("bloom_level.bloom_description", "source_document"):
             continue
 
         if field == "learning_outcomes" and "learning_outcomes[0]" in expected:
@@ -160,8 +183,7 @@ def _clean_provenance_field_paths(
                 field = mapped_field
                 item["field"] = field
 
-        if field in expected:
-            cleaned.append(item)
+        cleaned.append(item)
 
     document["provenance"] = cleaned
 
@@ -220,18 +242,27 @@ def _complete_source_verifiable_provenance(
     except (KeyError, TypeError):
         return
 
-    existing_fields = {
-        item["field"]
-        for item in provenance
-        if isinstance(item, dict) and isinstance(item.get("field"), str)
-    }
-    for field, value in expected.items():
-        if field in existing_fields:
-            continue
+    for field, value in list(expected.items()):
+        matches = [
+            item
+            for item in provenance
+            if isinstance(item, dict)
+            and item.get("field") == field
+        ]
         if value is None:
-            provenance.append(
-                {"field": field, "status": "unknown", "evidence": []}
-            )
+            for item in matches:
+                item["status"] = "unknown"
+                item["evidence"] = []
+            if not matches:
+                provenance.append(
+                    {"field": field, "status": "unknown", "evidence": []}
+                )
+            continue
+
+        if matches:
+            continue
+
+        if field == "course_title":
             continue
 
         quote = str(value)
@@ -290,6 +321,41 @@ def normalize_raw_ai_response(
     if not isinstance(parsed, dict):
         raise RuntimeError("Model response root must be an object.")
 
+    # 4. Remap common model alias keys to expected schema contract
+    key_aliases = {
+        "l": "lecture_title",
+        "title": "lecture_title",
+        "lecture": "lecture_title",
+        "lecture_name": "lecture_title",
+        "no": "lecture_no",
+        "num": "lecture_no",
+        "lecture_num": "lecture_no",
+        "outcomes": "learning_outcomes",
+        "learning_outcome": "learning_outcomes",
+        "bloom": "bloom_level",
+    }
+    for alias, canonical in key_aliases.items():
+        if alias in parsed and canonical not in parsed:
+            parsed[canonical] = parsed.pop(alias)
+
+    # 5. Guarantee required schema fields exist with default fallbacks
+    if "lecture_title" not in parsed:
+        parsed["lecture_title"] = None
+    if "lecture_no" not in parsed:
+        parsed["lecture_no"] = None
+    if "learning_outcomes" not in parsed or not isinstance(parsed["learning_outcomes"], list):
+        parsed["learning_outcomes"] = []
+    if "topics" not in parsed or not isinstance(parsed["topics"], list):
+        parsed["topics"] = []
+    
+    # Sanitize bloom_level structure
+    bloom_level = parsed.get("bloom_level")
+    if isinstance(bloom_level, str):
+        parsed["bloom_level"] = {"level": bloom_level, "bloom_description": None}
+    elif not isinstance(bloom_level, dict):
+        parsed["bloom_level"] = {"level": None, "bloom_description": None}
+
+    # 6. Fallback title deduction if missing or blank
     title = parsed.get("lecture_title")
     if not isinstance(title, str) or not title.strip():
         topics = parsed.get("topics")
@@ -302,6 +368,7 @@ def normalize_raw_ai_response(
             else None
         )
 
+    # 7. Normalize Bloom taxonomy level
     bloom_level = parsed.get("bloom_level")
     if isinstance(bloom_level, dict):
         raw_level = bloom_level.get("level")
@@ -309,6 +376,11 @@ def normalize_raw_ai_response(
         bloom_level["bloom_description"] = bloom_level_description(
             bloom_level.get("level")
         )
+        if bloom_level["level"] is None:
+            for item in parsed.get("provenance", []) or []:
+                if isinstance(item, dict) and item.get("field") == "bloom_level.level":
+                    item["status"] = "unknown"
+                    item["evidence"] = []
 
     _clean_provenance_field_paths(parsed)
 
@@ -332,7 +404,8 @@ def normalize_raw_ai_response(
                             quote,
                             source_material,
                         )
-        _merge_duplicate_provenance_entries(parsed)
-        _complete_source_verifiable_provenance(parsed, source_material)
+        if isinstance(parsed.get("provenance"), list):
+            _merge_duplicate_provenance_entries(parsed)
+            _complete_source_verifiable_provenance(parsed, source_material)
 
     return parsed
