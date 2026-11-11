@@ -1,0 +1,39 @@
+Version 0.1
+
+Initial release of the AI Course Summarizer prototype.
+
+The app is a local Flask-based course and lecture workflow tool designed for
+academic teams to upload teaching materials, generate structured lecture
+summaries, and assemble course/school-level aggregations. It supports PDF,
+PowerPoint, Word, text, and image uploads, sends the content through the
+OpenRouter API for outline generation, and stores the resulting school, course,
+and lecture data in a local JSON-based datastore under app_data/.
+
+Core capabilities in 0.1 included:
+- Lecturer workflow for uploading lecture content and assigning it to a course
+- Review and selection of generated lecture outcomes before finalizing a summary
+- Course-level aggregation from lecture summaries into a normalized course JSON
+- School-level aggregation across multiple courses and lecturers
+- Local report generation for lecture, course, and school outputs in JSON/PDF
+- Demo role-based access for lecturer and administrator personas
+- Local-only prototype architecture intended for trusted single-machine use
+
+Version 0.1.1
+
+This patch clarifies the project's scope, setup, and release history.
+
+Changes in 0.1.1:
+- Added a clearer project summary describing the app as an AI-powered course
+  summarization and aggregation tool for academic workflows
+- Documented the app's setup flow, required OpenRouter API key configuration,
+  and the local data directory behavior
+- Clarified the demo user roles and responsibilities for lecturers and
+  administrators
+- Described how generated lecture, course, and school content is stored and
+  managed in the local app_data/ directory
+- Added versioned changelog notes so the original 0.1 release and the follow-up
+  0.1.1 update are both documented in a consistent format
+
+This release is primarily a documentation and release-note improvement rather
+than a functional rewrite; it focuses on making the baseline app behavior and
+its intended workflows clearer for future use and maintenance.
