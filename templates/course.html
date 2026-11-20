@@ -14,6 +14,11 @@
     {% if not is_admin %}
     <form method="post" action="{{ url_for('aggregate_course', course_id=course._id) }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label class="consent" for="use-llm-outcomes">
+        <input id="use-llm-outcomes" type="checkbox" name="use_llm_outcomes">
+        Use OpenRouter to consolidate outcomes into 10–15 course-level outcomes.
+      </label>
+      <p class="privacy-note">Only lecture learning outcomes are sent to OpenRouter when this option is selected.</p>
       <button class="button" type="submit">Generate course aggregation</button>
     </form>
     {% endif %}

@@ -88,9 +88,9 @@ functions document their purpose, inputs, and outputs in their docstrings.
 
 ### Standalone aggregation for external summarizers
 
-Aggregation is deterministic and independent of the lecture-generation model.
-Supervisors can export their own lecture summaries to the versioned JSON
-contracts and use the same aggregation functions as the web app:
+Standalone aggregation is deterministic and does not call an LLM. Supervisors
+can export lecture summaries to the versioned JSON contracts and use the same
+aggregation functions as the web app:
 
 ```powershell
 python -m backend_tools.aggregation course .\course-input.json --output .\course-summary.json
@@ -103,7 +103,7 @@ It has `schema_version: 1`, one `course` object (`course_code`,
 `course_title`, `course_description`), and a non-empty `lectures` array. Each
 lecture supplies `lecture_no`, `lecture_title`, `learning_outcomes`, and
 `topics` (`topic` plus `subtopics`). Optional values include
-`source_document`, `node_id`, a prewritten `summary`, and `bloom_level`.
+`source_document`, `node_id`, and `bloom_level`.
 Bloom levels are assigned from learning outcomes; topics and subtopics are
 not evaluated for alignment. Example:
 
@@ -127,7 +127,6 @@ not evaluated for alignment. Example:
           "subtopics": ["Conditionals", "Loops"]
         }
       ],
-      "summary": "Introduces conditionals and loops.",
       "bloom_level": "Understand"
     }
   ]
@@ -141,21 +140,20 @@ subtopics, lecture coverage, included lecture identifiers, and a Bloom
 distribution with the number and percentage of classified lectures at each
 level. `overall_bloom_level` is the most prevalent lecture Bloom level.
 Unclassified lectures are reported separately; percentages use only lectures
-with a recognized Bloom level.
-It also includes a concise summary assembled from the supplied lecture summary
-strings; this text is concatenated, not regenerated.
+with a recognized Bloom level. The web app can optionally send only lecture
+learning outcomes to OpenRouter to consolidate them into 10-15 distinct,
+course-level outcomes; this requires selecting the consent checkbox when
+generating the course report. Standalone aggregation remains deterministic.
 
 School input follows
 [`school_aggregation_input.schema.json`](./schema/school_aggregation_input.schema.json).
 It has `schema_version: 1`, a `school` object, and a non-empty `courses`
-array. Each course provides its code, title, and assigned lecturer, plus
-either:
+array. Each course provides its code, title, and assigned lecturer, plus either:
 
 - `lectures` in the same normalized format above, for aggregation directly
   from lecture summaries; or
-- `course_summary`, containing `overall_learning_outcomes` and
-  `overall_bloom_level`, for consuming an existing course report without
-  the original lecture records.
+- `learning_outcomes` and `bloom_level`, for aggregation without the original
+  lecture records.
 
 The school result follows
 [`school_summary.schema.json`](./schema/school_summary.schema.json). Its Bloom
@@ -181,13 +179,16 @@ unsupported schema versions are rejected rather than silently interpreted.
    learning outcome as source-stated or generated, while JSON provenance
    records explicit or inferred outcomes. The Bloom level is displayed in the
    report and is based on learning outcomes, not topic or subtopic alignment.
-6. Generate or regenerate a course aggregation from the course. The
-   course JSON follows the
+6. Generate or regenerate a course aggregation from the course. Optionally
+   select LLM consolidation to turn the lecture outcomes into 10-15 distinct
+   course-level outcomes; only the outcomes are sent to OpenRouter. The course
+   JSON follows the
    [`course_summary.schema.json`](./schema/course_summary.schema.json) schema.
 
-The lecture outline is generated with OpenRouter. The upload form requires
-explicit consent for each document sent to the hosted service. Follow the
-privacy instructions in [Configure OpenRouter](#configure-openrouter).
+Lecture outlines are generated with OpenRouter. The upload form requires
+explicit consent for each document sent to the hosted service, and course-level
+LLM consolidation has a separate opt-in. Follow the privacy instructions in
+[Configure OpenRouter](#configure-openrouter).
 
 ### Administrator workflow
 

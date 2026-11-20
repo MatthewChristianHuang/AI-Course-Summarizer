@@ -4,7 +4,6 @@
 <nav class="breadcrumbs"><a href="{{ url_for('dashboard') }}">Workspace</a><span>/</span><span>{{ school.name }}</span></nav>
 <section class="hero detail-hero">
   <div><p class="eyebrow">SCHOOL AREA · {{ school.metadata.university_name }}</p><h1>{{ school.name }}</h1>
-    {% if school.metadata.school_learning_outcomes %}<p class="hero-copy">{{ school.metadata.school_learning_outcomes|length }} school learning outcome(s)</p>{% endif %}
   </div>
   <div class="hero-actions">
     {% if school.generated_pdf_url %}<a class="button button-outline" href="{{ url_for('download_pdf', node_id=school._id) }}">Download school PDF</a><a class="button button-quiet" href="{{ url_for('download_json', node_id=school._id) }}">JSON</a>{% endif %}

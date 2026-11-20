@@ -42,7 +42,7 @@
     <div><p class="eyebrow">LECTURER</p><h2>Summarize a lecture</h2></div>
     <span class="step">01</span>
   </div>
-  <p class="muted">Supported files: PDF, PowerPoint, Word, UTF-8 text, and common image formats. Generate outcome suggestions first, then select the ones to include or enter your own.</p>
+  <p class="muted">Supported files: PDF, PowerPoint, Word, UTF-8 text, and common image formats.</p>
   <form method="post" action="{{ url_for('upload_lecture') }}" enctype="multipart/form-data" class="form-grid" data-lecture-upload>
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <label class="span-all">Lecture files

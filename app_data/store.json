@@ -142,44 +142,22 @@
         "summary_json_url": "reports/c6bc1d0a8bdd46a281f0949ddf7eceb0.json"
       },
       "parsed_data": {
-        "summary": "Introduction to Computer Science and Programming in Python aggregates 12 lecture(s). This lecture covers Class Design and Instance Management; Access Control and Information Hiding; Inheritance, Subclassing, and Method Resolution; Special Methods and Operator Overloading. This lecture covers Decomposition and abstraction; Functions; Variable scope; Return and print; Functions as arguments. This lecture covers Objects and object-oriented programming; Advantages of object-oriented programming; Creating and using your own types with classes; Attributes and methods; Defining how to create an instance of a class; Defining and using methods; Print representation of an object; Types, classes, and special operators; Example: fractions. This lecture covers Testing and Validation; Debugging; Exceptions and Assertions. This lecture covers Recursion; Dictionaries; Efficiency. This lecture covers Tuples; Lists; Mutation, aliasing, and cloning. This lecture covers String Manipulation; Guess-and-Check Algorithms; Approximate Solutions; Bisection Search Method. This lecture covers Strings; Control Flow. This lecture covers Motivation and complexity classes recap; Constant and logarithmic complexity; Linear complexity; Recursive factorial and log-linear complexity; Polynomial complexity; Exponential complexity; Fibonacci complexity examples; Big Oh summary and Python operation costs. This lecture covers Computational Knowledge and Problem Solving; Computer Fundamentals; Programming Languages; Python Basics. This lecture covers Search algorithms; Linear search; Bisection search; Searching versus sorting trade-offs; Basic sorting algorithms; Merge sort; Sorting complexity summary; Computational thinking review. This lecture covers Measuring Program Efficiency; Big O Notation; Complexity Classes; Analyzing Complexity; Linear Complexity Examples; Quadratic Complexity Examples.",
         "learning_outcomes": [
-          "Define a class with appropriate __init__, data attributes, and methods, then create instances of that class.",
-          "Explain how inheritance works, including subclass definition, method overriding, and the method resolution order.",
+          "Construct Python classes with __init__, data attributes, methods, and instances, and explain how object type, internal data representation, procedures for interaction, self, and the dot operator enable object-oriented modeling.",
+          "Explain inheritance, including subclass definition, method overriding, and method resolution order.",
           "Implement special methods such as __add__, __eq__, and __str__ to enable custom operations and comparisons between objects.",
-          "Describe how functions support decomposition and abstraction in programs.",
-          "Differentiate between the return and print keywords in Python functions.",
-          "Demonstrate how function scope creates new frames and allows access to variables.",
-          "Identify the components of an object: type, internal data representation, and procedures for interaction.",
-          "Explain how Python uses __init__, self, and the dot operator to create and interact with instances.",
-          "Construct a Python class with initialized attributes, methods, and special operators to model a custom data type.",
-          "Describe the differences between defensive programming, testing, and debugging.",
-          "Implement exception handling using try, except, and finally clauses.",
-          "Use assertions to check function inputs and constraints.",
-          "Describe how recursion uses base cases and recursive steps to solve problems.",
-          "Implement recursive functions for problems such as multiplication, factorial, Fibonacci, Towers of Hanoi, or palindromes.",
-          "Demonstrate how to use dictionaries to store, retrieve, and update key-value pairs.",
-          "Distinguish tuples and lists by explaining their mutability, representations, and element access.",
-          "Apply list operations such as append, extend, remove, pop, sort, sorted, and reverse to manipulate and inspect list contents.",
-          "Evaluate the effects of aliasing and cloning on mutable lists to avoid unintended side effects during mutation and iteration.",
+          "Explain function decomposition, abstraction, return-versus-print behavior, and scope frames and variable access in Python.",
+          "Apply defensive programming practices by implementing exception handling with try, except, and finally clauses and assertions, and explain how these practices differ from testing and debugging.",
+          "Implement recursive functions with base and recursive cases to solve problems such as multiplication, factorial, Fibonacci, Towers of Hanoi, and palindromes.",
+          "Use dictionaries to store, retrieve, and update key-value pairs.",
+          "Manipulate lists by applying append, extend, remove, pop, sort, sorted, and reverse; distinguish lists from tuples by mutability, representation, and element access; and evaluate aliasing and cloning effects to avoid unintended side effects.",
           "Describe string indexing, slicing, and immutability in Python.",
-          "Implement guess-and-check algorithms to find exact solutions such as integer cube roots.",
-          "Apply approximation and bisection search methods to compute numerical cube roots within a given epsilon.",
-          "Define comparison and logic operators for Boolean values in Python.",
-          "Implement branching conditionals using if, elif, and else statements with proper indentation.",
-          "Implement while and for loops to control program repetition, including use of break.",
-          "Differentiate the major complexity classes O(1), O(log n), O(n), O(n log n), O(n^c), and O(c^n) by their order of growth.",
-          "Explain how divide-and-conquer bisection search reduces the search range by half at each step.",
-          "Analyze the time complexity of iterative and recursive implementations, including factorial, Fibonacci, Towers of Hanoi, and power-set generation.",
-          "Describe the fundamental operations of computation, including calculations, storage, and instructions.",
-          "Explain how a recipe uses steps, control flow, and termination to form an algorithm.",
-          "Use variables and expressions in Python to perform mathematical operations.",
-          "Explain the purpose of search algorithms for finding items within implicit or explicit collections.",
-          "Analyze the time complexity of linear search, bisection search, and common sorting algorithms.",
-          "Demonstrate how merge sort applies divide-and-conquer and recursion to sort a list.",
-          "Describe how Big Oh notation measures the worst-case order of growth of an algorithm.",
-          "Analyze the number of operations required by an algorithm as the input size grows.",
-          "Evaluate the efficiency of an algorithm using asymptotic complexity."
+          "Implement guess-and-check and approximation or bisection search methods to compute numerical cube roots within a specified epsilon.",
+          "Implement control flow using Boolean comparison and logic operators, if/elif/else branching with proper indentation, and while and for loops including break.",
+          "Differentiate the major complexity classes O(1), O(log n), O(n), O(n log n), O(n^c), and O(c^n) and use Big Oh notation to describe worst-case order of growth.",
+          "Explain how divide-and-conquer reduces problem size through bisection search and recursion, and demonstrate how merge sort applies these ideas to sort a list.",
+          "Explain the purpose of search algorithms for finding items in implicit or explicit collections and analyze the time complexity and operation counts of linear search, bisection search, sorting algorithms, and recursive algorithms such as factorial, Fibonacci, Towers of Hanoi, and power-set generation.",
+          "Use variables and expressions in Python to perform mathematical operations and explain how algorithms use fundamental computation operations, steps, control flow, and termination."
         ],
         "topics": [
           {
@@ -908,7 +886,7 @@
       },
       "generated_pdf_url": "reports/c6bc1d0a8bdd46a281f0949ddf7eceb0.pdf",
       "created_at": "2026-11-20T02:02:20+00:00",
-      "updated_at": "2026-11-20T04:49:37+00:00"
+      "updated_at": "2026-11-20T11:51:29+00:00"
     },
     {
       "_id": "58951f220ffe4165806fc871ffe47243",
@@ -5793,6 +5771,2753 @@
       "generated_pdf_url": "reports/7eb417efb2324430a782484390da7fea.pdf",
       "created_at": "2026-11-20T04:49:02+00:00",
       "updated_at": "2026-11-20T04:49:02+00:00"
+    },
+    {
+      "_id": "70b97a14b8e0468cb5e07c536893da3e",
+      "type": "LECTURE",
+      "name": "Lecture 1: Duties of Loyalty and Fair Dealing",
+      "code": null,
+      "parent_id": "c75d78c0fc3b456e8295112d5916ab91",
+      "created_by": "demo-lecturer",
+      "assigned_user_ids": [],
+      "metadata": {
+        "original_file_url": "uploads/70b97a14b8e0468cb5e07c536893da3e.pdf",
+        "sequence_number": 1,
+        "source_lecture_no": null,
+        "source_filename": "6159beea7af090cc2c26fce5d89ce2ac_doc8loyalty.pdf",
+        "course_description": "The basis of law between the Entrepeneur and Manager.",
+        "outcome_mode": "generated"
+      },
+      "parsed_data": {
+        "summary": "This lecture covers Fiduciary Duties of Loyalty and Fair Dealing; Employee Competition, Solicitation, and Trade Secrets.",
+        "course_description": "The basis of law between the Entrepeneur and Manager.",
+        "lecture_title": "Duties of Loyalty and Fair Dealing",
+        "learning_outcomes": [
+          "Differentiate the permissible and impermissible methods of soliciting former customers, based on whether customer identity was readily available or obtained through prior employment.",
+          "Analyze the fiduciary duties of loyalty and fair dealing that bind officers, directors, and employees during corporate buyout transitions.",
+          "Evaluate the conditions under which customer lists and files qualify as protected trade secrets in employment disputes."
+        ],
+        "learning_outcome_assessments": [
+          {
+            "learning_outcome": "Differentiate the permissible and impermissible methods of soliciting former customers, based on whether customer identity was readily available or obtained through prior employment.",
+            "bloom_level": "Analyze"
+          },
+          {
+            "learning_outcome": "Analyze the fiduciary duties of loyalty and fair dealing that bind officers, directors, and employees during corporate buyout transitions.",
+            "bloom_level": "Analyze"
+          },
+          {
+            "learning_outcome": "Evaluate the conditions under which customer lists and files qualify as protected trade secrets in employment disputes.",
+            "bloom_level": "Evaluate"
+          }
+        ],
+        "learning_outcome_origins": [
+          "Generated",
+          "Generated",
+          "Generated"
+        ],
+        "topics": [
+          {
+            "topic_name": "Fiduciary Duties of Loyalty and Fair Dealing",
+            "subtopics": [
+              "Pre-selling clients and lining up employees during corporate buyouts",
+              "Violation of fiduciary duties through pre-emptive client and employee solicitation"
+            ]
+          },
+          {
+            "topic_name": "Employee Competition, Solicitation, and Trade Secrets",
+            "subtopics": [
+              "Permissible vs. impermissible solicitation of former customers based on information availability",
+              "Customer lists and files as protected trade secrets",
+              "Employee obligations regarding candidates and former clients"
+            ]
+          }
+        ],
+        "bloom_level": "Evaluate",
+        "lecture_outline": {
+          "source_document": "6159beea7af090cc2c26fce5d89ce2ac_doc8loyalty.pdf",
+          "lecture_title": "Duties of Loyalty and Fair Dealing",
+          "lecture_no": null,
+          "learning_outcomes": [
+            "Differentiate the permissible and impermissible methods of soliciting former customers, based on whether customer identity was readily available or obtained through prior employment.",
+            "Analyze the fiduciary duties of loyalty and fair dealing that bind officers, directors, and employees during corporate buyout transitions.",
+            "Evaluate the conditions under which customer lists and files qualify as protected trade secrets in employment disputes."
+          ],
+          "learning_outcome_assessments": [
+            {
+              "learning_outcome": "Differentiate the permissible and impermissible methods of soliciting former customers, based on whether customer identity was readily available or obtained through prior employment.",
+              "bloom_level": "Analyze"
+            },
+            {
+              "learning_outcome": "Analyze the fiduciary duties of loyalty and fair dealing that bind officers, directors, and employees during corporate buyout transitions.",
+              "bloom_level": "Analyze"
+            },
+            {
+              "learning_outcome": "Evaluate the conditions under which customer lists and files qualify as protected trade secrets in employment disputes.",
+              "bloom_level": "Evaluate"
+            }
+          ],
+          "topics": [
+            {
+              "topic": "Fiduciary Duties of Loyalty and Fair Dealing",
+              "subtopics": [
+                "Pre-selling clients and lining up employees during corporate buyouts",
+                "Violation of fiduciary duties through pre-emptive client and employee solicitation"
+              ]
+            },
+            {
+              "topic": "Employee Competition, Solicitation, and Trade Secrets",
+              "subtopics": [
+                "Permissible vs. impermissible solicitation of former customers based on information availability",
+                "Customer lists and files as protected trade secrets",
+                "Employee obligations regarding candidates and former clients"
+              ]
+            }
+          ],
+          "bloom_level": {
+            "level": "Evaluate",
+            "bloom_description": "Make and justify judgments using criteria or evidence."
+          },
+          "provenance": [
+            {
+              "field": "lecture_title",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:1",
+                  "quote": "Duties of Loyalty and Fair Dealing"
+                }
+              ]
+            },
+            {
+              "field": "learning_outcomes[0]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:1",
+                  "quote": "May solicit customers of former employer who are openly engaged in the business or whose identify is readily or equally available."
+                }
+              ]
+            },
+            {
+              "field": "learning_outcomes[1]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:1",
+                  "quote": "Standard: Officers, Directors & Employees are prohibited from acting in any manner inconsistent with the agency and trust of their position and are at all times bound to exercise the utmost good faith and loyalty in the performance of their duties."
+                }
+              ]
+            },
+            {
+              "field": "learning_outcomes[2]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:1",
+                  "quote": "Customer lists and files are protected trade secrets."
+                }
+              ]
+            },
+            {
+              "field": "topics[0].topic",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:1",
+                  "quote": "Duties of Loyalty and Fair Dealing"
+                }
+              ]
+            },
+            {
+              "field": "topics[0].subtopics[0]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:1",
+                  "quote": "pre-selling clients and lining up employees"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].topic",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:1",
+                  "quote": "Ability Search v. Lawson & Raz"
+                }
+              ]
+            },
+            {
+              "field": "bloom_level.level",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:1",
+                  "quote": "May solicit customers of former employer who are openly engaged in the business or whose identify is readily or equally available."
+                }
+              ]
+            },
+            {
+              "field": "lecture_no",
+              "status": "unknown",
+              "evidence": []
+            }
+          ]
+        }
+      },
+      "generated_pdf_url": "reports/70b97a14b8e0468cb5e07c536893da3e.pdf",
+      "created_at": "2026-11-20T12:05:06+00:00",
+      "updated_at": "2026-11-20T12:05:06+00:00"
+    },
+    {
+      "_id": "3d9c91ca4e6f478bb3e224c9db86a1ac",
+      "type": "LECTURE",
+      "name": "Lecture 2: Covenants Not to Compete: Legal Principles and Case Analysis",
+      "code": null,
+      "parent_id": "c75d78c0fc3b456e8295112d5916ab91",
+      "created_by": "demo-lecturer",
+      "assigned_user_ids": [],
+      "metadata": {
+        "original_file_url": "uploads/3d9c91ca4e6f478bb3e224c9db86a1ac.pdf",
+        "sequence_number": 2,
+        "source_lecture_no": null,
+        "source_filename": "80754f0d42701b3155f41520bd4501fc_doc9covenants.pdf",
+        "course_description": "The basis of law between the Entrepeneur and Manager.",
+        "outcome_mode": "generated"
+      },
+      "parsed_data": {
+        "summary": "This lecture covers Covenants Not to Compete.",
+        "course_description": "The basis of law between the Entrepeneur and Manager.",
+        "lecture_title": "Covenants Not to Compete: Legal Principles and Case Analysis",
+        "learning_outcomes": [
+          "Identify the three-part reasonableness test for employee covenants",
+          "Differentiate between legitimate employer interests and improper competition",
+          "Analyze the factors courts consider when evaluating covenant enforceability including trade secrets and public interest"
+        ],
+        "learning_outcome_assessments": [
+          {
+            "learning_outcome": "Identify the three-part reasonableness test for employee covenants",
+            "bloom_level": "Remember"
+          },
+          {
+            "learning_outcome": "Differentiate between legitimate employer interests and improper competition",
+            "bloom_level": "Analyze"
+          },
+          {
+            "learning_outcome": "Analyze the factors courts consider when evaluating covenant enforceability including trade secrets and public interest",
+            "bloom_level": "Analyze"
+          }
+        ],
+        "learning_outcome_origins": [
+          "Generated",
+          "Generated",
+          "Generated"
+        ],
+        "topics": [
+          {
+            "topic_name": "Covenants Not to Compete",
+            "subtopics": [
+              "Three-part reasonableness test",
+              "Legitimate employer interests",
+              "Employee hardship and undue burden",
+              "Public interest and injury",
+              "Competition restrictions and trade secrets"
+            ]
+          }
+        ],
+        "bloom_level": "Analyze",
+        "lecture_outline": {
+          "source_document": "80754f0d42701b3155f41520bd4501fc_doc9covenants.pdf",
+          "lecture_title": "Covenants Not to Compete: Legal Principles and Case Analysis",
+          "lecture_no": null,
+          "learning_outcomes": [
+            "Identify the three-part reasonableness test for employee covenants",
+            "Differentiate between legitimate employer interests and improper competition",
+            "Analyze the factors courts consider when evaluating covenant enforceability including trade secrets and public interest"
+          ],
+          "learning_outcome_assessments": [
+            {
+              "learning_outcome": "Identify the three-part reasonableness test for employee covenants",
+              "bloom_level": "Remember"
+            },
+            {
+              "learning_outcome": "Differentiate between legitimate employer interests and improper competition",
+              "bloom_level": "Analyze"
+            },
+            {
+              "learning_outcome": "Analyze the factors courts consider when evaluating covenant enforceability including trade secrets and public interest",
+              "bloom_level": "Analyze"
+            }
+          ],
+          "topics": [
+            {
+              "topic": "Covenants Not to Compete",
+              "subtopics": [
+                "Three-part reasonableness test",
+                "Legitimate employer interests",
+                "Employee hardship and undue burden",
+                "Public interest and injury",
+                "Competition restrictions and trade secrets"
+              ]
+            }
+          ],
+          "bloom_level": {
+            "level": "Analyze",
+            "bloom_description": "Break information into parts and examine relationships or evidence."
+          },
+          "provenance": [
+            {
+              "field": "lecture_title",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:1",
+                  "quote": "Covenants Not to Compete"
+                }
+              ]
+            },
+            {
+              "field": "learning_outcomes[0]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:1",
+                  "quote": "An employee covenant will be given effect if it is reasonable under all the circumstances of his particular case, and it will generally be held reasonable if it: simply protects the legitimate interests of the employer, imposes no undue hardship on the employee, and is not injuries to the public."
+                }
+              ]
+            },
+            {
+              "field": "learning_outcomes[1]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:1",
+                  "quote": "A restraint on the employee is illegal when its purpose is the prevention of competition, except when the methods of competition are improper or unfair."
+                }
+              ]
+            },
+            {
+              "field": "learning_outcomes[2]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:1",
+                  "quote": "has failed to show that such a restraint was necessary to protect its legitimate interests because the court is skeptical that the bidding process and client list of a government contracting guard rail company involves trade secrets or confidential business information."
+                }
+              ]
+            },
+            {
+              "field": "topics[0].topic",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:1",
+                  "quote": "Covenants Not to Compete"
+                }
+              ]
+            },
+            {
+              "field": "topics[0].subtopics[0]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:1",
+                  "quote": "Covenants Not to Compete Whitmeyer Bros. V. Doyle Facts: Plaintiff company erects highway guardrails, signs and fences. Defendant, a past years in any state east of the Mississippi that was in competition with plaintiff as determined by plaintiff s Board of Directors. Rule: An employee covenant will be given effect if it is reasonable under all the circumstances of his particular case, and it will generally be held reasonable if it: simply protects the legitimate interests of the employer, imposes no undue hardship on the employee, and is not injuries to the public. Note: A restraint on the employee is illegal when its purpose is the prevention of competition, except when the methods of competition are improper or unfair. has failed to show that such a restraint was necessary to protect its legitimate interests because the court is skeptical that the bidding process and client list of a government contracting guard rail company involves trade secrets or confidential business information."
+                }
+              ]
+            },
+            {
+              "field": "bloom_level.level",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:1",
+                  "quote": "has failed to show that such a restraint was necessary to protect its legitimate interests because the court is skeptical that the bidding process and client list of a government contracting guard rail company involves trade secrets or confidential business information."
+                }
+              ]
+            },
+            {
+              "field": "lecture_no",
+              "status": "unknown",
+              "evidence": []
+            }
+          ]
+        }
+      },
+      "generated_pdf_url": "reports/3d9c91ca4e6f478bb3e224c9db86a1ac.pdf",
+      "created_at": "2026-11-20T12:05:09+00:00",
+      "updated_at": "2026-11-20T12:05:09+00:00"
+    },
+    {
+      "_id": "cabfca0970df4a02b85a587e7c39e914",
+      "type": "LECTURE",
+      "name": "Lecture 3: Bankruptcy",
+      "code": null,
+      "parent_id": "c75d78c0fc3b456e8295112d5916ab91",
+      "created_by": "demo-lecturer",
+      "assigned_user_ids": [],
+      "metadata": {
+        "original_file_url": "uploads/cabfca0970df4a02b85a587e7c39e914.pdf",
+        "sequence_number": 3,
+        "source_lecture_no": null,
+        "source_filename": "718080ba83b81f90b1e6e5b2c65b567d_bankruptcyoutline_1.pdf",
+        "course_description": "The basis of law between the Entrepeneur and Manager.",
+        "outcome_mode": "generated"
+      },
+      "parsed_data": {
+        "summary": "This lecture covers Background and Introduction; Powers of Bankruptcy; Restructuring.",
+        "course_description": "The basis of law between the Entrepeneur and Manager.",
+        "lecture_title": "Bankruptcy",
+        "learning_outcomes": [
+          "Explain the core powers of bankruptcy, including the automatic stay, the ability to use, sell, or lease property, and avoiding powers such as preferences and fraudulent transfers.",
+          "Analyze the mechanisms of corporate restructuring, including the roles of creditor committees, debtor-in-possession financing, and the process of emerging from bankruptcy.",
+          "Compare the United States bankruptcy system with international frameworks, focusing on management control and restructuring efficiencies."
+        ],
+        "learning_outcome_assessments": [
+          {
+            "learning_outcome": "Explain the core powers of bankruptcy, including the automatic stay, the ability to use, sell, or lease property, and avoiding powers such as preferences and fraudulent transfers.",
+            "bloom_level": "Understand"
+          },
+          {
+            "learning_outcome": "Analyze the mechanisms of corporate restructuring, including the roles of creditor committees, debtor-in-possession financing, and the process of emerging from bankruptcy.",
+            "bloom_level": "Analyze"
+          },
+          {
+            "learning_outcome": "Compare the United States bankruptcy system with international frameworks, focusing on management control and restructuring efficiencies.",
+            "bloom_level": "Analyze"
+          }
+        ],
+        "learning_outcome_origins": [
+          "Generated",
+          "Generated",
+          "Generated"
+        ],
+        "topics": [
+          {
+            "topic_name": "Background and Introduction",
+            "subtopics": [
+              "Should society have bankruptcy protection?",
+              "General Notes"
+            ]
+          },
+          {
+            "topic_name": "Powers of Bankruptcy",
+            "subtopics": [
+              "Automatic Stay",
+              "Use, Sell, or Lease Property Free of Restrictive Covenants",
+              "Creditor’s Committee",
+              "Obtaining Credit",
+              "Executory Contracts and Leases",
+              "Avoiding Powers"
+            ]
+          },
+          {
+            "topic_name": "Restructuring",
+            "subtopics": [
+              "Non-Balance Sheet Assets",
+              "Balance Sheet Issues",
+              "Litigation Tool",
+              "Emergence"
+            ]
+          }
+        ],
+        "bloom_level": "Analyze",
+        "lecture_outline": {
+          "source_document": "718080ba83b81f90b1e6e5b2c65b567d_bankruptcyoutline_1.pdf",
+          "lecture_title": "Bankruptcy",
+          "lecture_no": null,
+          "learning_outcomes": [
+            "Explain the core powers of bankruptcy, including the automatic stay, the ability to use, sell, or lease property, and avoiding powers such as preferences and fraudulent transfers.",
+            "Analyze the mechanisms of corporate restructuring, including the roles of creditor committees, debtor-in-possession financing, and the process of emerging from bankruptcy.",
+            "Compare the United States bankruptcy system with international frameworks, focusing on management control and restructuring efficiencies."
+          ],
+          "learning_outcome_assessments": [
+            {
+              "learning_outcome": "Explain the core powers of bankruptcy, including the automatic stay, the ability to use, sell, or lease property, and avoiding powers such as preferences and fraudulent transfers.",
+              "bloom_level": "Understand"
+            },
+            {
+              "learning_outcome": "Analyze the mechanisms of corporate restructuring, including the roles of creditor committees, debtor-in-possession financing, and the process of emerging from bankruptcy.",
+              "bloom_level": "Analyze"
+            },
+            {
+              "learning_outcome": "Compare the United States bankruptcy system with international frameworks, focusing on management control and restructuring efficiencies.",
+              "bloom_level": "Analyze"
+            }
+          ],
+          "topics": [
+            {
+              "topic": "Background and Introduction",
+              "subtopics": [
+                "Should society have bankruptcy protection?",
+                "General Notes"
+              ]
+            },
+            {
+              "topic": "Powers of Bankruptcy",
+              "subtopics": [
+                "Automatic Stay",
+                "Use, Sell, or Lease Property Free of Restrictive Covenants",
+                "Creditor’s Committee",
+                "Obtaining Credit",
+                "Executory Contracts and Leases",
+                "Avoiding Powers"
+              ]
+            },
+            {
+              "topic": "Restructuring",
+              "subtopics": [
+                "Non-Balance Sheet Assets",
+                "Balance Sheet Issues",
+                "Litigation Tool",
+                "Emergence"
+              ]
+            }
+          ],
+          "bloom_level": {
+            "level": "Analyze",
+            "bloom_description": "Break information into parts and examine relationships or evidence."
+          },
+          "provenance": [
+            {
+              "field": "lecture_title",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:1",
+                  "quote": "Bankruptcy Outline"
+                }
+              ]
+            },
+            {
+              "field": "lecture_no",
+              "status": "unknown",
+              "evidence": []
+            },
+            {
+              "field": "learning_outcomes[0]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:1",
+                  "quote": "Distinctions in the United States"
+                },
+                {
+                  "source": "page:2",
+                  "quote": "Powers of Bankruptcy"
+                },
+                {
+                  "source": "page:4",
+                  "quote": "Restructuring"
+                }
+              ]
+            },
+            {
+              "field": "bloom_level.level",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:1",
+                  "quote": "Distinctions in the United States"
+                },
+                {
+                  "source": "page:2",
+                  "quote": "Powers of Bankruptcy"
+                },
+                {
+                  "source": "page:4",
+                  "quote": "Restructuring"
+                }
+              ]
+            },
+            {
+              "field": "topics[0].topic",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:1",
+                  "quote": "Background and Introduction"
+                }
+              ]
+            },
+            {
+              "field": "topics[0].subtopics[0]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:1",
+                  "quote": "Should society have bankruptcy protection?"
+                }
+              ]
+            },
+            {
+              "field": "topics[0].subtopics[1]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:1",
+                  "quote": "General Notes"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].topic",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:2",
+                  "quote": "Powers of Bankruptcy"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].subtopics[0]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:2",
+                  "quote": "Automatic Stay"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].subtopics[1]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:2",
+                  "quote": "Use, Sell, or Lease Property Free of Restrictive Covenants"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].subtopics[2]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:3",
+                  "quote": "Creditor’s Committee"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].subtopics[3]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:3",
+                  "quote": "Obtaining Credit"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].subtopics[4]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:4",
+                  "quote": "Executory Contracts and Leases"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].subtopics[5]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:4",
+                  "quote": "Avoiding Powers"
+                }
+              ]
+            },
+            {
+              "field": "topics[2].topic",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:4",
+                  "quote": "Restructuring"
+                }
+              ]
+            },
+            {
+              "field": "topics[2].subtopics[0]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:4",
+                  "quote": "Non-Balance Sheet Assets"
+                }
+              ]
+            },
+            {
+              "field": "topics[2].subtopics[1]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:4",
+                  "quote": "Balance Sheet Issues"
+                }
+              ]
+            },
+            {
+              "field": "topics[2].subtopics[2]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:5",
+                  "quote": "Litigation Tool"
+                }
+              ]
+            },
+            {
+              "field": "topics[2].subtopics[3]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:5",
+                  "quote": "Emergence"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "generated_pdf_url": "reports/cabfca0970df4a02b85a587e7c39e914.pdf",
+      "created_at": "2026-11-20T12:05:13+00:00",
+      "updated_at": "2026-11-20T12:05:13+00:00"
+    },
+    {
+      "_id": "cc9db830f90a4022b9448e19ce9d51b0",
+      "type": "LECTURE",
+      "name": "Lecture 4: Business Method Patents: What You Don't Know Can Hurt You",
+      "code": null,
+      "parent_id": "c75d78c0fc3b456e8295112d5916ab91",
+      "created_by": "demo-lecturer",
+      "assigned_user_ids": [],
+      "metadata": {
+        "original_file_url": "uploads/cc9db830f90a4022b9448e19ce9d51b0.pdf",
+        "sequence_number": 4,
+        "source_lecture_no": null,
+        "source_filename": "aae6bdf09af6b46edc35e5b5b87c02be_xmullintbmp.pdf",
+        "course_description": "The basis of law between the Entrepeneur and Manager.",
+        "outcome_mode": "generated"
+      },
+      "parsed_data": {
+        "summary": "This lecture covers Why You Should Care About Business Method Patents; Patent Fundamentals: Rights, Requirements, and Exceptions; The Open Question Before State Street; State Street Bank v. Signature Financial, 149 F.3d 1368 (1998); AT&T v. Excel Communications (April 14, 1999); What Is Patentable After State Street, and What Is Still Not Patentable; Business Method Patent Suits; The Amazon.com One-Click Shopping Patent Case; 1999 Patent Reform Act; How to Protect Your Business; Responding to Allegations of Infringement.",
+        "course_description": "The basis of law between the Entrepeneur and Manager.",
+        "lecture_title": "Business Method Patents: What You Don't Know Can Hurt You",
+        "learning_outcomes": [
+          "Describe how State Street Bank v. Signature Financial Group changed the patentability of business methods, including the reasoning that fund share prices constitute a useful, concrete and tangible result.",
+          "Differentiate patentable subject matter under 35 USC 101 from the judicial exceptions to patentability and from the novelty and non-obviousness requirements.",
+          "Explain the elements, scope, and limitations of the prior user defense created by the 1999 Patent Reform Act under 35 USC 273.",
+          "Evaluate options for responding to an allegation of business method patent infringement, including work-arounds, licensing, opinions of counsel, reexamination, and litigation, based on their cost, duration, and legal effect."
+        ],
+        "learning_outcome_assessments": [
+          {
+            "learning_outcome": "Describe how State Street Bank v. Signature Financial Group changed the patentability of business methods, including the reasoning that fund share prices constitute a useful, concrete and tangible result.",
+            "bloom_level": "Understand"
+          },
+          {
+            "learning_outcome": "Differentiate patentable subject matter under 35 USC 101 from the judicial exceptions to patentability and from the novelty and non-obviousness requirements.",
+            "bloom_level": "Analyze"
+          },
+          {
+            "learning_outcome": "Explain the elements, scope, and limitations of the prior user defense created by the 1999 Patent Reform Act under 35 USC 273.",
+            "bloom_level": "Understand"
+          },
+          {
+            "learning_outcome": "Evaluate options for responding to an allegation of business method patent infringement, including work-arounds, licensing, opinions of counsel, reexamination, and litigation, based on their cost, duration, and legal effect.",
+            "bloom_level": "Evaluate"
+          }
+        ],
+        "learning_outcome_origins": [
+          "Generated",
+          "Generated",
+          "Generated",
+          "Generated"
+        ],
+        "topics": [
+          {
+            "topic_name": "Why You Should Care About Business Method Patents",
+            "subtopics": [
+              "Growth in business and internet patents issuing: 9 in 1991, 1,595 in 1998, and about 1,400 in January through June 1999",
+              "700% increase in internet and business method filings since State Street Bank v. Signature Financial Group (July 23, 1998)",
+              "Thousands of business method patents currently pending and kept secret",
+              "Risk that one or more pending patents already cover your activities, discovered only when they issue"
+            ]
+          },
+          {
+            "topic_name": "Patent Fundamentals: Rights, Requirements, and Exceptions",
+            "subtopics": [
+              "A patent is a legal right to exclude others from making, using, selling, offering for sale, or importing your invention",
+              "Copying does not matter to infringement",
+              "Requirements: useful (35 USC 101), novel (35 USC 102), non-obvious (35 USC 103), plus patentable subject matter",
+              "Patentable subject matter categories: machine, manufacture, composition of matter, process (35 USC 101)",
+              "Exceptions to patentability: phenomena of nature, mere idea, mental processes, abstract principles"
+            ]
+          },
+          {
+            "topic_name": "The Open Question Before State Street",
+            "subtopics": [
+              "Whether a computerized method of doing business is a mere principle or abstract idea",
+              "Whether such a method produces a useful, concrete and tangible result",
+              "Whether a per se exception for business methods existed"
+            ]
+          },
+          {
+            "topic_name": "State Street Bank v. Signature Financial, 149 F.3d 1368 (1998)",
+            "subtopics": [
+              "Computer system for calculating share values in a hub and spoke mutual fund held patentable",
+              "Fund share prices are useful, concrete and tangible because they are fixed in the computer's memory and relied upon by people",
+              "Business method exception abolished, or held never to have existed",
+              "After State Street: non-patentable subject matter eliminated as a defense in most suits, existing patents more valuable and likely enforced, green light to file business method patents"
+            ]
+          },
+          {
+            "topic_name": "AT&T v. Excel Communications (April 14, 1999)",
+            "subtopics": [
+              "Covers making an electronic telephone billing record that includes a field indicating whether the receiving party subscribes to a particular long distance carrier"
+            ]
+          },
+          {
+            "topic_name": "What Is Patentable After State Street, and What Is Still Not Patentable",
+            "subtopics": [
+              "Computerized method applied to a practical problem, but not pure math",
+              "May also cover non-computerized techniques, such as U.S. Patent No. 5,851,117 on training janitors to clean a building using pictures of cleaning tasks",
+              "Still not patentable: not new, obvious, indefinite, not enabled, but only if the patent examiner notices"
+            ]
+          },
+          {
+            "topic_name": "Business Method Patent Suits",
+            "subtopics": [
+              "U.S. Patent No. 5,895,454 (SBH, Inc., Juliette Harrington, NZ) online shopping mall, asserted against Yahoo",
+              "U.S. Patent No. 5,778,367 (Network Engineering Software, Inc.) password-protected advertising pages that are indexed and searchable by other users, asserted against eBay",
+              "U.S. Patent No. 5,794,207 (Priceline.com) using a computer to conduct a reverse auction, asserted against Expedia.com",
+              "U.S. Patent No. 5,960,411 (Amazon.com) one-click online shopping, asserted against barnesandnoble.com"
+            ]
+          },
+          {
+            "topic_name": "The Amazon.com One-Click Shopping Patent Case",
+            "subtopics": [
+              "Scope of claim 11: ordering an item in response to a single action, independently of a shopping cart model, with the order fulfilled to complete the purchase",
+              "Timeline: one-click implemented September 1997, patent filed September 21, 1997, Barnes & Noble Express Lane offered May 1998, patent issued September 28, 1999, lawsuit filed October 21, 1999, preliminary injunction December 1, 1999, injunction vacated February 14, 2001",
+              "Barnes & Noble's asserted defenses: anticipated by prior art (Web Basket, Netscape Merchant System book, Oliver's Market web site, OpenMarket patent, CompuServe Trend system), obvious, not infringed",
+              "Why Barnes & Noble lost at the trial court: all prior art required at least two steps to purchase after viewing an item, Amazon's expert testified one-click revolutionized online shopping, Barnes & Noble's own expert said one-click never occurred to him, most shopping carts are abandoned",
+              "Why the Court of Appeals reversed the injunction: patent probably infringed but Barnes & Noble showed a substantial likelihood of invalidity, district court improperly distinguished prior art using features also present in the Barnes & Noble system, expert's lack of recognition irrelevant to the objective obviousness standard"
+            ]
+          },
+          {
+            "topic_name": "1999 Patent Reform Act",
+            "subtopics": [
+              "Special prior user defense for methods of doing or conducting business (35 USC 273)",
+              "Elements of the defense: reduction to practice more than one year prior to the effective filing date and commercial use prior to the effective filing date",
+              "Defense is personal and does not invalidate the patent",
+              "Applies to existing patents but not existing litigation, and does not cover computer system claims",
+              "Would not have helped barnesandnoble.com"
+            ]
+          },
+          {
+            "topic_name": "How to Protect Your Business",
+            "subtopics": [
+              "Carefully document your own ideas and developments",
+              "Documenting your own work: date and witness all important design documents, which may provide a prior invention defense or invalidate a patent, but will not protect against earlier-filed secret pending patents",
+              "Patenting your developments: stabilizers that lock in your head start, tangible representation of technology assets, unambiguous proof of invention date, defensive weapon for mutual assured destruction",
+              "Obtaining a patent: prepare an application with no working model required but an enabling disclosure, cost of $5,000 to $30,000, typically 2 to 3 years to issue in the US"
+            ]
+          },
+          {
+            "topic_name": "Responding to Allegations of Infringement",
+            "subtopics": [
+              "Available responses: work around, license, opinion of counsel, request reexamination, litigate",
+              "Opinion of counsel may relate to infringement or validity and may provide some protection against treble damages and attorneys' fees",
+              "Reexamination: low-cost administrative proceeding before the PTO, must be based on prior art, third parties may now participate (35 USC 311-318), no presumption of validity, but may result in a PTO blessing of the patent against prior art in a future court challenge",
+              "Litigation: presumption of validity, $1,000,000 to $3,000,000 typical cost, possibility of a preliminary injunction, 2 to 3 years for a result"
+            ]
+          }
+        ],
+        "bloom_level": "Evaluate",
+        "lecture_outline": {
+          "source_document": "aae6bdf09af6b46edc35e5b5b87c02be_xmullintbmp.pdf",
+          "lecture_title": "Business Method Patents: What You Don't Know Can Hurt You",
+          "lecture_no": null,
+          "learning_outcomes": [
+            "Describe how State Street Bank v. Signature Financial Group changed the patentability of business methods, including the reasoning that fund share prices constitute a useful, concrete and tangible result.",
+            "Differentiate patentable subject matter under 35 USC 101 from the judicial exceptions to patentability and from the novelty and non-obviousness requirements.",
+            "Explain the elements, scope, and limitations of the prior user defense created by the 1999 Patent Reform Act under 35 USC 273.",
+            "Evaluate options for responding to an allegation of business method patent infringement, including work-arounds, licensing, opinions of counsel, reexamination, and litigation, based on their cost, duration, and legal effect."
+          ],
+          "learning_outcome_assessments": [
+            {
+              "learning_outcome": "Describe how State Street Bank v. Signature Financial Group changed the patentability of business methods, including the reasoning that fund share prices constitute a useful, concrete and tangible result.",
+              "bloom_level": "Understand"
+            },
+            {
+              "learning_outcome": "Differentiate patentable subject matter under 35 USC 101 from the judicial exceptions to patentability and from the novelty and non-obviousness requirements.",
+              "bloom_level": "Analyze"
+            },
+            {
+              "learning_outcome": "Explain the elements, scope, and limitations of the prior user defense created by the 1999 Patent Reform Act under 35 USC 273.",
+              "bloom_level": "Understand"
+            },
+            {
+              "learning_outcome": "Evaluate options for responding to an allegation of business method patent infringement, including work-arounds, licensing, opinions of counsel, reexamination, and litigation, based on their cost, duration, and legal effect.",
+              "bloom_level": "Evaluate"
+            }
+          ],
+          "topics": [
+            {
+              "topic": "Why You Should Care About Business Method Patents",
+              "subtopics": [
+                "Growth in business and internet patents issuing: 9 in 1991, 1,595 in 1998, and about 1,400 in January through June 1999",
+                "700% increase in internet and business method filings since State Street Bank v. Signature Financial Group (July 23, 1998)",
+                "Thousands of business method patents currently pending and kept secret",
+                "Risk that one or more pending patents already cover your activities, discovered only when they issue"
+              ]
+            },
+            {
+              "topic": "Patent Fundamentals: Rights, Requirements, and Exceptions",
+              "subtopics": [
+                "A patent is a legal right to exclude others from making, using, selling, offering for sale, or importing your invention",
+                "Copying does not matter to infringement",
+                "Requirements: useful (35 USC 101), novel (35 USC 102), non-obvious (35 USC 103), plus patentable subject matter",
+                "Patentable subject matter categories: machine, manufacture, composition of matter, process (35 USC 101)",
+                "Exceptions to patentability: phenomena of nature, mere idea, mental processes, abstract principles"
+              ]
+            },
+            {
+              "topic": "The Open Question Before State Street",
+              "subtopics": [
+                "Whether a computerized method of doing business is a mere principle or abstract idea",
+                "Whether such a method produces a useful, concrete and tangible result",
+                "Whether a per se exception for business methods existed"
+              ]
+            },
+            {
+              "topic": "State Street Bank v. Signature Financial, 149 F.3d 1368 (1998)",
+              "subtopics": [
+                "Computer system for calculating share values in a hub and spoke mutual fund held patentable",
+                "Fund share prices are useful, concrete and tangible because they are fixed in the computer's memory and relied upon by people",
+                "Business method exception abolished, or held never to have existed",
+                "After State Street: non-patentable subject matter eliminated as a defense in most suits, existing patents more valuable and likely enforced, green light to file business method patents"
+              ]
+            },
+            {
+              "topic": "AT&T v. Excel Communications (April 14, 1999)",
+              "subtopics": [
+                "Covers making an electronic telephone billing record that includes a field indicating whether the receiving party subscribes to a particular long distance carrier"
+              ]
+            },
+            {
+              "topic": "What Is Patentable After State Street, and What Is Still Not Patentable",
+              "subtopics": [
+                "Computerized method applied to a practical problem, but not pure math",
+                "May also cover non-computerized techniques, such as U.S. Patent No. 5,851,117 on training janitors to clean a building using pictures of cleaning tasks",
+                "Still not patentable: not new, obvious, indefinite, not enabled, but only if the patent examiner notices"
+              ]
+            },
+            {
+              "topic": "Business Method Patent Suits",
+              "subtopics": [
+                "U.S. Patent No. 5,895,454 (SBH, Inc., Juliette Harrington, NZ) online shopping mall, asserted against Yahoo",
+                "U.S. Patent No. 5,778,367 (Network Engineering Software, Inc.) password-protected advertising pages that are indexed and searchable by other users, asserted against eBay",
+                "U.S. Patent No. 5,794,207 (Priceline.com) using a computer to conduct a reverse auction, asserted against Expedia.com",
+                "U.S. Patent No. 5,960,411 (Amazon.com) one-click online shopping, asserted against barnesandnoble.com"
+              ]
+            },
+            {
+              "topic": "The Amazon.com One-Click Shopping Patent Case",
+              "subtopics": [
+                "Scope of claim 11: ordering an item in response to a single action, independently of a shopping cart model, with the order fulfilled to complete the purchase",
+                "Timeline: one-click implemented September 1997, patent filed September 21, 1997, Barnes & Noble Express Lane offered May 1998, patent issued September 28, 1999, lawsuit filed October 21, 1999, preliminary injunction December 1, 1999, injunction vacated February 14, 2001",
+                "Barnes & Noble's asserted defenses: anticipated by prior art (Web Basket, Netscape Merchant System book, Oliver's Market web site, OpenMarket patent, CompuServe Trend system), obvious, not infringed",
+                "Why Barnes & Noble lost at the trial court: all prior art required at least two steps to purchase after viewing an item, Amazon's expert testified one-click revolutionized online shopping, Barnes & Noble's own expert said one-click never occurred to him, most shopping carts are abandoned",
+                "Why the Court of Appeals reversed the injunction: patent probably infringed but Barnes & Noble showed a substantial likelihood of invalidity, district court improperly distinguished prior art using features also present in the Barnes & Noble system, expert's lack of recognition irrelevant to the objective obviousness standard"
+              ]
+            },
+            {
+              "topic": "1999 Patent Reform Act",
+              "subtopics": [
+                "Special prior user defense for methods of doing or conducting business (35 USC 273)",
+                "Elements of the defense: reduction to practice more than one year prior to the effective filing date and commercial use prior to the effective filing date",
+                "Defense is personal and does not invalidate the patent",
+                "Applies to existing patents but not existing litigation, and does not cover computer system claims",
+                "Would not have helped barnesandnoble.com"
+              ]
+            },
+            {
+              "topic": "How to Protect Your Business",
+              "subtopics": [
+                "Carefully document your own ideas and developments",
+                "Documenting your own work: date and witness all important design documents, which may provide a prior invention defense or invalidate a patent, but will not protect against earlier-filed secret pending patents",
+                "Patenting your developments: stabilizers that lock in your head start, tangible representation of technology assets, unambiguous proof of invention date, defensive weapon for mutual assured destruction",
+                "Obtaining a patent: prepare an application with no working model required but an enabling disclosure, cost of $5,000 to $30,000, typically 2 to 3 years to issue in the US"
+              ]
+            },
+            {
+              "topic": "Responding to Allegations of Infringement",
+              "subtopics": [
+                "Available responses: work around, license, opinion of counsel, request reexamination, litigate",
+                "Opinion of counsel may relate to infringement or validity and may provide some protection against treble damages and attorneys' fees",
+                "Reexamination: low-cost administrative proceeding before the PTO, must be based on prior art, third parties may now participate (35 USC 311-318), no presumption of validity, but may result in a PTO blessing of the patent against prior art in a future court challenge",
+                "Litigation: presumption of validity, $1,000,000 to $3,000,000 typical cost, possibility of a preliminary injunction, 2 to 3 years for a result"
+              ]
+            }
+          ],
+          "bloom_level": {
+            "level": "Evaluate",
+            "bloom_description": "Make and justify judgments using criteria or evidence."
+          },
+          "provenance": [
+            {
+              "field": "lecture_title",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:1",
+                  "quote": "Business Method Patents: What You Don't Know Can Hurt You"
+                }
+              ]
+            },
+            {
+              "field": "lecture_no",
+              "status": "unknown",
+              "evidence": []
+            },
+            {
+              "field": "learning_outcomes[0]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:10",
+                  "quote": "Computer System for Calculating Share Values in a “Hub and Spoke” Mutual Fund was Patentable"
+                },
+                {
+                  "source": "page:13",
+                  "quote": "“Non-patentable subject matter” eliminated as a viable defense in most business method patent suits"
+                }
+              ]
+            },
+            {
+              "field": "learning_outcomes[1]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:7",
+                  "quote": "Patentable Subject Matter"
+                },
+                {
+                  "source": "page:8",
+                  "quote": "Exceptions to Patentability"
+                },
+                {
+                  "source": "page:14",
+                  "quote": "What is (Still) Not Patentable?"
+                }
+              ]
+            },
+            {
+              "field": "learning_outcomes[2]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:22",
+                  "quote": "Special “prior user” defense for “methods of doing or conducting business” (35 USC 273)"
+                }
+              ]
+            },
+            {
+              "field": "learning_outcomes[3]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:27",
+                  "quote": "Responding to Allegations of Infringement"
+                },
+                {
+                  "source": "page:30",
+                  "quote": "$1-3 million typical cost"
+                }
+              ]
+            },
+            {
+              "field": "topics[0].topic",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:2",
+                  "quote": "Why You Should Care About Business Method Patents"
+                },
+                {
+                  "source": "page:2",
+                  "quote": "Since State Street: A 700% increase in internet/business method filings"
+                },
+                {
+                  "source": "page:3",
+                  "quote": "Thousands of business method patents currently pending"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].topic",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:5",
+                  "quote": "What is a Patent?"
+                },
+                {
+                  "source": "page:6",
+                  "quote": "What Can Be Patented?"
+                }
+              ]
+            },
+            {
+              "field": "topics[2].topic",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:9",
+                  "quote": "Open Question Before State Street"
+                },
+                {
+                  "source": "page:4",
+                  "quote": "How Did State Street Bank Change the Law?"
+                }
+              ]
+            },
+            {
+              "field": "topics[3].topic",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:10",
+                  "quote": "State Street Bank v. Signature Financial, 149 F.3d 1368 (1998)"
+                }
+              ]
+            },
+            {
+              "field": "topics[4].topic",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:11",
+                  "quote": "AT&T v. Excel Communications, (April 14, 1999)"
+                }
+              ]
+            },
+            {
+              "field": "topics[5].topic",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:12",
+                  "quote": "What is Patentable After State Street?"
+                }
+              ]
+            },
+            {
+              "field": "topics[6].topic",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:15",
+                  "quote": "Business Method Patent Suits"
+                },
+                {
+                  "source": "page:16",
+                  "quote": "One-click online shopping. (suit against Barnesandnoble.com)"
+                }
+              ]
+            },
+            {
+              "field": "topics[7].topic",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:18",
+                  "quote": "One-Click Shopping Patent"
+                },
+                {
+                  "source": "page:21",
+                  "quote": "Why the Court of Appeals Reversed the Injunction"
+                }
+              ]
+            },
+            {
+              "field": "topics[8].topic",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:22",
+                  "quote": "1999 Patent Reform Act"
+                }
+              ]
+            },
+            {
+              "field": "topics[9].topic",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:23",
+                  "quote": "How to Protect Your Business"
+                },
+                {
+                  "source": "page:26",
+                  "quote": "Obtaining a Patent"
+                }
+              ]
+            },
+            {
+              "field": "topics[10].topic",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:27",
+                  "quote": "Responding to Allegations of Infringement"
+                },
+                {
+                  "source": "page:29",
+                  "quote": "Reexamination"
+                }
+              ]
+            },
+            {
+              "field": "bloom_level.level",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:27",
+                  "quote": "Responding to Allegations of Infringement"
+                },
+                {
+                  "source": "page:28",
+                  "quote": "May relate to infringement or validity"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].subtopics[4]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:8",
+                  "quote": "Exceptions to patentability: phenomena of nature, mere idea, mental processes, abstract principles"
+                }
+              ]
+            },
+            {
+              "field": "topics[3].subtopics[1]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:10",
+                  "quote": "Fund share prices are useful, concrete and tangible because they are fixed in the computer's memory and relied upon by people"
+                }
+              ]
+            },
+            {
+              "field": "topics[5].subtopics[2]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:14",
+                  "quote": "Still not patentable: not new, obvious, indefinite, not enabled, but only if the patent examiner notices"
+                }
+              ]
+            },
+            {
+              "field": "topics[8].subtopics[0]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:22",
+                  "quote": "Special prior user defense for methods of doing or conducting business (35 USC 273)"
+                }
+              ]
+            },
+            {
+              "field": "topics[8].subtopics[4]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:22",
+                  "quote": "Would not have helped barnesandnoble.com"
+                }
+              ]
+            },
+            {
+              "field": "topics[9].subtopics[0]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:23",
+                  "quote": "Carefully document your own ideas and developments"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "generated_pdf_url": "reports/cc9db830f90a4022b9448e19ce9d51b0.pdf",
+      "created_at": "2026-11-20T12:05:17+00:00",
+      "updated_at": "2026-11-20T12:05:17+00:00"
+    },
+    {
+      "_id": "0f4d5740c4de43fe8d09928383f83b89",
+      "type": "LECTURE",
+      "name": "Lecture 5: Naluahon + Amout.",
+      "code": null,
+      "parent_id": "c75d78c0fc3b456e8295112d5916ab91",
+      "created_by": "demo-lecturer",
+      "assigned_user_ids": [],
+      "metadata": {
+        "original_file_url": "uploads/0f4d5740c4de43fe8d09928383f83b89.pdf",
+        "sequence_number": 5,
+        "source_lecture_no": null,
+        "source_filename": "c373accb83da87402a1b51d7393faae4_doc17extra3.pdf",
+        "course_description": "The basis of law between the Entrepeneur and Manager.",
+        "outcome_mode": "generated"
+      },
+      "parsed_data": {
+        "summary": "This lecture covers Evidence Rules; Monopoly and Market Abuse.",
+        "course_description": "The basis of law between the Entrepeneur and Manager.",
+        "lecture_title": "Naluahon + Amout.",
+        "learning_outcomes": [
+          "Analyze evidence rules and their application in legal contexts.",
+          "Explain the impact of monopoly practices on market fairness."
+        ],
+        "learning_outcome_assessments": [
+          {
+            "learning_outcome": "Analyze evidence rules and their application in legal contexts.",
+            "bloom_level": "Analyze"
+          },
+          {
+            "learning_outcome": "Explain the impact of monopoly practices on market fairness.",
+            "bloom_level": "Understand"
+          }
+        ],
+        "learning_outcome_origins": [
+          "Generated",
+          "Generated"
+        ],
+        "topics": [
+          {
+            "topic_name": "Evidence Rules",
+            "subtopics": [
+              "Rules of evidence",
+              "Application in analysis"
+            ]
+          },
+          {
+            "topic_name": "Monopoly and Market Abuse",
+            "subtopics": [
+              "Monopoly concepts",
+              "Legal abuse",
+              "Impact on market fairness"
+            ]
+          }
+        ],
+        "bloom_level": "Analyze",
+        "lecture_outline": {
+          "source_document": "c373accb83da87402a1b51d7393faae4_doc17extra3.pdf",
+          "lecture_title": "Naluahon + Amout.",
+          "lecture_no": null,
+          "learning_outcomes": [
+            "Analyze evidence rules and their application in legal contexts.",
+            "Explain the impact of monopoly practices on market fairness."
+          ],
+          "learning_outcome_assessments": [
+            {
+              "learning_outcome": "Analyze evidence rules and their application in legal contexts.",
+              "bloom_level": "Analyze"
+            },
+            {
+              "learning_outcome": "Explain the impact of monopoly practices on market fairness.",
+              "bloom_level": "Understand"
+            }
+          ],
+          "topics": [
+            {
+              "topic": "Evidence Rules",
+              "subtopics": [
+                "Rules of evidence",
+                "Application in analysis"
+              ]
+            },
+            {
+              "topic": "Monopoly and Market Abuse",
+              "subtopics": [
+                "Monopoly concepts",
+                "Legal abuse",
+                "Impact on market fairness"
+              ]
+            }
+          ],
+          "bloom_level": {
+            "level": "Analyze",
+            "bloom_description": "Break information into parts and examine relationships or evidence."
+          },
+          "provenance": [
+            {
+              "field": "lecture_title",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:1",
+                  "quote": "Naluahon + Amout."
+                }
+              ]
+            },
+            {
+              "field": "learning_outcomes[0]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:2",
+                  "quote": "Ruies of evidevde Feps thas in fricl"
+                }
+              ]
+            },
+            {
+              "field": "learning_outcomes[1]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:2",
+                  "quote": "Momopoly t mahet Paoer nct lleqad by iteif-cede ioe"
+                }
+              ]
+            },
+            {
+              "field": "topics[0].topic",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:2",
+                  "quote": "Ruies of evidevde Feps thas in fricl"
+                }
+              ]
+            },
+            {
+              "field": "topics[0].subtopics[0]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:2",
+                  "quote": "Ruies of evidevde Feps thas in fricl"
+                }
+              ]
+            },
+            {
+              "field": "topics[0].subtopics[1]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:2",
+                  "quote": "Ruies of evidevde Feps thas in fricl"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].topic",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:2",
+                  "quote": "Momopoly t mahet Paoer nct lleqad by iteif-cede ioe"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].subtopics[0]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:2",
+                  "quote": "Momopoly t mahet Paoer nct lleqad by iteif-cede ioe"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].subtopics[1]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:2",
+                  "quote": "Momopoly t mahet Paoer nct lleqad by iteif-cede ioe"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].subtopics[2]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:2",
+                  "quote": "Momopoly t mahet Paoer nct lleqad by iteif-cede ioe"
+                }
+              ]
+            },
+            {
+              "field": "lecture_no",
+              "status": "unknown",
+              "evidence": []
+            }
+          ]
+        }
+      },
+      "generated_pdf_url": "reports/0f4d5740c4de43fe8d09928383f83b89.pdf",
+      "created_at": "2026-11-20T12:05:20+00:00",
+      "updated_at": "2026-11-20T12:05:20+00:00"
+    },
+    {
+      "_id": "dea4132f139e46708467a238e6536cbb",
+      "type": "LECTURE",
+      "name": "Lecture 21: 18.404J F2020 Lecture 21: Hierarchy Theorems",
+      "code": null,
+      "parent_id": "58951f220ffe4165806fc871ffe47243",
+      "created_by": "demo-lecturer",
+      "assigned_user_ids": [],
+      "metadata": {
+        "original_file_url": "uploads/dea4132f139e46708467a238e6536cbb.pptx",
+        "sequence_number": 21,
+        "source_lecture_no": 21,
+        "source_filename": "0acb1321504f570d8ac581770f0ac5b5_MIT18_404f20_lec21.pptx",
+        "course_description": "When there were no computers, computation was no problem. When there was more computers, computation was a moderate problem. Now with supercomputers, the scope of computation has become too large. In this course, we aim to teach students how to reach good computation efficiency and utilize the computers effectively.",
+        "outcome_mode": "generated"
+      },
+      "parsed_data": {
+        "summary": "This lecture covers NL = coNL; Major Complexity Classes; Hierarchy Theorems; Separating Complexity Classes.",
+        "course_description": "When there were no computers, computation was no problem. When there was more computers, computation was a moderate problem. Now with supercomputers, the scope of computation has become too large. In this course, we aim to teach students how to reach good computation efficiency and utilize the computers effectively.",
+        "lecture_title": "18.404J F2020 Lecture 21: Hierarchy Theorems",
+        "learning_outcomes": [
+          "Explain the NL = coNL proof.",
+          "Compare the Space Hierarchy Theorem and the Time Hierarchy Theorem.",
+          "Analyze the implications of the hierarchy theorems for the questions of whether L = P and whether P = PSPACE."
+        ],
+        "learning_outcome_assessments": [
+          {
+            "learning_outcome": "Explain the NL = coNL proof.",
+            "bloom_level": "Understand"
+          },
+          {
+            "learning_outcome": "Compare the Space Hierarchy Theorem and the Time Hierarchy Theorem.",
+            "bloom_level": "Analyze"
+          },
+          {
+            "learning_outcome": "Analyze the implications of the hierarchy theorems for the questions of whether L = P and whether P = PSPACE.",
+            "bloom_level": "Analyze"
+          }
+        ],
+        "learning_outcome_origins": [
+          "Generated",
+          "Generated",
+          "Generated"
+        ],
+        "topics": [
+          {
+            "topic_name": "NL = coNL",
+            "subtopics": [
+              "Proof",
+              "Key idea"
+            ]
+          },
+          {
+            "topic_name": "Major Complexity Classes",
+            "subtopics": [
+              "Review"
+            ]
+          },
+          {
+            "topic_name": "Hierarchy Theorems",
+            "subtopics": [
+              "Space Hierarchy Theorem",
+              "Time Hierarchy Theorem"
+            ]
+          },
+          {
+            "topic_name": "Separating Complexity Classes",
+            "subtopics": [
+              "L = P",
+              "P = PSPACE",
+              "Unsolved questions"
+            ]
+          }
+        ],
+        "bloom_level": "Analyze",
+        "lecture_outline": {
+          "source_document": "0acb1321504f570d8ac581770f0ac5b5_MIT18_404f20_lec21.pptx",
+          "lecture_title": "18.404J F2020 Lecture 21: Hierarchy Theorems",
+          "lecture_no": 21,
+          "learning_outcomes": [
+            "Explain the NL = coNL proof.",
+            "Compare the Space Hierarchy Theorem and the Time Hierarchy Theorem.",
+            "Analyze the implications of the hierarchy theorems for the questions of whether L = P and whether P = PSPACE."
+          ],
+          "learning_outcome_assessments": [
+            {
+              "learning_outcome": "Explain the NL = coNL proof.",
+              "bloom_level": "Understand"
+            },
+            {
+              "learning_outcome": "Compare the Space Hierarchy Theorem and the Time Hierarchy Theorem.",
+              "bloom_level": "Analyze"
+            },
+            {
+              "learning_outcome": "Analyze the implications of the hierarchy theorems for the questions of whether L = P and whether P = PSPACE.",
+              "bloom_level": "Analyze"
+            }
+          ],
+          "topics": [
+            {
+              "topic": "NL = coNL",
+              "subtopics": [
+                "Proof",
+                "Key idea"
+              ]
+            },
+            {
+              "topic": "Major Complexity Classes",
+              "subtopics": [
+                "Review"
+              ]
+            },
+            {
+              "topic": "Hierarchy Theorems",
+              "subtopics": [
+                "Space Hierarchy Theorem",
+                "Time Hierarchy Theorem"
+              ]
+            },
+            {
+              "topic": "Separating Complexity Classes",
+              "subtopics": [
+                "L = P",
+                "P = PSPACE",
+                "Unsolved questions"
+              ]
+            }
+          ],
+          "bloom_level": {
+            "level": "Analyze",
+            "bloom_description": "Break information into parts and examine relationships or evidence."
+          },
+          "provenance": [
+            {
+              "field": "lecture_title",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:1",
+                  "quote": "18.404/6.840  Lecture 21"
+                }
+              ]
+            },
+            {
+              "field": "learning_outcomes[0]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "slide:2",
+                  "quote": "NL = coNL  (part 1/4)"
+                }
+              ]
+            },
+            {
+              "field": "learning_outcomes[1]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "slide:8",
+                  "quote": "Space Hierarchy Theorem  (1/2)"
+                }
+              ]
+            },
+            {
+              "field": "learning_outcomes[2]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "slide:12",
+                  "quote": "Does L = P?"
+                }
+              ]
+            },
+            {
+              "field": "topics[0].topic",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:2",
+                  "quote": "NL = coNL  (part 1/4)"
+                }
+              ]
+            },
+            {
+              "field": "bloom_level.level",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "slide:8",
+                  "quote": "Space Hierarchy Theorem  (1/2)"
+                }
+              ]
+            },
+            {
+              "field": "lecture_no",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "document:metadata",
+                  "quote": "21"
+                }
+              ]
+            },
+            {
+              "field": "topics[0].subtopics[1]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:3",
+                  "quote": "Key idea"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].topic",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:7",
+                  "quote": "Major Complexity Classes"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].subtopics[0]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:7",
+                  "quote": "Review"
+                }
+              ]
+            },
+            {
+              "field": "topics[2].topic",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "document:metadata",
+                  "quote": "Hierarchy Theorems"
+                }
+              ]
+            },
+            {
+              "field": "topics[2].subtopics[0]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:8",
+                  "quote": "Space Hierarchy Theorem"
+                }
+              ]
+            },
+            {
+              "field": "topics[2].subtopics[1]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:10",
+                  "quote": "Time Hierarchy Theorem"
+                }
+              ]
+            },
+            {
+              "field": "topics[3].topic",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:12",
+                  "quote": "Separating Complexity Classes"
+                }
+              ]
+            },
+            {
+              "field": "topics[3].subtopics[0]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:2",
+                  "quote": "L = P"
+                }
+              ]
+            },
+            {
+              "field": "topics[3].subtopics[1]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:12",
+                  "quote": "P = PSPACE"
+                }
+              ]
+            },
+            {
+              "field": "topics[3].subtopics[2]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:12",
+                  "quote": "Unsolved questions"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "generated_pdf_url": "reports/dea4132f139e46708467a238e6536cbb.pdf",
+      "created_at": "2026-11-20T12:15:19+00:00",
+      "updated_at": "2026-11-20T12:15:19+00:00"
+    },
+    {
+      "_id": "726824a2ef474c5395cb07c32fcfa2e3",
+      "type": "LECTURE",
+      "name": "Lecture 15: 18.404J F2020 Lecture 15: NP-Completeness",
+      "code": null,
+      "parent_id": "58951f220ffe4165806fc871ffe47243",
+      "created_by": "demo-lecturer",
+      "assigned_user_ids": [],
+      "metadata": {
+        "original_file_url": "uploads/726824a2ef474c5395cb07c32fcfa2e3.pptx",
+        "sequence_number": 15,
+        "source_lecture_no": 15,
+        "source_filename": "0d814f5aba35f291f0253b7b34af2868_MIT18_404f20_lec15.pptx",
+        "course_description": "When there were no computers, computation was no problem. When there was more computers, computation was a moderate problem. Now with supercomputers, the scope of computation has become too large. In this course, we aim to teach students how to reach good computation efficiency and utilize the computers effectively.",
+        "outcome_mode": "generated"
+      },
+      "parsed_data": {
+        "summary": "This lecture covers Review of P and NP; NP-completeness.",
+        "course_description": "When there were no computers, computation was no problem. When there was more computers, computation was a moderate problem. Now with supercomputers, the scope of computation has become too large. In this course, we aim to teach students how to reach good computation efficiency and utilize the computers effectively.",
+        "lecture_title": "18.404J F2020 Lecture 15: NP-Completeness",
+        "learning_outcomes": [
+          "Differentiate P from NP based on whether membership can be tested or verified quickly.",
+          "Explain the significance of the P versus NP question.",
+          "Identify variable gadgets, including zig-zag and zag-zig constructions."
+        ],
+        "learning_outcome_assessments": [
+          {
+            "learning_outcome": "Differentiate P from NP based on whether membership can be tested or verified quickly.",
+            "bloom_level": "Analyze"
+          },
+          {
+            "learning_outcome": "Explain the significance of the P versus NP question.",
+            "bloom_level": "Understand"
+          },
+          {
+            "learning_outcome": "Identify variable gadgets, including zig-zag and zag-zig constructions.",
+            "bloom_level": "Remember"
+          }
+        ],
+        "learning_outcome_origins": [
+          "Generated",
+          "Generated",
+          "Generated"
+        ],
+        "topics": [
+          {
+            "topic_name": "Review of P and NP",
+            "subtopics": [
+              "NP as the class of languages with quickly verifiable membership",
+              "P as the class of languages with quickly testable membership",
+              "The P versus NP question"
+            ]
+          },
+          {
+            "topic_name": "NP-completeness",
+            "subtopics": [
+              "Variable gadgets",
+              "Zig-zag and zag-zig constructions"
+            ]
+          }
+        ],
+        "bloom_level": "Analyze",
+        "lecture_outline": {
+          "source_document": "0d814f5aba35f291f0253b7b34af2868_MIT18_404f20_lec15.pptx",
+          "lecture_title": "18.404J F2020 Lecture 15: NP-Completeness",
+          "lecture_no": 15,
+          "learning_outcomes": [
+            "Differentiate P from NP based on whether membership can be tested or verified quickly.",
+            "Explain the significance of the P versus NP question.",
+            "Identify variable gadgets, including zig-zag and zag-zig constructions."
+          ],
+          "learning_outcome_assessments": [
+            {
+              "learning_outcome": "Differentiate P from NP based on whether membership can be tested or verified quickly.",
+              "bloom_level": "Analyze"
+            },
+            {
+              "learning_outcome": "Explain the significance of the P versus NP question.",
+              "bloom_level": "Understand"
+            },
+            {
+              "learning_outcome": "Identify variable gadgets, including zig-zag and zag-zig constructions.",
+              "bloom_level": "Remember"
+            }
+          ],
+          "topics": [
+            {
+              "topic": "Review of P and NP",
+              "subtopics": [
+                "NP as the class of languages with quickly verifiable membership",
+                "P as the class of languages with quickly testable membership",
+                "The P versus NP question"
+              ]
+            },
+            {
+              "topic": "NP-completeness",
+              "subtopics": [
+                "Variable gadgets",
+                "Zig-zag and zag-zig constructions"
+              ]
+            }
+          ],
+          "bloom_level": {
+            "level": "Analyze",
+            "bloom_description": "Break information into parts and examine relationships or evidence."
+          },
+          "provenance": [
+            {
+              "field": "lecture_title",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "document:metadata",
+                  "quote": "18.404J F2020 Lecture 15: NP-Completeness"
+                }
+              ]
+            },
+            {
+              "field": "lecture_no",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:1",
+                  "quote": "18.404/6.840  Lecture 15"
+                }
+              ]
+            },
+            {
+              "field": "learning_outcomes[0]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "slide:2",
+                  "quote": "NP = All languages where can verify membership quickly"
+                },
+                {
+                  "source": "slide:2",
+                  "quote": "P  = All languages where can  test  membership quickly"
+                }
+              ]
+            },
+            {
+              "field": "learning_outcomes[1]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "slide:2",
+                  "quote": "P versus NP question:  Does P = NP?"
+                }
+              ]
+            },
+            {
+              "field": "learning_outcomes[2]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "slide:7",
+                  "quote": "variable gadget"
+                },
+                {
+                  "source": "slide:7",
+                  "quote": "Zig-zag"
+                },
+                {
+                  "source": "slide:7",
+                  "quote": "Zag-zig"
+                }
+              ]
+            },
+            {
+              "field": "topics[0].topic",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "slide:2",
+                  "quote": "Quick Review"
+                }
+              ]
+            },
+            {
+              "field": "topics[0].subtopics[0]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:2",
+                  "quote": "NP = All languages where can verify membership quickly"
+                }
+              ]
+            },
+            {
+              "field": "topics[0].subtopics[1]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:2",
+                  "quote": "P  = All languages where can  test  membership quickly"
+                }
+              ]
+            },
+            {
+              "field": "topics[0].subtopics[2]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:2",
+                  "quote": "P versus NP question:  Does P = NP?"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].topic",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:6",
+                  "quote": "NP-completeness"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].subtopics[0]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:7",
+                  "quote": "variable gadget"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].subtopics[1]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:7",
+                  "quote": "Zig-zag"
+                },
+                {
+                  "source": "slide:7",
+                  "quote": "Zag-zig"
+                }
+              ]
+            },
+            {
+              "field": "bloom_level.level",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "slide:2",
+                  "quote": "P versus NP question:  Does P = NP?"
+                },
+                {
+                  "source": "slide:7",
+                  "quote": "variable gadget"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "generated_pdf_url": "reports/726824a2ef474c5395cb07c32fcfa2e3.pdf",
+      "created_at": "2026-11-20T12:15:54+00:00",
+      "updated_at": "2026-11-20T12:15:54+00:00"
+    },
+    {
+      "_id": "ee462b89afac4962abdf7a6d3f7d241b",
+      "type": "LECTURE",
+      "name": "Lecture 26: coNP and IP",
+      "code": null,
+      "parent_id": "58951f220ffe4165806fc871ffe47243",
+      "created_by": "demo-lecturer",
+      "assigned_user_ids": [],
+      "metadata": {
+        "original_file_url": "uploads/ee462b89afac4962abdf7a6d3f7d241b.pptx",
+        "sequence_number": 26,
+        "source_lecture_no": 26,
+        "source_filename": "2caf9c2883b20fc2afdfa3cf42ae2ed0_MIT18_404f20_lec26.pptx",
+        "course_description": "When there were no computers, computation was no problem. When there was more computers, computation was a moderate problem. Now with supercomputers, the scope of computation has become too large. In this course, we aim to teach students how to reach good computation efficiency and utilize the computers effectively.",
+        "outcome_mode": "generated"
+      },
+      "parsed_data": {
+        "summary": "This lecture covers Interactive Proofs Overview; Exponential Complexity; Arithmetizing Boolean Formulas; Review and Summary.",
+        "course_description": "When there were no computers, computation was no problem. When there was more computers, computation was a moderate problem. Now with supercomputers, the scope of computation has become too large. In this course, we aim to teach students how to reach good computation efficiency and utilize the computers effectively.",
+        "lecture_title": "coNP and IP",
+        "learning_outcomes": [
+          "Describe the relationship between P, NP, and coNP in the context of interactive proofs.",
+          "Explain how exponential time problems can be arithmetized using Boolean formulas.",
+          "Implement the steps of a verifier checking a proof in an interactive proof system."
+        ],
+        "learning_outcome_assessments": [
+          {
+            "learning_outcome": "Describe the relationship between P, NP, and coNP in the context of interactive proofs.",
+            "bloom_level": "Understand"
+          },
+          {
+            "learning_outcome": "Explain how exponential time problems can be arithmetized using Boolean formulas.",
+            "bloom_level": "Understand"
+          },
+          {
+            "learning_outcome": "Implement the steps of a verifier checking a proof in an interactive proof system.",
+            "bloom_level": "Apply"
+          }
+        ],
+        "learning_outcome_origins": [
+          "Generated",
+          "Generated",
+          "Generated"
+        ],
+        "topics": [
+          {
+            "topic_name": "Interactive Proofs Overview",
+            "subtopics": [
+              "Similarity to NP certificates",
+              "Roles of Prover and Verifier",
+              "Verification steps (accept/reject)"
+            ]
+          },
+          {
+            "topic_name": "Exponential Complexity",
+            "subtopics": [
+              "Problem statement",
+              "Incorrectness indicator (red)"
+            ]
+          },
+          {
+            "topic_name": "Arithmetizing Boolean Formulas",
+            "subtopics": [
+              "Check-in 26.2",
+              "Preservation of identities"
+            ]
+          },
+          {
+            "topic_name": "Review and Summary",
+            "subtopics": [
+              "Quick review of today"
+            ]
+          }
+        ],
+        "bloom_level": "Apply",
+        "lecture_outline": {
+          "source_document": "2caf9c2883b20fc2afdfa3cf42ae2ed0_MIT18_404f20_lec26.pptx",
+          "lecture_title": "coNP and IP",
+          "lecture_no": 26,
+          "learning_outcomes": [
+            "Describe the relationship between P, NP, and coNP in the context of interactive proofs.",
+            "Explain how exponential time problems can be arithmetized using Boolean formulas.",
+            "Implement the steps of a verifier checking a proof in an interactive proof system."
+          ],
+          "learning_outcome_assessments": [
+            {
+              "learning_outcome": "Describe the relationship between P, NP, and coNP in the context of interactive proofs.",
+              "bloom_level": "Understand"
+            },
+            {
+              "learning_outcome": "Explain how exponential time problems can be arithmetized using Boolean formulas.",
+              "bloom_level": "Understand"
+            },
+            {
+              "learning_outcome": "Implement the steps of a verifier checking a proof in an interactive proof system.",
+              "bloom_level": "Apply"
+            }
+          ],
+          "topics": [
+            {
+              "topic": "Interactive Proofs Overview",
+              "subtopics": [
+                "Similarity to NP certificates",
+                "Roles of Prover and Verifier",
+                "Verification steps (accept/reject)"
+              ]
+            },
+            {
+              "topic": "Exponential Complexity",
+              "subtopics": [
+                "Problem statement",
+                "Incorrectness indicator (red)"
+              ]
+            },
+            {
+              "topic": "Arithmetizing Boolean Formulas",
+              "subtopics": [
+                "Check-in 26.2",
+                "Preservation of identities"
+              ]
+            },
+            {
+              "topic": "Review and Summary",
+              "subtopics": [
+                "Quick review of today"
+              ]
+            }
+          ],
+          "bloom_level": {
+            "level": "Apply",
+            "bloom_description": "Use knowledge or procedures to complete a task or solve a problem."
+          },
+          "provenance": [
+            {
+              "field": "lecture_title",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "document:metadata",
+                  "quote": "18.404J F2020 Lecture 26: coNP and_x0012_ IP"
+                }
+              ]
+            },
+            {
+              "field": "lecture_no",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "document:metadata",
+                  "quote": "Lecture 26"
+                }
+              ]
+            },
+            {
+              "field": "learning_outcomes[0]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "slide:2",
+                  "quote": "Review: Interactive Proofs"
+                }
+              ]
+            },
+            {
+              "field": "learning_outcomes[1]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "slide:6",
+                  "quote": "Arithmetizing Boolean formulas"
+                }
+              ]
+            },
+            {
+              "field": "learning_outcomes[2]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "slide:8",
+                  "quote": "accept Verifier sends Prover sends Verifier checks reject"
+                }
+              ]
+            },
+            {
+              "field": "topics[0].topic",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "slide:2",
+                  "quote": "Review: Interactive Proofs"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].topic",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "slide:4",
+                  "quote": "Problem: Exponential. Will fix. ≠ red = incorrect"
+                }
+              ]
+            },
+            {
+              "field": "topics[2].topic",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "slide:6",
+                  "quote": "Arithmetizing Boolean formulas"
+                }
+              ]
+            },
+            {
+              "field": "topics[3].topic",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "slide:11",
+                  "quote": "Quick review of today"
+                }
+              ]
+            },
+            {
+              "field": "bloom_level.level",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "slide:8",
+                  "quote": "accept Verifier sends Prover sends Verifier checks reject"
+                }
+              ]
+            },
+            {
+              "field": "topics[2].subtopics[0]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:6",
+                  "quote": "Check-in 26.2"
+                }
+              ]
+            },
+            {
+              "field": "topics[3].subtopics[0]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:11",
+                  "quote": "Quick review of today"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "generated_pdf_url": "reports/ee462b89afac4962abdf7a6d3f7d241b.pdf",
+      "created_at": "2026-11-20T12:15:57+00:00",
+      "updated_at": "2026-11-20T12:15:57+00:00"
+    },
+    {
+      "_id": "552ca10c888d4f9bbc457feb5ed8ea8f",
+      "type": "LECTURE",
+      "name": "Lecture 3: 18.404J F2020 Lecture 3: Regular Pumping Lemma, FA <- Regular Expressions",
+      "code": null,
+      "parent_id": "58951f220ffe4165806fc871ffe47243",
+      "created_by": "demo-lecturer",
+      "assigned_user_ids": [],
+      "metadata": {
+        "original_file_url": "uploads/552ca10c888d4f9bbc457feb5ed8ea8f.pptx",
+        "sequence_number": 3,
+        "source_lecture_no": 3,
+        "source_filename": "5fa3b759dccf7ba708e0484427f2b968_MIT18_404f20_lec3.pptx",
+        "course_description": "When there were no computers, computation was no problem. When there was more computers, computation was a moderate problem. Now with supercomputers, the scope of computation has become too large. In this course, we aim to teach students how to reach good computation efficiency and utilize the computers effectively.",
+        "outcome_mode": "generated"
+      },
+      "parsed_data": {
+        "summary": "This lecture covers Generalized nondeterministic finite automata (GNFAs); Equivalence of finite automata and regular expressions; Proving non-regularity; Context-free grammars.",
+        "course_description": "When there were no computers, computation was no problem. When there was more computers, computation was a moderate problem. Now with supercomputers, the scope of computation has become too large. In this course, we aim to teach students how to reach good computation efficiency and utilize the computers effectively.",
+        "lecture_title": "18.404J F2020 Lecture 3: Regular Pumping Lemma, FA <- Regular Expressions",
+        "learning_outcomes": [
+          "Describe the structure and special form of a generalized nondeterministic finite automaton (GNFA) and explain how GNFAs are converted to regular expressions.",
+          "Use the pumping lemma and closure properties to prove that specific languages are not regular.",
+          "Construct context-free grammars by applying substitution rules to produce strings."
+        ],
+        "learning_outcome_assessments": [
+          {
+            "learning_outcome": "Describe the structure and special form of a generalized nondeterministic finite automaton (GNFA) and explain how GNFAs are converted to regular expressions.",
+            "bloom_level": "Understand"
+          },
+          {
+            "learning_outcome": "Use the pumping lemma and closure properties to prove that specific languages are not regular.",
+            "bloom_level": "Apply"
+          },
+          {
+            "learning_outcome": "Construct context-free grammars by applying substitution rules to produce strings.",
+            "bloom_level": "Create"
+          }
+        ],
+        "learning_outcome_origins": [
+          "Generated",
+          "Generated",
+          "Generated"
+        ],
+        "topics": [
+          {
+            "topic_name": "Generalized nondeterministic finite automata (GNFAs)",
+            "subtopics": [
+              "Definition: similar to an NFA but allows regular expressions as transition labels",
+              "Special form with one accept state separate from the start state",
+              "Restriction that arrows between states only exit the start state and only enter the accept state"
+            ]
+          },
+          {
+            "topic_name": "Equivalence of finite automata and regular expressions",
+            "subtopics": [
+              "Conversion of GNFAs to regular expressions",
+              "DFAs and regular expressions are equivalent"
+            ]
+          },
+          {
+            "topic_name": "Proving non-regularity",
+            "subtopics": [
+              "Method for proving non-regularity",
+              "Using the pumping lemma",
+              "Using closure properties",
+              "Example 1 of proving non-regularity",
+              "Examples 2 and 3 of proving non-regularity"
+            ]
+          },
+          {
+            "topic_name": "Context-free grammars",
+            "subtopics": [
+              "Context-free grammar rules",
+              "Nonterminals R and S and terminals 0 and 1",
+              "Tree of substitutions",
+              "Resulting string"
+            ]
+          }
+        ],
+        "bloom_level": "Create",
+        "lecture_outline": {
+          "source_document": "5fa3b759dccf7ba708e0484427f2b968_MIT18_404f20_lec3.pptx",
+          "lecture_title": "18.404J F2020 Lecture 3: Regular Pumping Lemma, FA <- Regular Expressions",
+          "lecture_no": 3,
+          "learning_outcomes": [
+            "Describe the structure and special form of a generalized nondeterministic finite automaton (GNFA) and explain how GNFAs are converted to regular expressions.",
+            "Use the pumping lemma and closure properties to prove that specific languages are not regular.",
+            "Construct context-free grammars by applying substitution rules to produce strings."
+          ],
+          "learning_outcome_assessments": [
+            {
+              "learning_outcome": "Describe the structure and special form of a generalized nondeterministic finite automaton (GNFA) and explain how GNFAs are converted to regular expressions.",
+              "bloom_level": "Understand"
+            },
+            {
+              "learning_outcome": "Use the pumping lemma and closure properties to prove that specific languages are not regular.",
+              "bloom_level": "Apply"
+            },
+            {
+              "learning_outcome": "Construct context-free grammars by applying substitution rules to produce strings.",
+              "bloom_level": "Create"
+            }
+          ],
+          "topics": [
+            {
+              "topic": "Generalized nondeterministic finite automata (GNFAs)",
+              "subtopics": [
+                "Definition: similar to an NFA but allows regular expressions as transition labels",
+                "Special form with one accept state separate from the start state",
+                "Restriction that arrows between states only exit the start state and only enter the accept state"
+              ]
+            },
+            {
+              "topic": "Equivalence of finite automata and regular expressions",
+              "subtopics": [
+                "Conversion of GNFAs to regular expressions",
+                "DFAs and regular expressions are equivalent"
+              ]
+            },
+            {
+              "topic": "Proving non-regularity",
+              "subtopics": [
+                "Method for proving non-regularity",
+                "Using the pumping lemma",
+                "Using closure properties",
+                "Example 1 of proving non-regularity",
+                "Examples 2 and 3 of proving non-regularity"
+              ]
+            },
+            {
+              "topic": "Context-free grammars",
+              "subtopics": [
+                "Context-free grammar rules",
+                "Nonterminals R and S and terminals 0 and 1",
+                "Tree of substitutions",
+                "Resulting string"
+              ]
+            }
+          ],
+          "bloom_level": {
+            "level": "Create",
+            "bloom_description": "Combine ideas or elements to produce an original, coherent result."
+          },
+          "provenance": [
+            {
+              "field": "lecture_title",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "document:metadata",
+                  "quote": "18.404J F2020 Lecture 3: Regular Pumping Lemma, FA <- Regular Expressions"
+                }
+              ]
+            },
+            {
+              "field": "lecture_no",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:1",
+                  "quote": "18.404/6.840  Lecture 3"
+                }
+              ]
+            },
+            {
+              "field": "learning_outcomes[0]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "slide:3",
+                  "quote": "A Generalized Nondeterministic Finite Automaton (GNFA) is similar to an NFA, but allows regular expressions as transition labels"
+                },
+                {
+                  "source": "slide:5",
+                  "quote": "We just showed how to convert GNFAs to regular expressions"
+                }
+              ]
+            },
+            {
+              "field": "learning_outcomes[1]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "slide:12",
+                  "quote": "Proving languages not regular by using the pumping lemma and closure properties"
+                }
+              ]
+            },
+            {
+              "field": "learning_outcomes[2]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "slide:11",
+                  "quote": "Context Free Grammars"
+                },
+                {
+                  "source": "slide:11",
+                  "quote": "Tree of \nsubstitutions"
+                }
+              ]
+            },
+            {
+              "field": "topics[0].topic",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:3",
+                  "quote": "Generalized NFA"
+                }
+              ]
+            },
+            {
+              "field": "topics[0].subtopics[0]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:3",
+                  "quote": "A Generalized Nondeterministic Finite Automaton (GNFA) is similar to an NFA, but allows regular expressions as transition labels"
+                }
+              ]
+            },
+            {
+              "field": "topics[0].subtopics[1]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:3",
+                  "quote": "One accept state, separate from the start state"
+                }
+              ]
+            },
+            {
+              "field": "topics[0].subtopics[2]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:3",
+                  "quote": "only exiting the start state"
+                },
+                {
+                  "source": "slide:3",
+                  "quote": "only entering the accept state"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].topic",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:5",
+                  "quote": "Thus DFAs and regular expressions are equivalent."
+                }
+              ]
+            },
+            {
+              "field": "topics[1].subtopics[0]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:5",
+                  "quote": "We just showed how to convert GNFAs to regular expressions"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].subtopics[1]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:5",
+                  "quote": "DFAs and regular expressions are equivalent."
+                }
+              ]
+            },
+            {
+              "field": "topics[2].topic",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:6",
+                  "quote": "Non-Regular Languages"
+                }
+              ]
+            },
+            {
+              "field": "topics[2].subtopics[0]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:7",
+                  "quote": "Method for Proving Non-regularity"
+                }
+              ]
+            },
+            {
+              "field": "topics[2].subtopics[1]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:12",
+                  "quote": "Proving languages not regular by using the pumping lemma and closure properties"
+                }
+              ]
+            },
+            {
+              "field": "topics[2].subtopics[2]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:12",
+                  "quote": "Proving languages not regular by using the pumping lemma and closure properties"
+                }
+              ]
+            },
+            {
+              "field": "topics[2].subtopics[3]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:8",
+                  "quote": "Example 1 of Proving Non-regularity"
+                }
+              ]
+            },
+            {
+              "field": "topics[2].subtopics[4]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:9",
+                  "quote": "Example 2 of Proving Non-regularity"
+                },
+                {
+                  "source": "slide:10",
+                  "quote": "Example 3 of Proving Non-regularity"
+                }
+              ]
+            },
+            {
+              "field": "topics[3].topic",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:11",
+                  "quote": "Context Free Grammars"
+                }
+              ]
+            },
+            {
+              "field": "topics[3].subtopics[0]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:11",
+                  "quote": "3 rules"
+                }
+              ]
+            },
+            {
+              "field": "topics[3].subtopics[1]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "slide:11",
+                  "quote": "R,S"
+                },
+                {
+                  "source": "slide:11",
+                  "quote": "0,1"
+                }
+              ]
+            },
+            {
+              "field": "topics[3].subtopics[2]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "slide:11",
+                  "quote": "substitutions"
+                }
+              ]
+            },
+            {
+              "field": "topics[3].subtopics[3]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:11",
+                  "quote": "Resulting\nstring"
+                }
+              ]
+            },
+            {
+              "field": "bloom_level.level",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "slide:11",
+                  "quote": "Context Free Grammars"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "generated_pdf_url": "reports/552ca10c888d4f9bbc457feb5ed8ea8f.pdf",
+      "created_at": "2026-11-20T12:15:59+00:00",
+      "updated_at": "2026-11-20T12:15:59+00:00"
     }
   ]
 }

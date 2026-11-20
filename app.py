@@ -23,6 +23,7 @@ from flask import (
 )
 from werkzeug.utils import secure_filename
 
+from backend_tools.CourseOutcomeGenerator import generate_course_learning_outcomes
 from backend_tools.LectureJsonGenerator import generate_lecture_json
 from backend_tools.aggregation import (
     aggregate_course as _aggregate_course_data,
@@ -249,17 +250,14 @@ def create_app(data_dir: Path | None = None) -> Flask:
             parsed_data.update(
                 {
                     "summary": None,
-                    "learning_outcomes": (
-                        metadata.get("school_learning_outcomes", [])
-                        if ancestor_type == "SCHOOL"
-                        else []
-                    ),
                     "topics": [],
                 }
             )
             if ancestor_type == "SCHOOL":
                 parsed_data.pop("school_summary", None)
+                parsed_data.pop("learning_outcomes", None)
             else:
+                parsed_data["learning_outcomes"] = []
                 parsed_data.pop("overall_bloom_level", None)
             try:
                 store.update_node(
@@ -423,7 +421,6 @@ def create_app(data_dir: Path | None = None) -> Flask:
         if not name:
             flash("Enter a school name.", "error")
             return redirect(url_for("dashboard"))
-        outcomes: list[str] = []
         school = _node(
             "SCHOOL",
             name,
@@ -431,13 +428,9 @@ def create_app(data_dir: Path | None = None) -> Flask:
             None,
             session["user_id"],
             [],
-            {
-                "university_name": UNIVERSITY_NAME,
-                "school_learning_outcomes": outcomes,
-            },
+            {"university_name": UNIVERSITY_NAME},
             {
                 "summary": None,
-                "learning_outcomes": outcomes,
                 "topics": [],
             },
         )
@@ -1140,7 +1133,10 @@ def create_app(data_dir: Path | None = None) -> Flask:
             if lecture.get("parent_id") == course_id
         ]
 
-    def build_course_summary(course: dict[str, Any]) -> dict[str, Any]:
+    def build_course_report(
+        course: dict[str, Any],
+        use_llm_outcomes: bool = False,
+    ) -> dict[str, Any]:
         lectures = course_lectures(course["_id"])
         if not lectures:
             raise ValueError("Upload or move at least one lecture into this course first.")
@@ -1175,11 +1171,10 @@ def create_app(data_dir: Path | None = None) -> Flask:
                         for topic in parsed.get("topics", [])
                         if isinstance(topic, dict)
                     ],
-                    "summary": parsed.get("summary", ""),
                     "bloom_level": parsed.get("bloom_level"),
                 }
             )
-        return _aggregate_course_data(
+        course_report = _aggregate_course_data(
             {
                 "schema_version": 1,
                 "course": {
@@ -1192,14 +1187,26 @@ def create_app(data_dir: Path | None = None) -> Flask:
                 "lectures": normalized_lectures,
             }
         )
+        if use_llm_outcomes:
+            course_report["overall_learning_outcomes"] = (
+                generate_course_learning_outcomes(
+                    course_report["overall_learning_outcomes"],
+                    model=os.environ.get("OPENROUTER_MODEL"),
+                )
+            )
+        return course_report
 
     @app.post("/courses/<course_id>/aggregate")
     def aggregate_course(course_id: str) -> Any:
         course = find_node(course_id, "COURSE")
         if not accessible_course(course):
             abort(403)
+        use_llm_outcomes = request.form.get("use_llm_outcomes") == "on"
         try:
-            summary = build_course_summary(course)
+            course_report = build_course_report(
+                course,
+                use_llm_outcomes=use_llm_outcomes,
+            )
             pdf_path = store.reports_dir / f"{course_id}.pdf"
             json_path = store.reports_dir / f"{course_id}.json"
             lecture_bloom_lines: list[str] = []
@@ -1217,9 +1224,11 @@ def create_app(data_dir: Path | None = None) -> Flask:
                     f"{bloom_level or 'Not determined'}"
                 )
             sections = [
-                ("Course Description", [summary["course_description"]]),
-                ("Course Summary", [summary["summary"]]),
-                ("Overall Learning Outcomes", summary["overall_learning_outcomes"]),
+                ("Course Description", [course_report["course_description"]]),
+                (
+                    "Overall Learning Outcomes",
+                    course_report["overall_learning_outcomes"],
+                ),
                 (
                     "Topics and Subtopics",
                     [
@@ -1229,25 +1238,25 @@ def create_app(data_dir: Path | None = None) -> Flask:
                             else "No subtopics recorded"
                         )
                         + f" (Lectures {', '.join(map(str, topic['covered_in_lectures']))})"
-                        for topic in summary["course_topics"]
+                        for topic in course_report["course_topics"]
                     ],
                 ),
                 (
                     "Bloom Distribution by Lecture",
                     [
-                        f"{level}: {summary['course_bloom_distribution']['counts'][level]} "
-                        f"lecture(s) ({summary['course_bloom_distribution']['percentages'][level]}%)"
+                        f"{level}: {course_report['course_bloom_distribution']['counts'][level]} "
+                        f"lecture(s) ({course_report['course_bloom_distribution']['percentages'][level]}%)"
                         for level in _BLOOM_ORDER
                     ]
                     + [
-                        f"Unclassified: {summary['course_bloom_distribution']['unclassified']} "
-                        f"of {summary['course_bloom_distribution']['total_lectures']} lecture(s)"
+                        f"Unclassified: {course_report['course_bloom_distribution']['unclassified']} "
+                        f"of {course_report['course_bloom_distribution']['total_lectures']} lecture(s)"
                     ],
                 ),
                 (
                     "Overall Bloom Level",
                     [
-                        summary["overall_bloom_level"]
+                        course_report["overall_bloom_level"]
                     ],
                 ),
                 (
@@ -1259,7 +1268,7 @@ def create_app(data_dir: Path | None = None) -> Flask:
                     [
                         f"Lecture {item['lecture_no']} — {item['lecture_title']}: "
                         f"{item['source_document']}"
-                        for item in summary["lectures_included"]
+                        for item in course_report["lectures_included"]
                     ],
                 ),
             ]
@@ -1271,7 +1280,7 @@ def create_app(data_dir: Path | None = None) -> Flask:
             )
             json_path.write_text(
                 json.dumps(
-                    summary,
+                    course_report,
                     ensure_ascii=False,
                     indent=2,
                 )
@@ -1280,12 +1289,12 @@ def create_app(data_dir: Path | None = None) -> Flask:
             )
             course_parsed_data = {
                 **course.get("parsed_data", {}),
-                "summary": summary["summary"],
-                "learning_outcomes": summary["overall_learning_outcomes"],
-                "topics": summary["course_topics"],
-                "course_bloom_distribution": summary["course_bloom_distribution"],
-                "overall_bloom_level": summary["overall_bloom_level"],
+                "learning_outcomes": course_report["overall_learning_outcomes"],
+                "topics": course_report["course_topics"],
+                "course_bloom_distribution": course_report["course_bloom_distribution"],
+                "overall_bloom_level": course_report["overall_bloom_level"],
             }
+            course_parsed_data.pop("summary", None)
             store.update_node(
                 course_id,
                 {
@@ -1300,7 +1309,13 @@ def create_app(data_dir: Path | None = None) -> Flask:
         except (FileNotFoundError, OSError, RuntimeError, ValueError) as exc:
             flash(str(exc), "error")
             return redirect(url_for("course_detail", course_id=course_id))
-        flash("Course aggregation regenerated.", "success")
+        flash(
+            "Course aggregation regenerated with 10-15 LLM-consolidated "
+            "learning outcomes."
+            if use_llm_outcomes
+            else "Course aggregation regenerated.",
+            "success",
+        )
         return redirect(url_for("course_detail", course_id=course_id))
 
     def build_school_summary(school: dict[str, Any]) -> dict[str, Any]:
@@ -1359,28 +1374,16 @@ def create_app(data_dir: Path | None = None) -> Flask:
                             )
                             if isinstance(topic, dict)
                         ],
-                        "summary": lecture.get("parsed_data", {}).get(
-                            "summary", ""
-                        ),
                         "bloom_level": lecture.get("parsed_data", {}).get(
                             "bloom_level"
                         ),
                     }
                     for sequence, lecture in enumerate(lecture_nodes, start=1)
                 ]
-            elif parsed.get("overall_bloom_level") is not None:
-                normalized_course["course_summary"] = {
-                    "overall_learning_outcomes": parsed.get(
-                        "learning_outcomes", []
-                    ),
-                    "overall_bloom_level": parsed["overall_bloom_level"],
-                }
             else:
-                normalized_course["learning_outcomes"] = parsed.get(
-                    "learning_outcomes", []
-                )
                 normalized_course["bloom_level"] = parsed.get(
-                    "bloom_level", "Not determined"
+                    "bloom_level",
+                    parsed.get("overall_bloom_level", "Not determined"),
                 )
             normalized_courses.append(normalized_course)
         return _aggregate_school_data(
@@ -1391,9 +1394,6 @@ def create_app(data_dir: Path | None = None) -> Flask:
                         "university_name", ""
                     ),
                     "school_name": school["name"],
-                    "school_learning_outcomes": school.get("metadata", {}).get(
-                        "school_learning_outcomes", []
-                    ),
                 },
                 "courses": normalized_courses,
             }
@@ -1411,7 +1411,6 @@ def create_app(data_dir: Path | None = None) -> Flask:
             sections = [
                 ("University and School", [summary["university_name"], summary["school_name"]]),
                 ("Date Created", [summary["date_created"]]),
-                ("School Learning Outcomes", summary["school_learning_outcomes"]),
                 (
                     "Courses Overview",
                     [
@@ -1444,22 +1443,28 @@ def create_app(data_dir: Path | None = None) -> Flask:
                 json.dumps(summary, ensure_ascii=False, indent=2) + "\n",
                 encoding="utf-8",
             )
+            school_parsed_data = dict(school.get("parsed_data", {}))
+            school_parsed_data.pop("learning_outcomes", None)
+            school_parsed_data.pop("school_learning_outcomes", None)
+            school_parsed_data.update(
+                {
+                    "summary": (
+                        f"{school['name']} contains {len(summary['courses_overview'])} "
+                        "course(s)."
+                    ),
+                    "topics": [],
+                    "school_summary": summary,
+                }
+            )
+            school_metadata = dict(school.get("metadata", {}))
+            school_metadata.pop("school_learning_outcomes", None)
             store.update_node(
                 school_id,
                 {
-                    "parsed_data": {
-                        **school.get("parsed_data", {}),
-                        "summary": (
-                            f"{school['name']} contains {len(summary['courses_overview'])} "
-                            "course(s)."
-                        ),
-                        "learning_outcomes": summary["school_learning_outcomes"],
-                        "topics": [],
-                        "school_summary": summary,
-                    },
+                    "parsed_data": school_parsed_data,
                     "generated_pdf_url": f"reports/{pdf_path.name}",
                     "metadata": {
-                        **school.get("metadata", {}),
+                        **school_metadata,
                         "summary_json_url": f"reports/{json_path.name}",
                     },
                 },

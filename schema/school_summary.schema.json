@@ -7,7 +7,6 @@
     "university_name",
     "school_name",
     "date_created",
-    "school_learning_outcomes",
     "courses_overview",
     "school_bloom_distribution"
   ],
@@ -21,12 +20,6 @@
     "date_created": {
       "type": "string",
       "format": "date-time"
-    },
-    "school_learning_outcomes": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      }
     },
     "courses_overview": {
       "type": "array",
