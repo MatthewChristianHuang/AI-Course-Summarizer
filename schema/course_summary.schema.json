@@ -11,30 +11,19 @@
     "summary",
     "overall_learning_outcomes",
     "course_topics",
+    "course_bloom_distribution",
     "overall_bloom_alignment",
     "lectures_included"
   ],
   "properties": {
-    "course_title": {
-      "type": "string"
-    },
-    "course_code": {
-      "type": "string"
-    },
-    "course_description": {
-      "type": "string"
-    },
-    "total_lectures_aggregated": {
-      "type": "integer"
-    },
-    "summary": {
-      "type": "string"
-    },
+    "course_title": { "type": "string" },
+    "course_code": { "type": "string" },
+    "course_description": { "type": "string" },
+    "total_lectures_aggregated": { "type": "integer" },
+    "summary": { "type": "string" },
     "overall_learning_outcomes": {
       "type": "array",
-      "items": {
-        "type": "string"
-      }
+      "items": { "type": "string" }
     },
     "course_topics": {
       "type": "array",
@@ -43,22 +32,34 @@
         "additionalProperties": false,
         "required": ["topic", "subtopics", "covered_in_lectures"],
         "properties": {
-          "topic": {
-            "type": "string"
-          },
+          "topic": { "type": "string" },
           "subtopics": {
             "type": "array",
-            "items": {
-              "type": "string"
-            }
+            "items": { "type": "string" }
           },
           "covered_in_lectures": {
             "type": "array",
-            "items": {
-              "type": "integer"
-            }
+            "items": { "type": "integer" }
           }
         }
+      }
+    },
+    "course_bloom_distribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "counts",
+        "percentages",
+        "classified",
+        "unclassified",
+        "total_lectures"
+      ],
+      "properties": {
+        "counts": { "$ref": "#/$defs/bloom_counts" },
+        "percentages": { "$ref": "#/$defs/bloom_percentages" },
+        "classified": { "type": "integer", "minimum": 0 },
+        "unclassified": { "type": "integer", "minimum": 0 },
+        "total_lectures": { "type": "integer", "minimum": 0 }
       }
     },
     "overall_bloom_alignment": {
@@ -66,15 +67,9 @@
       "additionalProperties": false,
       "required": ["primary_level", "is_aligned", "alignment_summary"],
       "properties": {
-        "primary_level": {
-          "type": "string"
-        },
-        "is_aligned": {
-          "type": "boolean"
-        },
-        "alignment_summary": {
-          "type": "string"
-        }
+        "primary_level": { "type": "string" },
+        "is_aligned": { "type": "boolean" },
+        "alignment_summary": { "type": "string" }
       }
     },
     "lectures_included": {
@@ -84,19 +79,39 @@
         "additionalProperties": false,
         "required": ["lecture_no", "lecture_title", "source_document", "node_id"],
         "properties": {
-          "lecture_no": {
-            "type": ["integer", "string"]
-          },
-          "lecture_title": {
-            "type": "string"
-          },
-          "source_document": {
-            "type": "string"
-          },
-          "node_id": {
-            "type": "string"
-          }
+          "lecture_no": { "type": ["integer", "string"] },
+          "lecture_title": { "type": "string" },
+          "source_document": { "type": "string" },
+          "node_id": { "type": "string" }
         }
+      }
+    }
+  },
+  "$defs": {
+    "bloom_counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["Remember", "Understand", "Apply", "Analyze", "Evaluate", "Create"],
+      "properties": {
+        "Remember": { "type": "integer", "minimum": 0 },
+        "Understand": { "type": "integer", "minimum": 0 },
+        "Apply": { "type": "integer", "minimum": 0 },
+        "Analyze": { "type": "integer", "minimum": 0 },
+        "Evaluate": { "type": "integer", "minimum": 0 },
+        "Create": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "bloom_percentages": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["Remember", "Understand", "Apply", "Analyze", "Evaluate", "Create"],
+      "properties": {
+        "Remember": { "type": "number", "minimum": 0, "maximum": 100 },
+        "Understand": { "type": "number", "minimum": 0, "maximum": 100 },
+        "Apply": { "type": "number", "minimum": 0, "maximum": 100 },
+        "Analyze": { "type": "number", "minimum": 0, "maximum": 100 },
+        "Evaluate": { "type": "number", "minimum": 0, "maximum": 100 },
+        "Create": { "type": "number", "minimum": 0, "maximum": 100 }
       }
     }
   }

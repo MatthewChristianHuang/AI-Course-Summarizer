@@ -1,3 +1,444 @@
 {
-  "nodes": []
+  "nodes": [
+    {
+<<<<<<< Updated upstream
+      "_id": "d4ca164541824fbdb668919fdee10c55",
+      "type": "SCHOOL",
+      "name": "School of Computing and Information Systems",
+      "code": "SCIS",
+=======
+      "_id": "c677727677b04599849bc5826c136b9b",
+      "type": "SCHOOL",
+      "name": "Computing",
+      "code": "COMP",
+>>>>>>> Stashed changes
+      "parent_id": null,
+      "created_by": "demo-admin",
+      "assigned_user_ids": [],
+      "metadata": {
+<<<<<<< Updated upstream
+        "university_name": "Singapore Management University",
+=======
+        "university_name": "Example University",
+>>>>>>> Stashed changes
+        "school_learning_outcomes": []
+      },
+      "parsed_data": {
+        "summary": null,
+        "learning_outcomes": [],
+        "topics": []
+      },
+      "generated_pdf_url": null,
+<<<<<<< Updated upstream
+      "created_at": "2026-11-18T09:13:06+00:00",
+      "updated_at": "2026-11-18T09:13:06+00:00"
+    },
+    {
+      "_id": "dfd0574efe1d474fa102c5574cf0b8e6",
+      "type": "COURSE",
+      "name": "Introduction to Copmuting",
+      "code": "CS101",
+      "parent_id": "d4ca164541824fbdb668919fdee10c55",
+=======
+      "created_at": "2026-11-11T15:30:01+00:00",
+      "updated_at": "2026-11-11T15:30:01+00:00"
+    },
+    {
+      "_id": "a7560c3161814e0c80dd720058354a10",
+      "type": "COURSE",
+      "name": "Introduction to Computer Science and Programming in Python",
+      "code": "COMP101",
+      "parent_id": "c677727677b04599849bc5826c136b9b",
+>>>>>>> Stashed changes
+      "created_by": "demo-admin",
+      "assigned_user_ids": [
+        "demo-lecturer"
+      ],
+      "metadata": {
+<<<<<<< Updated upstream
+        "description": "Introdcution to Computing"
+=======
+        "description": "Python party."
+>>>>>>> Stashed changes
+      },
+      "parsed_data": {
+        "summary": null,
+        "learning_outcomes": [],
+        "topics": []
+      },
+      "generated_pdf_url": null,
+<<<<<<< Updated upstream
+      "created_at": "2026-11-18T09:13:43+00:00",
+      "updated_at": "2026-11-18T09:13:43+00:00"
+=======
+      "created_at": "2026-11-11T15:30:55+00:00",
+      "updated_at": "2026-11-11T15:30:55+00:00"
+    },
+    {
+      "_id": "a7f52dd354c2473f960556ab94885760",
+      "type": "LECTURE",
+      "name": "Lecture 9: PYTHON CLASSES and INHERITANCE",
+      "code": null,
+      "parent_id": "a7560c3161814e0c80dd720058354a10",
+      "created_by": "demo-lecturer",
+      "assigned_user_ids": [],
+      "metadata": {
+        "original_file_url": "uploads/a7f52dd354c2473f960556ab94885760.pdf",
+        "sequence_number": 9,
+        "source_lecture_no": 9,
+        "source_filename": "2dd6c75e7b4bd6bd135078e6f3701201_MIT6_0001F16_Lec9.pdf",
+        "course_description": "Python party.",
+        "outcome_mode": "generated"
+      },
+      "parsed_data": {
+        "summary": "This lecture covers Classes and Object Types; Attributes, Methods, and Access; Inheritance and Hierarchies; Class Variables and Special Methods.",
+        "course_description": "Python party.",
+        "lecture_title": "PYTHON CLASSES and INHERITANCE",
+        "learning_outcomes": [
+          "Define a class with data attributes and methods to implement an object type.",
+          "Implement inheritance by creating a subclass that extends a parent class.",
+          "Use getter and setter methods to access and modify object data attributes."
+        ],
+        "learning_outcome_origins": [
+          "Generated",
+          "Generated",
+          "Generated"
+        ],
+        "topics": [
+          {
+            "topic_name": "Classes and Object Types",
+            "subtopics": [
+              "Implementing using the class vs the class",
+              "Class definition vs instance of an object type",
+              "Why use OOP and classes of objects?"
+            ]
+          },
+          {
+            "topic_name": "Attributes, Methods, and Access",
+            "subtopics": [
+              "Data attributes and procedural attributes",
+              "How to define a class",
+              "Getter and setter methods",
+              "Instance and dot notation",
+              "Information hiding",
+              "Python not great at information hiding",
+              "Default arguments"
+            ]
+          },
+          {
+            "topic_name": "Inheritance and Hierarchies",
+            "subtopics": [
+              "Hierarchies",
+              "Inheritance: parent class",
+              "Inheritance: subclass",
+              "Which method to use?"
+            ]
+          },
+          {
+            "topic_name": "Class Variables and Special Methods",
+            "subtopics": [
+              "Class variables and the Rabbit subclass",
+              "Rabbit getter methods",
+              "Working with your own types",
+              "Special method to compare two Rabbits"
+            ]
+          }
+        ],
+        "bloom_level": "Apply",
+        "bloom_alignment": {
+          "is_aligned": false,
+          "alignment_percent": null,
+          "aligned_items": 2,
+          "assessed_items": 3,
+          "items": [
+            {
+              "kind": "outcome",
+              "topic_index": null,
+              "subtopic_index": 0,
+              "description": "Define a class with data attributes and methods to implement an object type.",
+              "inferred_level": "Remember",
+              "alignment": "below_target"
+            },
+            {
+              "kind": "outcome",
+              "topic_index": null,
+              "subtopic_index": 1,
+              "description": "Implement inheritance by creating a subclass that extends a parent class.",
+              "inferred_level": "Apply",
+              "alignment": "aligned"
+            },
+            {
+              "kind": "outcome",
+              "topic_index": null,
+              "subtopic_index": 2,
+              "description": "Use getter and setter methods to access and modify object data attributes.",
+              "inferred_level": "Apply",
+              "alignment": "aligned"
+            }
+          ],
+          "alignment_notes": "Generated learning outcomes are not source-stated, so Bloom alignment could not be estimated."
+        },
+        "lecture_outline": {
+          "source_document": "2dd6c75e7b4bd6bd135078e6f3701201_MIT6_0001F16_Lec9.pdf",
+          "lecture_title": "PYTHON CLASSES and INHERITANCE",
+          "lecture_no": 9,
+          "learning_outcomes": [
+            "Define a class with data attributes and methods to implement an object type.",
+            "Implement inheritance by creating a subclass that extends a parent class.",
+            "Use getter and setter methods to access and modify object data attributes."
+          ],
+          "topics": [
+            {
+              "topic": "Classes and Object Types",
+              "subtopics": [
+                "Implementing using the class vs the class",
+                "Class definition vs instance of an object type",
+                "Why use OOP and classes of objects?"
+              ]
+            },
+            {
+              "topic": "Attributes, Methods, and Access",
+              "subtopics": [
+                "Data attributes and procedural attributes",
+                "How to define a class",
+                "Getter and setter methods",
+                "Instance and dot notation",
+                "Information hiding",
+                "Python not great at information hiding",
+                "Default arguments"
+              ]
+            },
+            {
+              "topic": "Inheritance and Hierarchies",
+              "subtopics": [
+                "Hierarchies",
+                "Inheritance: parent class",
+                "Inheritance: subclass",
+                "Which method to use?"
+              ]
+            },
+            {
+              "topic": "Class Variables and Special Methods",
+              "subtopics": [
+                "Class variables and the Rabbit subclass",
+                "Rabbit getter methods",
+                "Working with your own types",
+                "Special method to compare two Rabbits"
+              ]
+            }
+          ],
+          "bloom_level": {
+            "level": "Apply",
+            "bloom_description": "Use knowledge or procedures to complete a task or solve a problem."
+          },
+          "provenance": [
+            {
+              "field": "lecture_title",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:1",
+                  "quote": "PYTHON CLASSES and INHERITANCE"
+                }
+              ]
+            },
+            {
+              "field": "lecture_no",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:1",
+                  "quote": "6.0001 LECTURE 9"
+                }
+              ]
+            },
+            {
+              "field": "learning_outcomes[0]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:3",
+                  "quote": "IMPLEMENTING USING THE CLASS             vs THE CLASS"
+                }
+              ]
+            },
+            {
+              "field": "topics[0].topic",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:3",
+                  "quote": "IMPLEMENTING USING THE CLASS             vs THE CLASS"
+                }
+              ]
+            },
+            {
+              "field": "topics[0].subtopics[0]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:3",
+                  "quote": "Implementing using the class vs the class"
+                }
+              ]
+            },
+            {
+              "field": "topics[0].subtopics[2]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:5",
+                  "quote": "Why use OOP and classes of objects?"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].subtopics[1]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:8",
+                  "quote": "How to define a class"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].subtopics[2]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:9",
+                  "quote": "Getter and setter methods"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].subtopics[3]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:10",
+                  "quote": "Instance and dot notation"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].subtopics[4]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:2",
+                  "quote": "Information hiding"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].subtopics[5]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:12",
+                  "quote": "Python not great at information hiding"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].subtopics[6]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:13",
+                  "quote": "Default arguments"
+                }
+              ]
+            },
+            {
+              "field": "topics[2].subtopics[0]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:14",
+                  "quote": "Hierarchies"
+                }
+              ]
+            },
+            {
+              "field": "topics[2].subtopics[1]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:16",
+                  "quote": "Inheritance: parent class"
+                }
+              ]
+            },
+            {
+              "field": "topics[2].subtopics[2]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:17",
+                  "quote": "Inheritance: subclass"
+                }
+              ]
+            },
+            {
+              "field": "topics[2].subtopics[3]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:18",
+                  "quote": "Which method to use?"
+                }
+              ]
+            },
+            {
+              "field": "topics[3].subtopics[0]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:21",
+                  "quote": "Class variables and the Rabbit subclass"
+                }
+              ]
+            },
+            {
+              "field": "topics[3].subtopics[1]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:22",
+                  "quote": "Rabbit getter methods"
+                }
+              ]
+            },
+            {
+              "field": "topics[3].subtopics[2]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:23",
+                  "quote": "Working with your own types"
+                }
+              ]
+            },
+            {
+              "field": "topics[3].subtopics[3]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:24",
+                  "quote": "Special method to compare two Rabbits"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "generated_pdf_url": "reports/a7f52dd354c2473f960556ab94885760.pdf",
+      "created_at": "2026-11-11T15:44:20+00:00",
+      "updated_at": "2026-11-11T15:44:20+00:00"
+>>>>>>> Stashed changes
+    }
+  ]
 }
