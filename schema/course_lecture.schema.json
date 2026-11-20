@@ -7,6 +7,7 @@
     "lecture_title",
     "lecture_no",
     "learning_outcomes",
+    "learning_outcome_assessments",
     "topics",
     "bloom_level"
   ],
@@ -22,8 +23,35 @@
     },
     "learning_outcomes": {
       "type": "array",
+      "description": "The learning outcomes are the only content used to determine bloom_level.",
       "items": {
         "type": "string"
+      }
+    },
+    "learning_outcome_assessments": {
+      "type": "array",
+      "description": "One Bloom-level assessment per learning outcome, in the same order. Assess each outcome independently.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["learning_outcome", "bloom_level"],
+        "properties": {
+          "learning_outcome": {
+            "type": "string"
+          },
+          "bloom_level": {
+            "type": ["string", "null"],
+            "enum": [
+              "Remember",
+              "Understand",
+              "Apply",
+              "Analyze",
+              "Evaluate",
+              "Create",
+              null
+            ]
+          }
+        }
       }
     },
     "topics": {
@@ -47,6 +75,7 @@
     },
     "bloom_level": {
       "type": "object",
+      "description": "Determine this level only from the cognitive action verbs in learning_outcomes. Do not classify the lecture's topics, subtopics, title, or source material independently.",
       "additionalProperties": false,
       "required": ["level", "bloom_description"],
       "properties": {

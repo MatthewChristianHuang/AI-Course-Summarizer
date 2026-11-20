@@ -31,12 +31,8 @@
   </div>
   <form method="post" action="{{ url_for('create_school') }}" class="form-grid">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    <label>University name<input name="university_name" required maxlength="160" placeholder="Example University"></label>
     <label>School name<input name="name" required maxlength="160" placeholder="School of Computing"></label>
     <label>School code <span class="optional">(optional)</span><input name="code" maxlength="40" placeholder="SCIS"></label>
-    <label class="span-all">School learning outcomes <span class="optional">(one per line)</span>
-      <textarea name="learning_outcomes" rows="3" placeholder="Graduates will be able to..."></textarea>
-    </label>
     <div class="span-all form-actions"><button class="button" type="submit">Create school</button></div>
   </form>
 </section>
@@ -60,9 +56,6 @@
         <option value="{{ course._id }}">{{ course.code }} · {{ course.name }}</option>
         {% endfor %}
       </select>
-    </label>
-    <label>Course description <span class="optional">(used if not assigned above)</span>
-      <input name="course_description" maxlength="500" placeholder="Optional description">
     </label>
     <label class="consent span-all">
       <input type="checkbox" name="allow_remote">
@@ -112,7 +105,7 @@
     <div class="card-grid">
       {% for course in courses %}
       <article class="card">
-        <div class="card-topline"><span class="tag tag-course">{{ course.code }}</span><span class="muted">{{ course.metadata.description }}</span></div>
+        <div class="card-topline"><span class="tag tag-course">{{ course.code }}</span></div>
         <h3><a href="{{ url_for('course_detail', course_id=course._id) }}">{{ course.name }}</a></h3>
         {% set ns = namespace(count=0) %}
         {% for lecture in lectures %}{% if lecture.parent_id == course._id %}{% set ns.count = ns.count + 1 %}{% endif %}{% endfor %}

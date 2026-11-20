@@ -136,25 +136,6 @@ def _validate_lecture(lecture: Any, index: int) -> dict[str, Any]:
             f"'lectures[{index}].bloom_level' must be a Bloom level or null."
         )
     bloom_level = canonical_bloom_level(bloom_level)
-    alignment = item.get("bloom_alignment")
-    if alignment is not None:
-        alignment = _require_mapping(
-            alignment, f"lectures[{index}].bloom_alignment"
-        )
-        if not isinstance(alignment.get("is_aligned"), bool):
-            raise ValueError(
-                f"'lectures[{index}].bloom_alignment.is_aligned' must be boolean."
-            )
-        percent = alignment.get("alignment_percent")
-        if percent is not None and (
-            isinstance(percent, bool)
-            or not isinstance(percent, int)
-            or not 0 <= percent <= 100
-        ):
-            raise ValueError(
-                f"'lectures[{index}].bloom_alignment.alignment_percent' "
-                "must be an integer from 0 to 100 or null."
-            )
     summary = item.get("summary", "")
     if not isinstance(summary, str):
         raise ValueError(f"'lectures[{index}].summary' must be a string.")
@@ -230,7 +211,6 @@ def aggregate_course(data: dict[str, Any]) -> dict[str, Any]:
     included: list[dict[str, Any]] = []
     summaries: list[str] = []
     levels: list[Any] = []
-    alignment_values: list[bool] = []
     for default_sequence, lecture in enumerate(lectures, start=1):
         outcomes.extend(lecture["learning_outcomes"])
         sequence = lecture["lecture_no"] or default_sequence
@@ -245,12 +225,6 @@ def aggregate_course(data: dict[str, Any]) -> dict[str, Any]:
         if lecture["summary"]:
             summaries.append(lecture["summary"])
         levels.append(lecture.get("bloom_level"))
-        alignment = lecture.get("bloom_alignment")
-        if (
-            isinstance(alignment, dict)
-            and alignment.get("alignment_percent") is not None
-        ):
-            alignment_values.append(alignment["is_aligned"])
         for topic in lecture["topics"]:
             name = topic["topic"]
             entry = topic_map.setdefault(
@@ -274,8 +248,6 @@ def aggregate_course(data: dict[str, Any]) -> dict[str, Any]:
         for item in topic_map.values()
     ]
     primary_level = _dominant_level(levels)
-    alignment_available = bool(alignment_values)
-    aligned = alignment_available and all(alignment_values)
     course_summary = (
         f"{title} aggregates {len(lectures)} lecture(s). "
         + " ".join(_deduplicate(summaries))
@@ -291,18 +263,7 @@ def aggregate_course(data: dict[str, Any]) -> dict[str, Any]:
             **_bloom_distribution(levels),
             "total_lectures": len(lectures),
         },
-        "overall_bloom_alignment": {
-            "primary_level": primary_level,
-            "is_aligned": aligned,
-            "alignment_summary": (
-                "Alignment is estimated from recognized action verbs in topic and "
-                "subtopic descriptions. Unclassified descriptions are excluded from "
-                "the percentage; lecturer review is required."
-                if alignment_available
-                else "No topic or subtopic descriptions contained recognized action "
-                "verbs, so alignment could not be estimated. Lecturer review is required."
-            ),
-        },
+        "overall_bloom_level": primary_level,
         "lectures_included": included,
         "summary": course_summary,
     }
@@ -312,7 +273,7 @@ def _course_summary_for_school(course: dict[str, Any]) -> dict[str, Any]:
     """Utility: Resolve school-level fields from a course input.
 
     Input: Course mapping with lecture records, a course report, or outcomes.
-    Output: Normalized outcomes, Bloom level, and alignment flag.
+    Output: Normalized outcomes and Bloom level.
     """
     raw_lectures = course.get("lectures")
     if raw_lectures is not None:
@@ -332,8 +293,7 @@ def _course_summary_for_school(course: dict[str, Any]) -> dict[str, Any]:
             )
             return {
                 "learning_outcomes": normalized["overall_learning_outcomes"],
-                "bloom_level": normalized["overall_bloom_alignment"]["primary_level"],
-                "is_bloom_aligned": normalized["overall_bloom_alignment"]["is_aligned"],
+                "bloom_level": normalized["overall_bloom_level"],
             }
     stored = course.get("course_summary")
     if stored is not None:
@@ -342,12 +302,7 @@ def _course_summary_for_school(course: dict[str, Any]) -> dict[str, Any]:
             stored.get("overall_learning_outcomes", []),
             "course.course_summary.overall_learning_outcomes",
         )
-        bloom = _require_mapping(
-            stored.get("overall_bloom_alignment", {}),
-            "course.course_summary.overall_bloom_alignment",
-        )
-        level = bloom.get("primary_level", "Not determined")
-        aligned = bloom.get("is_aligned", False)
+        level = stored.get("overall_bloom_level", "Not determined")
     else:
         if "learning_outcomes" not in course:
             raise ValueError(
@@ -359,15 +314,11 @@ def _course_summary_for_school(course: dict[str, Any]) -> dict[str, Any]:
             "course.learning_outcomes",
         )
         level = course.get("bloom_level", "Not determined")
-        aligned = course.get("is_bloom_aligned", False)
     if not isinstance(level, str):
         raise ValueError("Course Bloom level must be a string.")
-    if not isinstance(aligned, bool):
-        raise ValueError("Course alignment must be a boolean.")
     return {
         "learning_outcomes": outcomes,
         "bloom_level": canonical_bloom_level(level) or "Not determined",
-        "is_bloom_aligned": aligned,
     }
 
 
@@ -419,7 +370,6 @@ def aggregate_school(data: dict[str, Any]) -> dict[str, Any]:
                 "course_title": title,
                 "assigned_lecturer": lecturer,
                 "bloom_level": level,
-                "is_bloom_aligned": values["is_bloom_aligned"],
             }
         )
     distribution = {

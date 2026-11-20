@@ -155,11 +155,11 @@ tr:last-child td { border-bottom: 0; }
 .report-main li, .topic-item li { margin: 5px 0; }
 .topic-item { margin: 15px 0; padding: 0 0 12px; border-bottom: 1px solid #edf1f4; }
 .topic-item:last-child { border: 0; }
-.alignment-box { margin-top: 20px; padding: 13px; border-radius: 10px; background: #f4f8fa; }
-.alignment-box p { margin-bottom: 0; font-size: 12px; }
-.alignment-status { display: inline-flex; border-radius: 30px; padding: 4px 9px; font-size: 10px; font-weight: 800; }
-.status-good { background: #e4f3ec; color: #1e704e; }
-.status-review { background: #fff1dc; color: #8c5e17; }
+.bloom-distribution { display: grid; gap: 10px; margin: 10px 0 0; padding: 0; list-style: none; }
+.bloom-distribution li { margin: 0; }
+.bloom-distribution-heading { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 4px; color: #40576a; font-size: 11px; }
+.bloom-chart-track { height: 7px; overflow: hidden; border-radius: 8px; background: #e8eef2; }
+.bloom-chart-track span { display: block; height: 100%; border-radius: inherit; background: #347d9d; }
 .evidence-list { display: grid; gap: 14px; }
 .evidence-label { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; font-size: 12px; font-weight: 700; }
 blockquote { margin: 7px 0; padding: 10px 13px; border-left: 3px solid #a9cddd; background: #f7fafc; color: #455b6d; font-size: 12px; }

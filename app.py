@@ -31,6 +31,7 @@ from backend_tools.aggregation import (
 from backend_tools.local_store import LocalStore, utc_now
 from backend_tools.normalizer import (
     bloom_level_description,
+    bloom_level_distribution,
     canonical_bloom_level,
 )
 from backend_tools.web_reports import render_pdf
@@ -41,6 +42,7 @@ _DEMO_USERS = {
     "demo-lecturer": {"name": "Demo Lecturer", "role": "lecturer"},
     "demo-lecturer-2": {"name": "Demo Lecturer 2", "role": "lecturer"},
 }
+UNIVERSITY_NAME = "Singapore Management University"
 _ALLOWED_EXTENSIONS = {
     ".pdf",
     ".docx",
@@ -56,139 +58,10 @@ _ALLOWED_EXTENSIONS = {
     ".webp",
 }
 _BLOOM_ORDER = ("Remember", "Understand", "Apply", "Analyze", "Evaluate", "Create")
-_BLOOM_RANK = {level.casefold(): rank for rank, level in enumerate(_BLOOM_ORDER)}
-_BLOOM_VERBS = {
-    "Remember": {
-        "define", "identify", "label", "list", "name", "recall", "recognize",
-        "state",
-    },
-    "Understand": {
-        "classify", "describe", "discuss", "explain", "interpret", "summarize",
-    },
-    "Apply": {
-        "apply", "calculate", "demonstrate", "implement", "operate", "solve",
-        "use",
-    },
-    "Analyze": {
-        "analyze", "analyse", "compare", "contrast", "differentiate", "examine",
-        "organize", "relate",
-    },
-    "Evaluate": {
-        "assess", "argue", "critique", "defend", "evaluate", "justify",
-    },
-    "Create": {
-        "build", "compose", "construct", "create", "design", "develop",
-        "formulate", "generate", "produce",
-    },
-}
 
 
 def _split_lines(value: str) -> list[str]:
     return [line.strip() for line in value.splitlines() if line.strip()]
-
-
-def _outcome_bloom_level(outcome: str) -> str | None:
-    """Utility: Infer a Bloom level from the first recognized action verb.
-
-    Input: A topic, subtopic, or learning-outcome description.
-    Output: The matched Bloom level, or None when no mapped verb is present.
-    """
-    words = re.findall(r"[a-z]+", outcome.casefold())
-    for word in words[:12]:
-        candidates = {word}
-        if word.endswith("ing"):
-            stem = word[:-3]
-            candidates.update({stem, f"{stem}e", stem[:-1], f"{stem[:-1]}e"})
-        elif word.endswith("ed"):
-            stem = word[:-2]
-            candidates.update(
-                {stem, f"{stem}e", stem[:-1], f"{stem[:-1]}e", f"{stem[:-1]}y"}
-            )
-        elif word.endswith("ies"):
-            candidates.add(f"{word[:-3]}y")
-        elif word.endswith("s"):
-            candidates.add(word[:-1])
-        for level, verbs in _BLOOM_VERBS.items():
-            if candidates.intersection(verbs):
-                return level
-    return None
-
-
-def _alignment(
-    bloom_level: Any,
-    learning_outcomes: list[str] | None = None,
-) -> dict[str, Any]:
-    """Utility: Measure alignment only against the lecture's learning outcomes.
-
-    Iteration 2 requires Bloom assessment to be based exclusively on the outcome
-    statements. Topic and subtopic text should not influence the derived Bloom
-    category or alignment percentage.
-    """
-    selected_rank = (
-        _BLOOM_RANK.get(bloom_level.casefold())
-        if isinstance(bloom_level, str)
-        else None
-    )
-    items: list[dict[str, Any]] = []
-
-    if learning_outcomes:
-        for outcome_index, outcome in enumerate(learning_outcomes):
-            if not isinstance(outcome, str):
-                continue
-            inferred_level = _outcome_bloom_level(outcome)
-            if selected_rank is None:
-                alignment = "target_not_set"
-            elif inferred_level is None:
-                alignment = "unassessed"
-            else:
-                inferred_rank = _BLOOM_RANK[inferred_level.casefold()]
-                alignment = (
-                    "below_target"
-                    if inferred_rank < selected_rank
-                    else "above_target"
-                    if inferred_rank > selected_rank
-                    else "aligned"
-                )
-            items.append(
-                {
-                    "kind": "outcome",
-                    "topic_index": None,
-                    "subtopic_index": outcome_index,
-                    "description": outcome,
-                    "inferred_level": inferred_level,
-                    "alignment": alignment,
-                }
-            )
-
-    assessed = [
-        item for item in items
-        if item["alignment"] in {"aligned", "below_target", "above_target"}
-    ]
-    aligned_count = sum(item["alignment"] == "aligned" for item in assessed)
-    percent = round(aligned_count * 100 / len(assessed)) if assessed else None
-    is_aligned = bool(assessed) and aligned_count == len(assessed)
-
-    if selected_rank is None:
-        notes = "Set an intended Bloom level to assess alignment."
-    elif not assessed:
-        notes = (
-            "No learning outcome contains a recognized Bloom action verb, "
-            "so alignment could not be estimated."
-        )
-    else:
-        notes = (
-            f"{aligned_count} of {len(assessed)} assessable learning outcomes match the intended "
-            f"{bloom_level} level exactly ({percent}%). This action-verb heuristic requires lecturer review."
-        )
-
-    return {
-        "is_aligned": is_aligned,
-        "alignment_percent": percent,
-        "aligned_items": aligned_count,
-        "assessed_items": len(assessed),
-        "items": items,
-        "alignment_notes": notes,
-    }
 
 
 def _lecture_summary(outline: dict[str, Any]) -> str:
@@ -223,6 +96,32 @@ def _learning_outcome_origins(outline: dict[str, Any]) -> list[str]:
         else "Generated"
         for index, _ in enumerate(outline.get("learning_outcomes", []))
     ]
+
+
+def _learning_outcome_assessments(
+    outcomes: Any,
+    raw_assessments: Any,
+) -> list[dict[str, Any]]:
+    """Utility: Align stored Bloom assessments with their learning outcomes."""
+    if not isinstance(outcomes, list):
+        return []
+    assessments = raw_assessments if isinstance(raw_assessments, list) else []
+    aligned: list[dict[str, Any]] = []
+    for index, outcome in enumerate(outcomes):
+        if not isinstance(outcome, str):
+            continue
+        assessment = (
+            assessments[index]
+            if index < len(assessments) and isinstance(assessments[index], dict)
+            else {}
+        )
+        level = (
+            canonical_bloom_level(assessment.get("bloom_level"))
+            if assessment.get("learning_outcome") == outcome
+            else None
+        )
+        aligned.append({"learning_outcome": outcome, "bloom_level": level})
+    return aligned
 
 
 def _node(
@@ -361,7 +260,7 @@ def create_app(data_dir: Path | None = None) -> Flask:
             if ancestor_type == "SCHOOL":
                 parsed_data.pop("school_summary", None)
             else:
-                parsed_data.pop("overall_bloom_alignment", None)
+                parsed_data.pop("overall_bloom_level", None)
             try:
                 store.update_node(
                     ancestor_id,
@@ -521,11 +420,10 @@ def create_app(data_dir: Path | None = None) -> Flask:
         if not is_admin():
             abort(403)
         name = request.form.get("name", "").strip()
-        university_name = request.form.get("university_name", "").strip()
-        if not name or not university_name:
-            flash("Enter both the university name and school name.", "error")
+        if not name:
+            flash("Enter a school name.", "error")
             return redirect(url_for("dashboard"))
-        outcomes = _split_lines(request.form.get("learning_outcomes", ""))
+        outcomes: list[str] = []
         school = _node(
             "SCHOOL",
             name,
@@ -534,7 +432,7 @@ def create_app(data_dir: Path | None = None) -> Flask:
             session["user_id"],
             [],
             {
-                "university_name": university_name,
+                "university_name": UNIVERSITY_NAME,
                 "school_learning_outcomes": outcomes,
             },
             {
@@ -706,17 +604,22 @@ def create_app(data_dir: Path | None = None) -> Flask:
             flash("Choose a lecture file to upload.", "error")
             return redirect(url_for("dashboard"))
         named_files: list[tuple[Any, str, str]] = []
+        upload_errors: list[str] = []
         for uploaded_file in uploaded_files:
             original_name = secure_filename(uploaded_file.filename or "")
             suffix = Path(original_name).suffix.lower()
             if not original_name or suffix not in _ALLOWED_EXTENSIONS:
-                flash(
-                    f"Unsupported file type for '{uploaded_file.filename}'. "
-                    "Upload a PDF, DOCX, PPTX, TXT, or supported image.",
-                    "error",
+                upload_errors.append(
+                    f"Skipped '{uploaded_file.filename or 'unnamed file'}': "
+                    "unsupported file type. Upload a PDF, DOCX, PPTX, TXT, "
+                    "or supported image."
                 )
-                return redirect(url_for("dashboard"))
+                continue
             named_files.append((uploaded_file, original_name, suffix))
+        if not named_files:
+            for message in upload_errors:
+                flash(message, "error")
+            return redirect(url_for("dashboard"))
 
         course_id = request.form.get("course_id", "").strip() or None
         course = find_node(course_id, "COURSE") if course_id else None
@@ -730,14 +633,13 @@ def create_app(data_dir: Path | None = None) -> Flask:
             else request.form.get("course_description", "").strip()
         )
         batch_id = LocalStore.new_id() if len(named_files) > 1 else None
-        created_drafts: list[tuple[str, Path]] = []
-        try:
-            for index, (uploaded_file, original_name, suffix) in enumerate(
-                named_files, start=1
-            ):
-                draft_id = LocalStore.new_id()
-                upload_path = store.uploads_dir / f"{draft_id}{suffix}"
-                created_drafts.append((draft_id, upload_path))
+        created_drafts: list[str] = []
+        for index, (uploaded_file, original_name, suffix) in enumerate(
+            named_files, start=1
+        ):
+            draft_id = LocalStore.new_id()
+            upload_path = store.uploads_dir / f"{draft_id}{suffix}"
+            try:
                 uploaded_file.save(upload_path)
                 outline = generate_lecture_json(
                     upload_path,
@@ -763,29 +665,45 @@ def create_app(data_dir: Path | None = None) -> Flask:
                         "batch_count": len(named_files),
                     },
                 )
-        except (FileNotFoundError, OSError, RuntimeError, ValueError) as exc:
-            cleanup_errors: list[str] = []
-            for draft_id, upload_path in created_drafts:
+            except (FileNotFoundError, OSError, RuntimeError, ValueError) as exc:
+                cleanup_errors: list[str] = []
                 try:
                     upload_path.unlink(missing_ok=True)
-                    store.delete_draft(draft_id)
-                except (OSError, RuntimeError, ValueError) as cleanup_exc:
+                except OSError as cleanup_exc:
                     cleanup_errors.append(str(cleanup_exc))
-            message = str(exc)
-            if cleanup_errors:
-                message += " Some temporary uploads could not be removed: " + "; ".join(
-                    cleanup_errors
-                )
-            flash(message, "error")
-            return redirect(url_for("dashboard"))
+                try:
+                    store.delete_draft(draft_id)
+                except RuntimeError as cleanup_exc:
+                    cleanup_errors.append(str(cleanup_exc))
+                message = f"'{original_name}': {exc}"
+                if cleanup_errors:
+                    message += " Cleanup also failed: " + "; ".join(cleanup_errors)
+                upload_errors.append(message)
+                continue
+            created_drafts.append(draft_id)
 
-        first_draft_id = created_drafts[0][0]
-        if len(created_drafts) > 1:
+        for message in upload_errors:
+            flash(message, "error")
+        if not created_drafts:
+            flash(
+                f"No lecture summaries were generated from "
+                f"{len(uploaded_files)} uploaded file(s).",
+                "error",
+            )
+            return redirect(url_for("dashboard"))
+        if upload_errors:
+            flash(
+                f"Generated {len(created_drafts)} of {len(uploaded_files)} "
+                "uploaded lecture summaries.",
+                "success",
+            )
+        elif len(created_drafts) > 1:
             flash(
                 f"Generated {len(created_drafts)} lecture summaries. Review each "
                 "summary to finish the batch.",
                 "success",
             )
+        first_draft_id = created_drafts[0]
         return redirect(url_for("lecture_outcomes", draft_id=first_draft_id))
 
     @app.route("/lectures/drafts/<draft_id>/outcomes", methods=["GET", "POST"])
@@ -794,6 +712,17 @@ def create_app(data_dir: Path | None = None) -> Flask:
         outline = copy.deepcopy(draft["outline"])
         batch_index = draft.get("batch_index")
         batch_count = draft.get("batch_count")
+        batch_id = draft.get("batch_id")
+        has_pending_batch = (
+            isinstance(batch_id, str)
+            and any(
+                pending_id != draft_id
+                and pending.get("batch_id") == batch_id
+                and pending.get("created_by")
+                == session.get("user_id", "demo-lecturer")
+                for pending_id, pending in store.list_drafts()
+            )
+        )
         if request.method == "GET":
             return render_template(
                 "lecture_outcomes.html",
@@ -802,6 +731,7 @@ def create_app(data_dir: Path | None = None) -> Flask:
                 outline=outline,
                 batch_index=batch_index,
                 batch_count=batch_count,
+                has_pending_batch=has_pending_batch,
                 outcome_origins=_learning_outcome_origins(outline),
                 error=None,
             )
@@ -839,32 +769,12 @@ def create_app(data_dir: Path | None = None) -> Flask:
             bloom_level["bloom_description"] = bloom_level_description(
                 bloom_level.get("level")
             )
-            alignment = _alignment(
-                bloom_level.get("level"),
-                learning_outcomes=outline.get("learning_outcomes"),
+            outcome_assessments = _learning_outcome_assessments(
+                outline["learning_outcomes"],
+                outline.get("learning_outcome_assessments"),
             )
-            if (
-                isinstance(outcome_origins, list)
-                and outcome_origins
-                and all(origin == "Generated" for origin in outcome_origins)
-            ):
-                alignment["alignment_percent"] = None
-                alignment["is_aligned"] = False
-                alignment["alignment_notes"] = (
-                    "Generated learning outcomes are not source-stated, so Bloom alignment could not be estimated."
-                )
-            elif (
-                isinstance(outline.get("learning_outcomes"), list)
-                and outline["learning_outcomes"]
-                and alignment.get("alignment_percent") is not None
-                and alignment.get("assessed_items") == 0
-            ):
-                alignment["alignment_percent"] = None
-                alignment["is_aligned"] = False
-                alignment["alignment_notes"] = (
-                    "No learning outcome, topic, or subtopic contains a recognized Bloom action verb, "
-                    "so alignment could not be estimated."
-                )
+            outline["learning_outcome_assessments"] = outcome_assessments
+            distribution = bloom_level_distribution(outcome_assessments)
             topic_blocks = [
                 {
                     "topic_name": item["topic"],
@@ -903,10 +813,10 @@ def create_app(data_dir: Path | None = None) -> Flask:
                 "course_description": course_description,
                 "lecture_title": lecture_title,
                 "learning_outcomes": outline["learning_outcomes"],
+                "learning_outcome_assessments": outcome_assessments,
                 "learning_outcome_origins": outcome_origins,
                 "topics": topic_blocks,
                 "bloom_level": outline.get("bloom_level", {}).get("level"),
-                "bloom_alignment": alignment,
                 "lecture_outline": outline,
             }
             lecture_no = outline.get("lecture_no")
@@ -946,13 +856,22 @@ def create_app(data_dir: Path | None = None) -> Flask:
                 ("Course Description", [course_description]),
                 ("Lecture Summary", [parsed_data["summary"]]),
                 (
-                    "Learning Outcomes",
+                    "Learning Outcomes and Bloom Levels",
                     [
-                        f"{origin}: {outcome}"
-                        for outcome, origin in zip(
-                            parsed_data["learning_outcomes"],
+                        f"{origin}: {assessment['learning_outcome']} — "
+                        f"Bloom level: {assessment['bloom_level'] or 'Not determined'}"
+                        for assessment, origin in zip(
+                            outcome_assessments,
                             parsed_data["learning_outcome_origins"],
                         )
+                    ],
+                ),
+                (
+                    "Bloom Level Distribution by Learning Outcome",
+                    [
+                        f"{item['level']}: {item['count']} "
+                        f"({item['percentage']}%)"
+                        for item in distribution["items"]
                     ],
                 ),
                 (
@@ -968,21 +887,10 @@ def create_app(data_dir: Path | None = None) -> Flask:
                     ],
                 ),
                 (
-                    "Bloom Level and Alignment",
+                    "Bloom Level",
                     [
                         f"{parsed_data['bloom_level'] or 'Not determined'} — "
-                        f"{alignment['alignment_percent'] if alignment['alignment_percent'] is not None else 'not assessed'}% — "
-                        f"{bloom_level.get('bloom_description') if isinstance(bloom_level, dict) else ''} "
-                        f"{alignment['alignment_notes']}"
-                    ],
-                ),
-                (
-                    "Topic and Subtopic Bloom Assessment",
-                    [
-                        f"{item['kind'].title()}: {item['description']} — "
-                        f"{item['inferred_level'] or 'Not assessed'} "
-                        f"({item['alignment'].replace('_', ' ')})"
-                        for item in alignment["items"]
+                        f"{bloom_level.get('bloom_description') if isinstance(bloom_level, dict) else ''}"
                     ],
                 ),
             ]
@@ -1024,6 +932,7 @@ def create_app(data_dir: Path | None = None) -> Flask:
                 outline=draft["outline"],
                 batch_index=batch_index,
                 batch_count=batch_count,
+                has_pending_batch=has_pending_batch,
                 outcome_origins=_learning_outcome_origins(draft["outline"]),
                 error=str(exc),
             )
@@ -1116,13 +1025,23 @@ def create_app(data_dir: Path | None = None) -> Flask:
         outline_bloom["bloom_description"] = bloom_level_description(bloom_level)
         report_data["bloom_level"] = bloom_level
         report_data["lecture_outline"] = outline
-        report_data["bloom_alignment"] = _alignment(
-            bloom_level,
-            learning_outcomes=parsed_data.get("learning_outcomes", []),
+        report_data.pop("bloom_alignment", None)
+        outcomes = report_data.get(
+            "learning_outcomes",
+            outline.get("learning_outcomes", []),
         )
+        raw_assessments = parsed_data.get("learning_outcome_assessments")
+        if raw_assessments is None:
+            raw_assessments = outline.get("learning_outcome_assessments")
+        outcome_assessments = _learning_outcome_assessments(
+            outcomes,
+            raw_assessments,
+        )
+        report_data["learning_outcome_assessments"] = outcome_assessments
+        distribution = bloom_level_distribution(outcome_assessments)
         outcome_origins = parsed_data.get("learning_outcome_origins")
         if not isinstance(outcome_origins, list) or len(outcome_origins) != len(
-            parsed_data.get("learning_outcomes", [])
+            outcomes
         ):
             outcome_origins = _learning_outcome_origins(
                 outline
@@ -1134,6 +1053,7 @@ def create_app(data_dir: Path | None = None) -> Flask:
             courses=courses,
             report_data=report_data,
             outcome_origins=outcome_origins,
+            bloom_level_distribution=distribution,
         )
 
     @app.post("/lectures/<lecture_id>/delete")
@@ -1257,7 +1177,6 @@ def create_app(data_dir: Path | None = None) -> Flask:
                     ],
                     "summary": parsed.get("summary", ""),
                     "bloom_level": parsed.get("bloom_level"),
-                    "bloom_alignment": parsed.get("bloom_alignment"),
                 }
             )
         return _aggregate_course_data(
@@ -1291,17 +1210,11 @@ def create_app(data_dir: Path | None = None) -> Flask:
                     outline.get("lecture_no")
                     or lecture.get("metadata", {}).get("sequence_number", "—")
                 )
-                alignment = parsed.get("bloom_alignment", {})
-                notes = (
-                    alignment.get("alignment_notes", "Review required")
-                    if isinstance(alignment, dict)
-                    else "Review required"
-                )
                 bloom_level = canonical_bloom_level(parsed.get("bloom_level"))
                 lecture_bloom_lines.append(
                     f"Lecture {lecture_number} — "
                     f"{parsed.get('lecture_title') or outline.get('lecture_title') or lecture.get('name', 'Lecture')}: "
-                    f"{bloom_level or 'Not determined'} — {notes}"
+                    f"{bloom_level or 'Not determined'}"
                 )
             sections = [
                 ("Course Description", [summary["course_description"]]),
@@ -1332,14 +1245,13 @@ def create_app(data_dir: Path | None = None) -> Flask:
                     ],
                 ),
                 (
-                    "Bloom Level and Alignment",
+                    "Overall Bloom Level",
                     [
-                        f"{summary['overall_bloom_alignment']['primary_level']} — "
-                        f"{summary['overall_bloom_alignment']['alignment_summary']}"
+                        summary["overall_bloom_level"]
                     ],
                 ),
                 (
-                    "Lecture Bloom Levels and Alignment",
+                    "Lecture Bloom Levels",
                     lecture_bloom_lines,
                 ),
                 (
@@ -1372,7 +1284,7 @@ def create_app(data_dir: Path | None = None) -> Flask:
                 "learning_outcomes": summary["overall_learning_outcomes"],
                 "topics": summary["course_topics"],
                 "course_bloom_distribution": summary["course_bloom_distribution"],
-                "overall_bloom_alignment": summary["overall_bloom_alignment"],
+                "overall_bloom_level": summary["overall_bloom_level"],
             }
             store.update_node(
                 course_id,
@@ -1453,18 +1365,15 @@ def create_app(data_dir: Path | None = None) -> Flask:
                         "bloom_level": lecture.get("parsed_data", {}).get(
                             "bloom_level"
                         ),
-                        "bloom_alignment": lecture.get("parsed_data", {}).get(
-                            "bloom_alignment"
-                        ),
                     }
                     for sequence, lecture in enumerate(lecture_nodes, start=1)
                 ]
-            elif parsed.get("overall_bloom_alignment") is not None:
+            elif parsed.get("overall_bloom_level") is not None:
                 normalized_course["course_summary"] = {
                     "overall_learning_outcomes": parsed.get(
                         "learning_outcomes", []
                     ),
-                    "overall_bloom_alignment": parsed["overall_bloom_alignment"],
+                    "overall_bloom_level": parsed["overall_bloom_level"],
                 }
             else:
                 normalized_course["learning_outcomes"] = parsed.get(
@@ -1473,7 +1382,6 @@ def create_app(data_dir: Path | None = None) -> Flask:
                 normalized_course["bloom_level"] = parsed.get(
                     "bloom_level", "Not determined"
                 )
-                normalized_course["is_bloom_aligned"] = False
             normalized_courses.append(normalized_course)
         return _aggregate_school_data(
             {
@@ -1513,7 +1421,7 @@ def create_app(data_dir: Path | None = None) -> Flask:
                     ],
                 ),
                 (
-                    "Bloom Distribution and Course Alignment",
+                    "Bloom Distribution by Course",
                     [
                         f"{level}: {summary['school_bloom_distribution']['counts'][level]} "
                         f"course(s) ({summary['school_bloom_distribution']['percentages'][level]}%)"
@@ -1526,8 +1434,7 @@ def create_app(data_dir: Path | None = None) -> Flask:
                     ]
                     + [
                         f"{course['course_code']} — {course['course_title']}: "
-                        f"{course['bloom_level']} — "
-                        f"{'Aligned' if course['is_bloom_aligned'] else 'Not aligned / review'}"
+                        f"{course['bloom_level']}"
                         for course in summary["courses_overview"]
                     ],
                 ),

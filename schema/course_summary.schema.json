@@ -12,7 +12,7 @@
     "overall_learning_outcomes",
     "course_topics",
     "course_bloom_distribution",
-    "overall_bloom_alignment",
+    "overall_bloom_level",
     "lectures_included"
   ],
   "properties": {
@@ -62,16 +62,7 @@
         "total_lectures": { "type": "integer", "minimum": 0 }
       }
     },
-    "overall_bloom_alignment": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["primary_level", "is_aligned", "alignment_summary"],
-      "properties": {
-        "primary_level": { "type": "string" },
-        "is_aligned": { "type": "boolean" },
-        "alignment_summary": { "type": "string" }
-      }
-    },
+    "overall_bloom_level": { "type": "string" },
     "lectures_included": {
       "type": "array",
       "items": {

@@ -103,8 +103,9 @@ It has `schema_version: 1`, one `course` object (`course_code`,
 `course_title`, `course_description`), and a non-empty `lectures` array. Each
 lecture supplies `lecture_no`, `lecture_title`, `learning_outcomes`, and
 `topics` (`topic` plus `subtopics`). Optional values include
-`source_document`, `node_id`, a prewritten `summary`, `bloom_level`, and
-`bloom_alignment` (`is_aligned` and `alignment_percent`). Example:
+`source_document`, `node_id`, a prewritten `summary`, and `bloom_level`.
+Bloom levels are assigned from learning outcomes; topics and subtopics are
+not evaluated for alignment. Example:
 
 ```json
 {
@@ -127,11 +128,7 @@ lecture supplies `lecture_no`, `lecture_title`, `learning_outcomes`, and
         }
       ],
       "summary": "Introduces conditionals and loops.",
-      "bloom_level": "Understand",
-      "bloom_alignment": {
-        "is_aligned": true,
-        "alignment_percent": 100
-      }
+      "bloom_level": "Understand"
     }
   ]
 }
@@ -142,8 +139,9 @@ The course result follows
 contains merged outcomes, case-insensitively merged topic names, deduplicated
 subtopics, lecture coverage, included lecture identifiers, and a Bloom
 distribution with the number and percentage of classified lectures at each
-level. Unclassified lectures are reported separately; percentages use only
-lectures with a recognized Bloom level.
+level. `overall_bloom_level` is the most prevalent lecture Bloom level.
+Unclassified lectures are reported separately; percentages use only lectures
+with a recognized Bloom level.
 It also includes a concise summary assembled from the supplied lecture summary
 strings; this text is concatenated, not regenerated.
 
@@ -156,7 +154,7 @@ either:
 - `lectures` in the same normalized format above, for aggregation directly
   from lecture summaries; or
 - `course_summary`, containing `overall_learning_outcomes` and
-  `overall_bloom_alignment`, for consuming an existing course report without
+  `overall_bloom_level`, for consuming an existing course report without
   the original lecture records.
 
 The school result follows
@@ -181,8 +179,8 @@ unsupported schema versions are rejected rather than silently interpreted.
 5. Review and download the generated lecture PDF and JSON. Lecture reports
    distinguish the lecture title from the course title; the PDF labels each
    learning outcome as source-stated or generated, while JSON provenance
-   records explicit or inferred outcomes. Bloom levels and topic/subtopic
-   alignment are displayed only in the Bloom section.
+   records explicit or inferred outcomes. The Bloom level is displayed in the
+   report and is based on learning outcomes, not topic or subtopic alignment.
 6. Generate or regenerate a course aggregation from the course. The
    course JSON follows the
    [`course_summary.schema.json`](./schema/course_summary.schema.json) schema.
@@ -194,8 +192,7 @@ privacy instructions in [Configure OpenRouter](#configure-openrouter).
 ### Administrator workflow
 
 1. Select **Demo Administrator**.
-2. Create a school area with university name, school name, and optional school
-   learning outcomes.
+2. Create a school area with a school name and optional school code.
 3. Create courses inside the school with a course code, description, and
    one or more assigned demo lecturers.
 4. View each course without editing it.
@@ -218,19 +215,12 @@ replacement is atomic and process-local writes are locked, but it is not a
 multi-worker database and has no account security, backup service, or
 cross-process transaction guarantees.
 
-### Bloom alignment
+### Bloom levels
 
-The app estimates topic and subtopic alignment using a small local action-verb
-mapping and the canonical Bloom level. Common label variants (such as
-“Analysis” and “Analyzing”) are normalized to the six standard names before
-aggregation; unknown labels are treated as undetermined. It reports the
-exact-match percentage among descriptions containing recognized verbs;
-descriptions without a
-recognized action verb are marked unassessed, not guessed. This is a
-transparent heuristic, not a validated pedagogical assessment. Reports
-explicitly describe the heuristic and should be reviewed by a lecturer. School
-reports derive alignment from the current lecture records, even if a lecturer
-has not generated or refreshed the course aggregation yet.
+Each lecture's Bloom level is taken from its learning outcomes. Topics and
+subtopics are not classified or checked for alignment. Course and school
+reports aggregate the existing lecture and course levels without computing
+alignment.
 
 ### Tests
 
@@ -315,7 +305,9 @@ The model defaults to `openrouter/free`. For long lectures, increase
 `--max-input-characters` if needed; the generator rejects oversized content
 rather than silently truncating it. To generate JSON without a PDF, pass
 `--no-pdf`. The output shape is described in
-[`course_lecture.schema.json`](./schema/course_lecture.schema.json).
+[`course_lecture.schema.json`](./schema/course_lecture.schema.json). Each JSON
+includes a `learning_outcome_assessments` entry for every outcome, and the
+lecture report shows each level plus a distribution chart.
 
 ### OpenRouter model and privacy
 

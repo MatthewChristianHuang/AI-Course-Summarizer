@@ -42,15 +42,14 @@
   <section class="panel report-main">
     <p class="eyebrow">LECTURE {{ outline.lecture_no or lecture.metadata.sequence_number }}</p>
     <h2>{{ data.lecture_title or outline.lecture_title or lecture.name }}</h2>
-    <p class="muted">{{ outline.course_title or 'Course title not stated' }}</p>
-    <p class="muted">{{ outline.course_code or 'Course code not stated' }}</p>
     <h3>Lecture summary</h3>
     <p>{{ data.summary }}</p>
     <h3>Learning outcomes — source-stated or generated</h3>
     {% if data.learning_outcomes %}
-    <ul>{% for outcome in data.learning_outcomes %}
-      <li>{{ outcome }}
+    <ul>{% for assessment in data.learning_outcome_assessments %}
+      <li>{{ assessment.learning_outcome }}
         <span class="tag">{{ outcome_origins[loop.index0] }}</span>
+        <span class="tag">Bloom: {{ assessment.bloom_level or 'Not determined' }}</span>
       </li>
     {% endfor %}</ul>
     {% else %}<p class="muted">No learning outcomes were established.</p>{% endif %}
@@ -71,20 +70,22 @@
     <p class="eyebrow">BLOOM’S TAXONOMY</p>
     <h2>{{ data.bloom_level or 'Not determined' }}</h2>
     <p>{{ outline.bloom_level.bloom_description or 'The source did not provide enough evidence.' }}</p>
-    <div class="alignment-box">
-      <span class="alignment-status {% if data.bloom_alignment.is_aligned %}status-good{% else %}status-review{% endif %}">
-        {% if data.bloom_alignment.alignment_percent is defined and data.bloom_alignment.alignment_percent is not none %}Heuristic match: {{ data.bloom_alignment.alignment_percent }}%{% else %}Alignment not assessed{% endif %}
-      </span>
-      <p>{{ data.bloom_alignment.alignment_notes or 'Review the topic and subtopic assessments; this action-verb heuristic is only an estimate.' }}</p>
-    </div>
-    <h3>Topic and subtopic alignment</h3>
-    {% if data.bloom_alignment["items"] %}
-    <ul>
-      {% for item in data.bloom_alignment["items"] %}
-      <li>{{ item.kind|title }}: {{ item.description }} — {{ item.inferred_level or 'Not assessed' }} · {{ item.alignment|replace('_', ' ') }}</li>
+    <h3>Distribution by learning outcome</h3>
+    {% if bloom_level_distribution["total"] %}
+    <ul class="bloom-distribution">
+      {% for item in bloom_level_distribution["items"] %}
+      <li>
+        <div class="bloom-distribution-heading">
+          <span>{{ item["level"] }}</span>
+          <strong>{{ item["count"] }} · {{ item["percentage"] }}%</strong>
+        </div>
+        <div class="bloom-chart-track" aria-hidden="true">
+          <span style="width: {{ item["percentage"] }}%"></span>
+        </div>
+      </li>
       {% endfor %}
     </ul>
-    {% else %}<p class="muted">No topic or subtopic action levels were assessed.</p>{% endif %}
+    {% else %}<p class="muted">No learning outcomes were evaluated.</p>{% endif %}
   </aside>
 </div>
 

@@ -33,7 +33,7 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["course_code", "course_title", "assigned_lecturer", "bloom_level", "is_bloom_aligned"],
+        "required": ["course_code", "course_title", "assigned_lecturer", "bloom_level"],
         "properties": {
           "course_code": {
             "type": "string"
@@ -46,9 +46,6 @@
           },
           "bloom_level": {
             "type": "string"
-          },
-          "is_bloom_aligned": {
-            "type": "boolean"
           }
         }
       }
