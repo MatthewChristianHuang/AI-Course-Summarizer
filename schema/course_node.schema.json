@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Stored Course Node",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_id",
+    "type",
+    "name",
+    "code",
+    "parent_id",
+    "created_by",
+    "assigned_user_ids",
+    "metadata",
+    "parsed_data",
+    "generated_pdf_url",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "type": {
+      "const": "COURSE"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "code": {
+      "type": "string",
+      "minLength": 1
+    },
+    "parent_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "created_by": {
+      "type": "string"
+    },
+    "assigned_user_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "required": ["description"],
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "summary_json_url": {
+          "type": ["string", "null"]
+        }
+      },
+      "additionalProperties": true
+    },
+    "parsed_data": {
+      "type": "object",
+      "properties": {
+        "summary": {
+          "type": ["string", "null"]
+        },
+        "learning_outcomes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "topics": {
+          "type": "array"
+        },
+        "course_bloom_distribution": {
+          "type": "object"
+        },
+        "overall_bloom_level": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "generated_pdf_url": {
+      "type": ["string", "null"]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

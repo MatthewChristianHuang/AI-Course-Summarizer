@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Stored Lecture Node",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_id",
+    "type",
+    "name",
+    "code",
+    "parent_id",
+    "created_by",
+    "assigned_user_ids",
+    "metadata",
+    "parsed_data",
+    "generated_pdf_url",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "type": {
+      "const": "LECTURE"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "code": {
+      "type": "null"
+    },
+    "parent_id": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "created_by": {
+      "type": "string"
+    },
+    "assigned_user_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "original_file_url": {
+          "type": "string"
+        },
+        "sequence_number": {
+          "type": ["integer", "null"]
+        },
+        "source_lecture_no": {
+          "type": ["integer", "string", "null"]
+        },
+        "source_filename": {
+          "type": "string"
+        },
+        "course_description": {
+          "type": "string"
+        },
+        "outcome_mode": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "parsed_data": {
+      "type": "object",
+      "properties": {
+        "summary": {
+          "type": "string"
+        },
+        "course_description": {
+          "type": "string"
+        },
+        "lecture_title": {
+          "type": "string"
+        },
+        "learning_outcomes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "learning_outcome_assessments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["learning_outcome", "bloom_level"],
+            "properties": {
+              "learning_outcome": {
+                "type": "string"
+              },
+              "bloom_level": {
+                "type": ["string", "null"],
+                "enum": [
+                  "Remember",
+                  "Understand",
+                  "Apply",
+                  "Analyze",
+                  "Evaluate",
+                  "Create",
+                  null
+                ]
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "learning_outcome_origins": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "topics": {
+          "type": "array"
+        },
+        "bloom_level": {
+          "type": ["string", "null"],
+          "enum": [
+            "Remember",
+            "Understand",
+            "Apply",
+            "Analyze",
+            "Evaluate",
+            "Create",
+            null
+          ]
+        },
+        "lecture_outline": {
+          "$ref": "lecture_summary.schema.json"
+        }
+      },
+      "additionalProperties": true
+    },
+    "generated_pdf_url": {
+      "type": ["string", "null"]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

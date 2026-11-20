@@ -20,6 +20,10 @@ from backend_tools.normalizer import (
     expected_provenance_values,
     normalize_raw_ai_response,
 )
+from backend_tools.schema_validation import (
+    load_json_schema,
+    validate_json_schema,
+)
 from backend_tools.web_reports import render_pdf
 
 
@@ -306,6 +310,7 @@ def validate_course_document(document: dict[str, Any]) -> None:
                         f"Provenance item {index} evidence {evidence_index} "
                         "needs non-empty 'source' and 'quote' strings."
                     )
+    validate_json_schema(document, "lecture_summary.schema.json", "Lecture outline")
 
 
 def _get_source_content(source_id: str, source_text: dict[str, str]) -> str | None:
@@ -536,12 +541,7 @@ def generate_lecture_json(
         parsed_document = extract_document(input_path)
 
     source_material = build_source_material(parsed_document)
-    schema_path = (
-        Path(__file__).resolve().parent.parent
-        / "schema"
-        / "course_lecture.schema.json"
-    )
-    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    schema = load_json_schema("lecture_summary.schema.json")
     raw_responses: list[str] = []
     if not allow_remote:
         raise ValueError(

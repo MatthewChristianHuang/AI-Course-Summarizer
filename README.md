@@ -220,6 +220,18 @@ replacement is atomic and process-local writes are locked, but it is not a
 multi-worker database and has no account security, backup service, or
 cross-process transaction guarantees.
 
+Stored node formats are described by the [`store.schema.json`](./schema/store.schema.json)
+and the per-type [`school_node.schema.json`](./schema/school_node.schema.json),
+[`programme_node.schema.json`](./schema/programme_node.schema.json),
+[`course_node.schema.json`](./schema/course_node.schema.json), and
+[`lecture_node.schema.json`](./schema/lecture_node.schema.json). The existing
+[`lecture_summary.schema.json`](./schema/lecture_summary.schema.json) describes
+the generated lecture outline inside a lecture node, not the whole stored node.
+New node additions and updates are validated against the per-type schemas, and
+generated lecture outlines are checked against the outline schema. Existing
+stored records are not automatically migrated. Schemas are loaded for each
+validation, so updates apply to subsequent node writes and lecture generations.
+
 ### Bloom levels
 
 Each lecture's Bloom level is taken from its learning outcomes. Topics and
@@ -310,7 +322,7 @@ The model defaults to `openrouter/free`. For long lectures, increase
 `--max-input-characters` if needed; the generator rejects oversized content
 rather than silently truncating it. To generate JSON without a PDF, pass
 `--no-pdf`. The output shape is described in
-[`course_lecture.schema.json`](./schema/course_lecture.schema.json). Each JSON
+[`lecture_summary.schema.json`](./schema/lecture_summary.schema.json). Each JSON
 includes a `learning_outcome_assessments` entry for every outcome, and the
 lecture report shows each level plus a distribution chart.
 
