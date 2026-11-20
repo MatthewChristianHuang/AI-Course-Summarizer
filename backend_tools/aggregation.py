@@ -185,6 +185,24 @@ def _dominant_level(levels: list[Any]) -> str:
     )
 
 
+def _bloom_distribution(levels: list[Any]) -> dict[str, Any]:
+    """Utility: Count Bloom levels and calculate percentages among classified items."""
+    counts = Counter(
+        level for level in levels if isinstance(level, str) and level in _BLOOM_ORDER
+    )
+    classified = sum(counts.values())
+    percentages = {
+        level: round(counts[level] * 100 / classified, 1) if classified else 0.0
+        for level in _BLOOM_ORDER
+    }
+    return {
+        "counts": {level: counts[level] for level in _BLOOM_ORDER},
+        "percentages": percentages,
+        "classified": classified,
+        "unclassified": len(levels) - classified,
+    }
+
+
 def aggregate_course(data: dict[str, Any]) -> dict[str, Any]:
     """Aggregate normalized lecture summaries into a course report.
 
@@ -269,6 +287,10 @@ def aggregate_course(data: dict[str, Any]) -> dict[str, Any]:
         "total_lectures_aggregated": len(lectures),
         "overall_learning_outcomes": _deduplicate(outcomes),
         "course_topics": topics,
+        "course_bloom_distribution": {
+            **_bloom_distribution(levels),
+            "total_lectures": len(lectures),
+        },
         "overall_bloom_alignment": {
             "primary_level": primary_level,
             "is_aligned": aligned,
@@ -373,7 +395,7 @@ def aggregate_school(data: dict[str, Any]) -> dict[str, Any]:
 
     outcomes = list(own_outcomes)
     overview: list[dict[str, Any]] = []
-    distribution = {level: 0 for level in _BLOOM_ORDER}
+    course_levels: list[str | None] = []
     for index, raw_course in enumerate(courses):
         course = _require_mapping(raw_course, f"courses[{index}]")
         code = _require_text(
@@ -390,8 +412,7 @@ def aggregate_school(data: dict[str, Any]) -> dict[str, Any]:
         level = values["bloom_level"]
         if level not in _BLOOM_ORDER:
             level = "Not determined"
-        if level in distribution:
-            distribution[level] += 1
+        course_levels.append(level if level in _BLOOM_ORDER else None)
         overview.append(
             {
                 "course_code": code,
@@ -401,6 +422,10 @@ def aggregate_school(data: dict[str, Any]) -> dict[str, Any]:
                 "is_bloom_aligned": values["is_bloom_aligned"],
             }
         )
+    distribution = {
+        **_bloom_distribution(course_levels),
+        "total_courses": len(courses),
+    }
 
     return {
         "university_name": university,

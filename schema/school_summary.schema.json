@@ -56,14 +56,45 @@
     "school_bloom_distribution": {
       "type": "object",
       "additionalProperties": false,
+      "required": ["counts", "percentages", "classified", "unclassified", "total_courses"],
+      "properties": {
+        "counts": {
+          "$ref": "#/$defs/bloom_counts"
+        },
+        "percentages": {
+          "$ref": "#/$defs/bloom_percentages"
+        },
+        "classified": { "type": "integer", "minimum": 0 },
+        "unclassified": { "type": "integer", "minimum": 0 },
+        "total_courses": { "type": "integer", "minimum": 0 }
+      }
+    }
+  },
+  "$defs": {
+    "bloom_counts": {
+      "type": "object",
+      "additionalProperties": false,
       "required": ["Remember", "Understand", "Apply", "Analyze", "Evaluate", "Create"],
       "properties": {
-        "Remember": { "type": "integer" },
-        "Understand": { "type": "integer" },
-        "Apply": { "type": "integer" },
-        "Analyze": { "type": "integer" },
-        "Evaluate": { "type": "integer" },
-        "Create": { "type": "integer" }
+        "Remember": { "type": "integer", "minimum": 0 },
+        "Understand": { "type": "integer", "minimum": 0 },
+        "Apply": { "type": "integer", "minimum": 0 },
+        "Analyze": { "type": "integer", "minimum": 0 },
+        "Evaluate": { "type": "integer", "minimum": 0 },
+        "Create": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "bloom_percentages": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["Remember", "Understand", "Apply", "Analyze", "Evaluate", "Create"],
+      "properties": {
+        "Remember": { "type": "number", "minimum": 0, "maximum": 100 },
+        "Understand": { "type": "number", "minimum": 0, "maximum": 100 },
+        "Apply": { "type": "number", "minimum": 0, "maximum": 100 },
+        "Analyze": { "type": "number", "minimum": 0, "maximum": 100 },
+        "Evaluate": { "type": "number", "minimum": 0, "maximum": 100 },
+        "Create": { "type": "number", "minimum": 0, "maximum": 100 }
       }
     }
   }

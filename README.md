@@ -140,7 +140,10 @@ lecture supplies `lecture_no`, `lecture_title`, `learning_outcomes`, and
 The course result follows
 [`course_summary.schema.json`](./schema/course_summary.schema.json) and
 contains merged outcomes, case-insensitively merged topic names, deduplicated
-subtopics, lecture coverage, Bloom results, and included lecture identifiers.
+subtopics, lecture coverage, included lecture identifiers, and a Bloom
+distribution with the number and percentage of classified lectures at each
+level. Unclassified lectures are reported separately; percentages use only
+lectures with a recognized Bloom level.
 It also includes a concise summary assembled from the supplied lecture summary
 strings; this text is concatenated, not regenerated.
 
@@ -157,8 +160,10 @@ either:
   the original lecture records.
 
 The school result follows
-[`school_summary.schema.json`](./schema/school_summary.schema.json). Bloom
-distribution counts courses, not lectures. Both public Python functions are
+[`school_summary.schema.json`](./schema/school_summary.schema.json). Its Bloom
+distribution counts each course's most prevalent lecture Bloom level and
+reports the number and percentage of classified courses at each level.
+Unclassified courses are reported separately. Both public Python functions are
 also available as `backend_tools.aggregation.aggregate_course(data)` and
 `aggregate_school(data)`. Inputs are validated with actionable errors;
 unsupported schema versions are rejected rather than silently interpreted.

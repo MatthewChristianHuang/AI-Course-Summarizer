@@ -114,32 +114,7 @@ def _outcome_bloom_level(outcome: str) -> str | None:
     return None
 
 
-def _derive_bloom_level_from_learning_outcomes(
-    learning_outcomes: list[str] | None,
-) -> str | None:
-    """Utility: Infer the lecture Bloom level from learning outcomes only."""
-    if not isinstance(learning_outcomes, list):
-        return None
-
-    best_level: str | None = None
-    best_rank = -1
-    for outcome in learning_outcomes:
-        if not isinstance(outcome, str):
-            continue
-        inferred_level = _outcome_bloom_level(outcome)
-        if inferred_level is None:
-            continue
-        inferred_rank = _BLOOM_RANK.get(inferred_level.casefold())
-        if inferred_rank is None:
-            continue
-        if inferred_rank > best_rank:
-            best_rank = inferred_rank
-            best_level = inferred_level
-    return best_level
-
-
 def _alignment(
-    topics: list[dict[str, Any]],
     bloom_level: Any,
     learning_outcomes: list[str] | None = None,
 ) -> dict[str, Any]:
@@ -860,17 +835,11 @@ def create_app(data_dir: Path | None = None) -> Flask:
             bloom_level = outline.get("bloom_level")
             if not isinstance(bloom_level, dict):
                 raise ValueError("The generated Bloom level must be an object.")
-            derived_bloom = _derive_bloom_level_from_learning_outcomes(
-                outline.get("learning_outcomes")
-            )
-            bloom_level["level"] = (
-                canonical_bloom_level(bloom_level.get("level")) or derived_bloom
-            )
+            bloom_level["level"] = canonical_bloom_level(bloom_level.get("level"))
             bloom_level["bloom_description"] = bloom_level_description(
                 bloom_level.get("level")
             )
             alignment = _alignment(
-                outline["topics"],
                 bloom_level.get("level"),
                 learning_outcomes=outline.get("learning_outcomes"),
             )
@@ -1142,26 +1111,12 @@ def create_app(data_dir: Path | None = None) -> Flask:
         raw_bloom_level = parsed_data.get("bloom_level")
         if raw_bloom_level is None:
             raw_bloom_level = outline_bloom.get("level")
-        derived_bloom = _derive_bloom_level_from_learning_outcomes(
-            parsed_data.get("learning_outcomes")
-        )
-        bloom_level = canonical_bloom_level(raw_bloom_level) or derived_bloom
+        bloom_level = canonical_bloom_level(raw_bloom_level)
         outline_bloom["level"] = bloom_level
         outline_bloom["bloom_description"] = bloom_level_description(bloom_level)
         report_data["bloom_level"] = bloom_level
         report_data["lecture_outline"] = outline
-        topics_for_alignment = [
-            {
-                "topic": item["topic_name"],
-                "subtopics": item.get("subtopics", []),
-            }
-            for item in parsed_data.get("topics", [])
-            if isinstance(item, dict)
-            and isinstance(item.get("topic_name"), str)
-            and isinstance(item.get("subtopics", []), list)
-        ]
         report_data["bloom_alignment"] = _alignment(
-            topics_for_alignment,
             bloom_level,
             learning_outcomes=parsed_data.get("learning_outcomes", []),
         )
@@ -1365,6 +1320,18 @@ def create_app(data_dir: Path | None = None) -> Flask:
                     ],
                 ),
                 (
+                    "Bloom Distribution by Lecture",
+                    [
+                        f"{level}: {summary['course_bloom_distribution']['counts'][level]} "
+                        f"lecture(s) ({summary['course_bloom_distribution']['percentages'][level]}%)"
+                        for level in _BLOOM_ORDER
+                    ]
+                    + [
+                        f"Unclassified: {summary['course_bloom_distribution']['unclassified']} "
+                        f"of {summary['course_bloom_distribution']['total_lectures']} lecture(s)"
+                    ],
+                ),
+                (
                     "Bloom Level and Alignment",
                     [
                         f"{summary['overall_bloom_alignment']['primary_level']} — "
@@ -1404,6 +1371,7 @@ def create_app(data_dir: Path | None = None) -> Flask:
                 "summary": summary["summary"],
                 "learning_outcomes": summary["overall_learning_outcomes"],
                 "topics": summary["course_topics"],
+                "course_bloom_distribution": summary["course_bloom_distribution"],
                 "overall_bloom_alignment": summary["overall_bloom_alignment"],
             }
             store.update_node(
@@ -1547,8 +1515,14 @@ def create_app(data_dir: Path | None = None) -> Flask:
                 (
                     "Bloom Distribution and Course Alignment",
                     [
-                        f"{level}: {summary['school_bloom_distribution'][level]}"
+                        f"{level}: {summary['school_bloom_distribution']['counts'][level]} "
+                        f"course(s) ({summary['school_bloom_distribution']['percentages'][level]}%)"
                         for level in _BLOOM_ORDER
+                    ]
+                    + [
+                        f"Unclassified courses: "
+                        f"{summary['school_bloom_distribution']['unclassified']} "
+                        f"of {summary['school_bloom_distribution']['total_courses']}"
                     ]
                     + [
                         f"{course['course_code']} — {course['course_title']}: "

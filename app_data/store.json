@@ -1,3 +1,47 @@
 {
-  "nodes": []
+  "nodes": [
+    {
+      "_id": "d4ca164541824fbdb668919fdee10c55",
+      "type": "SCHOOL",
+      "name": "School of Computing and Information Systems",
+      "code": "SCIS",
+      "parent_id": null,
+      "created_by": "demo-admin",
+      "assigned_user_ids": [],
+      "metadata": {
+        "university_name": "Singapore Management University",
+        "school_learning_outcomes": []
+      },
+      "parsed_data": {
+        "summary": null,
+        "learning_outcomes": [],
+        "topics": []
+      },
+      "generated_pdf_url": null,
+      "created_at": "2026-11-18T09:13:06+00:00",
+      "updated_at": "2026-11-18T09:13:06+00:00"
+    },
+    {
+      "_id": "dfd0574efe1d474fa102c5574cf0b8e6",
+      "type": "COURSE",
+      "name": "Introduction to Copmuting",
+      "code": "CS101",
+      "parent_id": "d4ca164541824fbdb668919fdee10c55",
+      "created_by": "demo-admin",
+      "assigned_user_ids": [
+        "demo-lecturer"
+      ],
+      "metadata": {
+        "description": "Introdcution to Computing"
+      },
+      "parsed_data": {
+        "summary": null,
+        "learning_outcomes": [],
+        "topics": []
+      },
+      "generated_pdf_url": null,
+      "created_at": "2026-11-18T09:13:43+00:00",
+      "updated_at": "2026-11-18T09:13:43+00:00"
+    }
+  ]
 }
