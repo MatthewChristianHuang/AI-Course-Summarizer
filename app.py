@@ -192,6 +192,33 @@ def create_app(data_dir: Path | None = None) -> Flask:
         removed = store.delete_nodes(node_ids)
         removed_ids = {node.get("_id") for node in removed}
         cleanup_errors: list[str] = []
+        removed_course_ids = {
+            node["_id"] for node in removed if node.get("type") == "COURSE"
+        }
+        if removed_course_ids:
+            for programme in store.list_nodes("PROGRAMME"):
+                metadata = programme.get("metadata")
+                if not isinstance(metadata, dict):
+                    continue
+                course_ids = metadata.get("course_ids")
+                if not isinstance(course_ids, list):
+                    continue
+                retained_ids = [
+                    course_id
+                    for course_id in course_ids
+                    if course_id not in removed_course_ids
+                ]
+                if len(retained_ids) == len(course_ids):
+                    continue
+                try:
+                    store.update_node(
+                        programme["_id"],
+                        {"metadata": {**metadata, "course_ids": retained_ids}},
+                    )
+                except (KeyError, RuntimeError) as exc:
+                    cleanup_errors.append(
+                        f"programme {programme.get('name', programme['_id'])}: {exc}"
+                    )
         ancestors_to_invalidate: dict[str, str] = {}
         for node in removed:
             parent_id = node.get("parent_id")
@@ -448,13 +475,28 @@ def create_app(data_dir: Path | None = None) -> Flask:
             for course in store.list_nodes("COURSE")
             if course.get("parent_id") == school_id
         ]
-        return render_template("school.html", school=school, courses=courses)
+        programmes = [
+            programme
+            for programme in store.list_nodes("PROGRAMME")
+            if programme.get("parent_id") == school_id
+        ]
+        return render_template(
+            "school.html",
+            school=school,
+            courses=courses,
+            programmes=programmes,
+        )
 
     @app.post("/schools/<school_id>/delete")
     def delete_school(school_id: str) -> Any:
         if not is_admin():
             abort(403)
         school = find_node(school_id, "SCHOOL")
+        programme_ids = {
+            programme["_id"]
+            for programme in store.list_nodes("PROGRAMME")
+            if programme.get("parent_id") == school_id
+        }
         course_ids = {
             course["_id"]
             for course in store.list_nodes("COURSE")
@@ -467,7 +509,7 @@ def create_app(data_dir: Path | None = None) -> Flask:
         }
         try:
             deleted_names, cleanup_errors = delete_records(
-                {school_id, *course_ids, *lecture_ids}
+                {school_id, *programme_ids, *course_ids, *lecture_ids}
             )
         except (OSError, RuntimeError, ValueError) as exc:
             flash(f"Could not delete school '{school['name']}': {exc}", "error")
@@ -475,7 +517,8 @@ def create_app(data_dir: Path | None = None) -> Flask:
         if cleanup_errors:
             flash(
                 "School and related records were deleted, but some associated "
-                "files could not be removed: " + "; ".join(cleanup_errors),
+                "files or metadata could not be cleaned up: "
+                + "; ".join(cleanup_errors),
                 "error",
             )
         else:
@@ -485,6 +528,134 @@ def create_app(data_dir: Path | None = None) -> Flask:
                 "success",
             )
         return redirect(url_for("dashboard"))
+
+    @app.post("/schools/<school_id>/programmes")
+    def create_programme(school_id: str) -> Any:
+        if not is_admin():
+            abort(403)
+        school = find_node(school_id, "SCHOOL")
+        name = request.form.get("name", "").strip()
+        if not name:
+            flash("Enter a programme name.", "error")
+            return redirect(url_for("school_detail", school_id=school_id))
+        code = request.form.get("code", "").strip() or None
+        programme = _node(
+            "PROGRAMME",
+            name,
+            code,
+            school["_id"],
+            session["user_id"],
+            [],
+            {"course_ids": []},
+            {"summary": None, "topics": []},
+        )
+        store.add_node(programme)
+        flash(f"Created programme: {name}.", "success")
+        return redirect(url_for("school_detail", school_id=school_id))
+
+    @app.get("/programmes/<programme_id>")
+    def programme_detail(programme_id: str) -> str:
+        if not is_admin():
+            abort(403)
+        programme = find_node(programme_id, "PROGRAMME")
+        school_id = programme.get("parent_id")
+        if not isinstance(school_id, str):
+            abort(404)
+        school = find_node(school_id, "SCHOOL")
+        metadata = programme.get("metadata", {})
+        if not isinstance(metadata, dict):
+            raise RuntimeError(
+                f"Programme '{programme['name']}' has invalid metadata."
+            )
+        course_ids = metadata.get("course_ids", [])
+        if not isinstance(course_ids, list) or any(
+            not isinstance(course_id, str) for course_id in course_ids
+        ):
+            raise RuntimeError(
+                f"Programme '{programme['name']}' has an invalid course list."
+            )
+
+        all_courses = store.list_nodes("COURSE")
+        courses_by_id = {course["_id"]: course for course in all_courses}
+        programme_courses = [
+            courses_by_id[course_id]
+            for course_id in course_ids
+            if course_id in courses_by_id
+        ]
+        course_code_query = request.args.get("course_code", "").strip()
+        matching_courses = []
+        if course_code_query:
+            matching_courses = [
+                course
+                for course in all_courses
+                if isinstance(course.get("code"), str)
+                and course_code_query.casefold() in course["code"].casefold()
+            ]
+            matching_courses.sort(
+                key=lambda course: (
+                    (course.get("code") or "").casefold(),
+                    course.get("name", "").casefold(),
+                )
+            )
+        related_courses = {
+            course["_id"]: course
+            for course in [*programme_courses, *matching_courses]
+        }
+        school_names: dict[str, str] = {}
+        for course_id, course in related_courses.items():
+            source_school = store.get_node(course.get("parent_id", ""))
+            school_names[course_id] = (
+                source_school.get("name", "Unknown school")
+                if source_school
+                else "No school"
+            )
+        return render_template(
+            "programme.html",
+            programme=programme,
+            school=school,
+            programme_courses=programme_courses,
+            matching_courses=matching_courses,
+            course_ids=set(course_ids),
+            course_code_query=course_code_query,
+            course_school_names=school_names,
+        )
+
+    @app.post("/programmes/<programme_id>/courses")
+    def add_course_to_programme(programme_id: str) -> Any:
+        if not is_admin():
+            abort(403)
+        programme = find_node(programme_id, "PROGRAMME")
+        course = find_node(request.form.get("course_id", ""), "COURSE")
+        metadata = programme.get("metadata", {})
+        if not isinstance(metadata, dict):
+            raise RuntimeError(
+                f"Programme '{programme['name']}' has invalid metadata."
+            )
+        course_ids = metadata.get("course_ids", [])
+        if not isinstance(course_ids, list) or any(
+            not isinstance(course_id, str) for course_id in course_ids
+        ):
+            raise RuntimeError(
+                f"Programme '{programme['name']}' has an invalid course list."
+            )
+        if course["_id"] in course_ids:
+            flash(f"{course['code']} is already in this programme.", "error")
+        else:
+            store.update_node(
+                programme_id,
+                {"metadata": {**metadata, "course_ids": [*course_ids, course["_id"]]}},
+            )
+            flash(
+                f"Added {course['code']} {course['name']} to {programme['name']}.",
+                "success",
+            )
+        return redirect(
+            url_for(
+                "programme_detail",
+                programme_id=programme_id,
+                course_code=request.form.get("course_code", ""),
+            )
+        )
 
     @app.post("/schools/<school_id>/courses")
     def create_course(school_id: str) -> Any:
@@ -566,7 +737,7 @@ def create_app(data_dir: Path | None = None) -> Flask:
         if cleanup_errors:
             flash(
                 f"Course '{course['name']}' and its records were deleted, but "
-                "some associated files could not be removed: "
+                "some associated files or metadata could not be cleaned up: "
                 + "; ".join(cleanup_errors),
                 "error",
             )
@@ -1065,7 +1236,8 @@ def create_app(data_dir: Path | None = None) -> Flask:
         if cleanup_errors:
             flash(
                 f"Lecture '{lecture['name']}' was deleted, but some associated "
-                "files could not be removed: " + "; ".join(cleanup_errors),
+                "files or metadata could not be cleaned up: "
+                + "; ".join(cleanup_errors),
                 "error",
             )
         else:

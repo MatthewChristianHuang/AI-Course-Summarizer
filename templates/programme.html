@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{{ programme.name }} · Course Summarizer{% endblock %}
+{% block content %}
+<nav class="breadcrumbs">
+  <a href="{{ url_for('dashboard') }}">Workspace</a><span>/</span>
+  <a href="{{ url_for('school_detail', school_id=school._id) }}">{{ school.name }}</a><span>/</span>
+  <span>{{ programme.name }}</span>
+</nav>
+
+<section class="hero detail-hero">
+  <div>
+    <p class="eyebrow">PROGRAMME{% if programme.code %} · {{ programme.code }}{% endif %}</p>
+    <h1>{{ programme.name }}</h1>
+    <p class="hero-copy">{{ programme_courses|length }} course{% if programme_courses|length != 1 %}s{% endif %} in this programme</p>
+  </div>
+</section>
+
+<section class="panel panel-accent">
+  <div class="section-heading">
+    <div><p class="eyebrow">ADD COURSES</p><h2>Search by course code</h2></div>
+  </div>
+  <p class="muted">Courses from any school can be added to this programme.</p>
+  <form method="get" action="{{ url_for('programme_detail', programme_id=programme._id) }}" class="inline-form">
+    <label for="course-code-search">Course code</label>
+    <input id="course-code-search" type="search" name="course_code" value="{{ course_code_query }}" required maxlength="40" placeholder="Search course codes">
+    <button class="button" type="submit">Search</button>
+  </form>
+
+  {% if course_code_query %}
+  <div class="section-heading">
+    <h2>Search results</h2>
+  </div>
+  {% if matching_courses %}
+  <div class="card-grid">
+    {% for course in matching_courses %}
+    <article class="card">
+      <div class="card-topline"><span class="tag tag-course">{{ course.code }}</span><span class="muted">{{ course_school_names[course._id] }}</span></div>
+      <h3>{{ course.name }}</h3>
+      {% if course._id in course_ids %}
+      <span class="tag">Already added</span>
+      {% else %}
+      <form method="post" action="{{ url_for('add_course_to_programme', programme_id=programme._id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="course_id" value="{{ course._id }}">
+        <input type="hidden" name="course_code" value="{{ course_code_query }}">
+        <button class="button button-outline" type="submit">Add to programme</button>
+      </form>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state"><strong>No matching courses</strong><span>Check the course code and try again.</span></div>
+  {% endif %}
+  {% endif %}
+</section>
+
+<section class="content-section">
+  <div class="section-heading">
+    <div><p class="eyebrow">PROGRAMME COURSES</p><h2>Courses in this programme</h2></div>
+  </div>
+  {% if programme_courses %}
+  <div class="card-grid">
+    {% for course in programme_courses %}
+    <article class="card">
+      <div class="card-topline"><span class="tag tag-course">{{ course.code }}</span><span class="muted">{{ course_school_names[course._id] }}</span></div>
+      <h3><a href="{{ url_for('course_detail', course_id=course._id) }}">{{ course.name }}</a></h3>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state"><strong>No courses in this programme</strong><span>Search for a course code above to add courses from any school.</span></div>
+  {% endif %}
+</section>
+{% endblock %}

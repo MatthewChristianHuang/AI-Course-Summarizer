@@ -194,19 +194,23 @@ LLM consolidation has a separate opt-in. Follow the privacy instructions in
 
 1. Select **Demo Administrator**.
 2. Create a school area with a school name and optional school code.
-3. Create courses inside the school with a course code, description, and
+3. Create programmes inside the school with a programme name and optional
+   programme code.
+4. Create courses inside the school with a course code, description, and
    one or more assigned demo lecturers.
-4. View each course without editing it.
-5. Regenerate the school PDF/JSON at any time. School JSON follows the
+5. Open a programme and search for courses by course code to add them. Courses
+   can come from any school.
+6. View each course without editing it.
+7. Regenerate the school PDF/JSON at any time. School JSON follows the
    [`school_summary.schema.json`](./schema/school_summary.schema.json) schema
    and includes the Bloom distribution.
 
 ### Storage and data model
 
 [`Instructions.md`](./Instructions.md) specifies MongoDB, but also says not to
-create the database yet. This implementation therefore uses a small, atomic JSON-backed local
-store, not MongoDB. School, course, and lecture entries use the specified
-`type`, `name`, `code`, `parent_id`, `created_by`, `assigned_user_ids`,
+create the database yet. This implementation therefore uses a small, atomic
+JSON-backed local store, not MongoDB. School, programme, course, and lecture
+entries use the specified `type`, `name`, `code`, `parent_id`, `created_by`, `assigned_user_ids`,
 `metadata`, `parsed_data`, `generated_pdf_url`, `created_at`, and
 `updated_at` fields. IDs and demo user assignments are local strings for this
 prototype. No MongoDB server or database is created.
