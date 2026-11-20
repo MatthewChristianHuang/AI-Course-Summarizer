@@ -2,6 +2,7 @@
 app_data/
 SampleSlides/
 
+
 # Python runtime artifacts.
 __pycache__/
 *.py[cod]
