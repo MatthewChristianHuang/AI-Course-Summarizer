@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -11,17 +10,10 @@ from typing import Any
 from uuid import uuid4
 
 from backend_tools.schema_validation import validate_node
+from backend_tools.storage import new_id, utc_now
 
 
 _STORE_LOCK = threading.RLock()
-
-
-def utc_now() -> str:
-    """Utility: Create a timezone-aware UTC timestamp.
-
-    Input: None.
-    Output: An ISO-8601 timestamp string."""
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
 class LocalStore:
@@ -245,4 +237,4 @@ class LocalStore:
 
         Input: None.
         Output: A 32-character hexadecimal identifier."""
-        return uuid4().hex
+        return new_id()

@@ -2,8 +2,9 @@
 
 This project extracts lecture content, generates course-outline JSON and
 readable PDFs, and provides a local Flask app for lecturer, course, and school
-workflows. The web app stores its data in local JSON files. It does **not**
-connect to or create a MongoDB database.
+workflows. The web app currently stores structured data in local JSON files.
+Its storage interface and provider selection are centralized for a future
+database migration; it does **not** currently connect to MongoDB.
 
 ## Setup
 
@@ -26,6 +27,13 @@ Keep that PowerShell session open, then start the app using the command below.
 Lecture documents are sent to OpenRouter only after you check the upload
 consent box. Review your institution's data policy and OpenRouter's current
 privacy terms before sending any documents.
+
+The configurable LLM endpoint, prompts, API-key resolution, and model
+resolution are centralized in [`llm_config.py`](./backend_tools/llm_config.py).
+The defaults use OpenRouter. For another OpenAI-compatible chat-completions
+provider, set `LLM_API_URL`, `LLM_API_KEY`, and `LLM_MODEL`; existing
+`LLM_URL`, `OPENROUTER_API_KEY`, and `OPENROUTER_MODEL` settings remain
+supported as fallback names.
 
 ## Run the web app
 
@@ -222,12 +230,19 @@ JSON-backed local store, not MongoDB. School, programme, course, and lecture
 entries use the specified `type`, `name`, `code`, `parent_id`, `created_by`, `assigned_user_ids`,
 `metadata`, `parsed_data`, `generated_pdf_url`, `created_at`, and
 `updated_at` fields. IDs and demo user assignments are local strings for this
-prototype. No MongoDB server or database is created.
+prototype. No MongoDB server or database is created. The `DataStore` interface
+and provider factory are in [`storage.py`](./backend_tools/storage.py); the
+current local JSON implementation is in
+[`local_store.py`](./backend_tools/local_store.py). A future MongoDB adapter
+can implement that interface and be selected in the factory without changing
+the app's node and draft operations.
 
 Local JSON storage is intended for one app process and demo data. The file
 replacement is atomic and process-local writes are locked, but it is not a
 multi-worker database and has no account security, backup service, or
-cross-process transaction guarantees.
+cross-process transaction guarantees. Uploaded documents and generated
+reports remain filesystem assets under `LECTURE_APP_DATA_DIR` even if a future
+database adapter is added.
 
 Stored node formats are described by the [`store.schema.json`](./schema/store.schema.json)
 and the per-type [`school_node.schema.json`](./schema/school_node.schema.json),

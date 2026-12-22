@@ -3,25 +3,20 @@
 from __future__ import annotations
 
 import json
-import os
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-
-LLM_URL = os.environ.get(
-    "LLM_URL", "https://openrouter.ai/api/v1/chat/completions"
+from backend_tools.llm_config import (
+    OUTCOME_CONSOLIDATION_PROMPT,
+    OUTCOME_CORRECTION_PROMPT,
+    api_key as configured_api_key,
+    chat_completions_url,
+    model_name,
 )
+
 _MIN_OUTCOMES = 10
 _MAX_OUTCOMES = 15
 _MAX_INPUT_CHARACTERS = 100_000
-_PROMPT = """You are an expert curriculum designer.
-Consolidate the supplied {source_level} learning outcomes into 10 to 15 distinct,
-measurable {target_level} learning outcomes. Merge overlapping outcomes while
-preserving meaningful skills and concepts. Keep every outcome grounded in the
-supplied outcomes; do not introduce new topics or unsupported capabilities.
-Each outcome should describe one assessable learner behavior and start with a
-clear action verb. Return only a JSON object with this shape:
-{{"learning_outcomes":["..."]}}"""
 
 
 def _validated_outcomes(content: str) -> list[str]:
@@ -60,7 +55,7 @@ def _completion(
         "messages": messages,
     }
     request = Request(
-        LLM_URL,
+        chat_completions_url(),
         data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
         headers={
             "Authorization": f"Bearer {api_key}",
@@ -73,31 +68,32 @@ def _completion(
             result = json.loads(response.read().decode("utf-8"))
     except HTTPError as exc:
         raise RuntimeError(
-            f"OpenRouter returned HTTP {exc.code}. Check the API key, model "
+            f"The LLM provider returned HTTP {exc.code}. Check the API key, model "
             "availability, account limits, and provider response."
         ) from exc
     except URLError as exc:
         raise RuntimeError(
-            f"Could not reach OpenRouter: {exc.reason}. Check the network connection."
+            f"Could not reach the configured LLM endpoint: {exc.reason}. "
+            "Check the network connection and endpoint URL."
         ) from exc
     except TimeoutError as exc:
         raise RuntimeError(
-            f"OpenRouter did not respond within {timeout} seconds."
+            f"The configured LLM endpoint did not respond within {timeout} seconds."
         ) from exc
     except json.JSONDecodeError as exc:
-        raise RuntimeError("OpenRouter returned an invalid response object.") from exc
+        raise RuntimeError("The LLM provider returned an invalid response object.") from exc
 
     if not isinstance(result, dict):
-        raise RuntimeError("OpenRouter returned an invalid response object.")
+        raise RuntimeError("The LLM provider returned an invalid response object.")
     choices = result.get("choices")
     if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
         error = result.get("error")
         message = error.get("message") if isinstance(error, dict) else None
         detail = message if isinstance(message, str) else "unexpected response format"
-        raise RuntimeError(f"OpenRouter did not return a completion: {detail}.")
+        raise RuntimeError(f"The LLM provider did not return a completion: {detail}.")
     message = choices[0].get("message")
     if not isinstance(message, dict) or not isinstance(message.get("content"), str):
-        raise RuntimeError("OpenRouter returned an empty or unexpected completion.")
+        raise RuntimeError("The LLM provider returned an empty or unexpected completion.")
     return message["content"]
 
 
@@ -109,10 +105,10 @@ def _generate_learning_outcomes(
     timeout: float = 120,
     openrouter_api_key: str | None = None,
 ) -> list[str]:
-    """Consolidate source outcomes into 10-15 distinct outcomes at a target level.
+    """Consolidate source outcomes into 10-15 distinct target-level outcomes.
 
-    Only the supplied learning outcomes are sent to OpenRouter. Invalid model
-    output receives one correction attempt, then raises an actionable error.
+    Only the supplied learning outcomes are sent to the configured provider.
+    Invalid model output receives one correction attempt.
     """
     if not source_outcomes or any(
         not isinstance(outcome, str) or not outcome.strip()
@@ -129,17 +125,17 @@ def _generate_learning_outcomes(
             f"{_MAX_INPUT_CHARACTERS}-character limit for LLM consolidation."
         )
 
-    api_key = openrouter_api_key or os.environ.get("OPENROUTER_API_KEY")
-    if not api_key:
+    selected_api_key = configured_api_key(openrouter_api_key)
+    if not selected_api_key:
         raise ValueError(
-            "Set the OPENROUTER_API_KEY environment variable before using "
-            "LLM learning outcome consolidation."
+            "Set LLM_API_KEY or OPENROUTER_API_KEY before using LLM learning "
+            "outcome consolidation."
         )
-    selected_model = model or os.environ.get("OPENROUTER_MODEL") or "openrouter/free"
+    selected_model = model_name(model)
     messages = [
         {
             "role": "system",
-            "content": _PROMPT.format(
+            "content": OUTCOME_CONSOLIDATION_PROMPT.format(
                 source_level=source_level,
                 target_level=target_level,
             ),
@@ -152,13 +148,13 @@ def _generate_learning_outcomes(
     ]
 
     for attempt in range(2):
-        content = _completion(messages, selected_model, api_key, timeout)
+        content = _completion(messages, selected_model, selected_api_key, timeout)
         try:
             return _validated_outcomes(content)
         except ValueError as exc:
             if attempt == 1:
                 raise ValueError(
-                    "OpenRouter could not produce 10-15 valid, distinct "
+                    "The LLM provider could not produce 10-15 valid, distinct "
                     f"{target_level} learning outcomes after one correction "
                     f"attempt: {exc}"
                 ) from exc
@@ -166,10 +162,9 @@ def _generate_learning_outcomes(
             messages.append(
                 {
                     "role": "user",
-                    "content": (
-                        f"Correct the previous response. {exc} Return a JSON object "
-                        "with exactly 10 to 15 distinct, non-empty strings in "
-                        f"'learning_outcomes' as {target_level} learning outcomes."
+                    "content": OUTCOME_CORRECTION_PROMPT.format(
+                        error=exc,
+                        target_level=target_level,
                     ),
                 }
             )

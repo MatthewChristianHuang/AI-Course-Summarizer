@@ -35,13 +35,13 @@ from backend_tools.CourseOutcomeGenerator import (
     generate_school_learning_outcomes,
 )
 from backend_tools.LectureJsonGenerator import generate_lecture_json
-from backend_tools.local_store import LocalStore, utc_now
 from backend_tools.normalizer import (
     bloom_level_description,
     bloom_level_distribution,
     canonical_bloom_level,
 )
 from backend_tools.schema_validation import validate_json_schema
+from backend_tools.storage import create_store, new_id, utc_now
 from backend_tools.web_reports import render_pdf
 
 _DEMO_USERS = {
@@ -209,7 +209,7 @@ def _node(
 ) -> dict[str, Any]:
     timestamp = utc_now()
     return {
-        "_id": LocalStore.new_id(),
+        "_id": new_id(),
         "type": node_type,
         "name": name,
         "code": code,
@@ -240,7 +240,7 @@ def create_app(data_dir: Path | None = None) -> Flask:
             )
         ).resolve(),
     )
-    store = LocalStore(app.config["DATA_DIR"])
+    store = create_store(app.config["DATA_DIR"])
     app.extensions["local_store"] = store
 
     def current_user() -> dict[str, str]:
@@ -917,18 +917,17 @@ def create_app(data_dir: Path | None = None) -> Flask:
             if course
             else request.form.get("course_description", "").strip()
         )
-        batch_id = LocalStore.new_id() if len(named_files) > 1 else None
+        batch_id = new_id() if len(named_files) > 1 else None
         created_drafts: list[str] = []
         for index, (uploaded_file, original_name, suffix) in enumerate(
             named_files, start=1
         ):
-            draft_id = LocalStore.new_id()
+            draft_id = new_id()
             upload_path = store.uploads_dir / f"{draft_id}{suffix}"
             try:
                 uploaded_file.save(upload_path)
                 outline = generate_lecture_json(
                     upload_path,
-                    model=os.environ.get("OPENROUTER_MODEL"),
                     allow_remote=allow_remote,
                     debug_output_path=(
                         store.reports_dir / f"{draft_id}_generation_debug.json"
@@ -2005,7 +2004,6 @@ def create_app(data_dir: Path | None = None) -> Flask:
             course_report["overall_learning_outcomes"] = (
                 generate_course_learning_outcomes(
                     course_report["overall_learning_outcomes"],
-                    model=os.environ.get("OPENROUTER_MODEL"),
                 )
             )
         return course_report
@@ -2069,7 +2067,6 @@ def create_app(data_dir: Path | None = None) -> Flask:
             summary["overall_learning_outcomes"] = (
                 generate_school_learning_outcomes(
                     course_outcomes,
-                    model=os.environ.get("OPENROUTER_MODEL"),
                 )
             )
             if not 10 <= len(summary["overall_learning_outcomes"]) <= 15:
@@ -2158,7 +2155,6 @@ def create_app(data_dir: Path | None = None) -> Flask:
             summary["overall_learning_outcomes"] = (
                 generate_programme_learning_outcomes(
                     course_outcomes,
-                    model=os.environ.get("OPENROUTER_MODEL"),
                 )
             )
             if not 10 <= len(summary["overall_learning_outcomes"]) <= 15:

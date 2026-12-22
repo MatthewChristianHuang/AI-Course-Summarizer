@@ -155,8 +155,7 @@ class ProgrammeGenerationTests(unittest.TestCase):
             [
                 "Apply concepts from course one.",
                 "Analyze evidence from course two.",
-            ],
-            model=None,
+            ]
         )
         report_path = self.store.reports_dir / f"{self.programme['_id']}.json"
         report = json.loads(report_path.read_text(encoding="utf-8"))
