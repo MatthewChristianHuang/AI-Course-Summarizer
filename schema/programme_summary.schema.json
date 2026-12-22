@@ -8,7 +8,6 @@
     "school_name",
     "programme_name",
     "date_created",
-    "overall_learning_outcomes",
     "courses_overview",
     "programme_bloom_distribution"
   ],
@@ -50,8 +49,13 @@
     },
     "overall_learning_outcomes": {
       "type": "array",
+      "description": "Optional 10 to 15 programme-level outcomes consolidated from course learning outcomes when LLM consolidation is selected.",
+      "minItems": 10,
+      "maxItems": 15,
+      "uniqueItems": true,
       "items": {
-        "type": "string"
+        "type": "string",
+        "minLength": 1
       }
     },
     "programme_bloom_distribution": {

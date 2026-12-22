@@ -208,3 +208,20 @@ def generate_school_learning_outcomes(
         timeout=timeout,
         openrouter_api_key=openrouter_api_key,
     )
+
+
+def generate_programme_learning_outcomes(
+    course_outcomes: list[str],
+    model: str | None = None,
+    timeout: float = 120,
+    openrouter_api_key: str | None = None,
+) -> list[str]:
+    """Consolidate course outcomes into 10-15 distinct programme outcomes."""
+    return _generate_learning_outcomes(
+        course_outcomes,
+        "course",
+        "programme-level",
+        model=model,
+        timeout=timeout,
+        openrouter_api_key=openrouter_api_key,
+    )

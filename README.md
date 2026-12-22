@@ -186,9 +186,9 @@ unsupported schema versions are rejected rather than silently interpreted.
    [`course_summary.schema.json`](./schema/course_summary.schema.json) schema.
 
 Lecture outlines are generated with OpenRouter. The upload form requires
-explicit consent for each document sent to the hosted service, and course-level
-LLM consolidation has a separate opt-in. Follow the privacy instructions in
-[Configure OpenRouter](#configure-openrouter).
+explicit consent for each document sent to the hosted service. Course-level,
+school-level, and programme-level LLM consolidation each have a separate opt-in.
+Follow the privacy instructions in [Configure OpenRouter](#configure-openrouter).
 
 ### Administrator workflow
 
@@ -200,12 +200,18 @@ LLM consolidation has a separate opt-in. Follow the privacy instructions in
    one or more assigned demo lecturers.
 5. Open a programme and search for courses by course code to add them. Courses
    can come from any school.
-6. View each course without editing it.
-7. Regenerate the school PDF/JSON at any time. School JSON follows the
+6. Generate a programme PDF/JSON summary. Optionally select the OpenRouter
+   consolidation checkbox to derive 10–15 programme-level learning outcomes
+   from the programme courses' learning outcomes; only those outcomes are sent
+   to the hosted service. Programme JSON follows the
+   [`programme_summary.schema.json`](./schema/programme_summary.schema.json)
+   schema and includes the Bloom distribution.
+7. View each course without editing it.
+8. Regenerate the school PDF/JSON at any time. School JSON follows the
    [`school_summary.schema.json`](./schema/school_summary.schema.json) schema
    and includes the Bloom distribution. Optionally select the OpenRouter
    consolidation checkbox to derive 10–15 school-level learning outcomes from
-   the courses' learning outcomes; this sends only those outcomes to the hosted
+   the courses' learning outcomes; only those outcomes are sent to the hosted
    service.
 
 ### Storage and data model

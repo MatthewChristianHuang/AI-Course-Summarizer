@@ -25,6 +25,7 @@ from werkzeug.utils import secure_filename
 
 from backend_tools.CourseOutcomeGenerator import (
     generate_course_learning_outcomes,
+    generate_programme_learning_outcomes,
     generate_school_learning_outcomes,
 )
 from backend_tools.LectureJsonGenerator import generate_lecture_json
@@ -188,6 +189,42 @@ def create_app(data_dir: Path | None = None) -> Flask:
             abort(404)
         return node
 
+    def invalidate_programme_summary(
+        programme: dict[str, Any],
+        course_ids: list[str] | None = None,
+    ) -> list[str]:
+        metadata = programme.get("metadata")
+        parsed_data = programme.get("parsed_data")
+        if not isinstance(metadata, dict) or not isinstance(parsed_data, dict):
+            raise RuntimeError(
+                f"Programme '{programme.get('name', programme['_id'])}' "
+                "has invalid stored metadata."
+            )
+        updated_metadata = dict(metadata)
+        updated_metadata.pop("summary_json_url", None)
+        if course_ids is not None:
+            updated_metadata["course_ids"] = course_ids
+        updated_parsed_data = dict(parsed_data)
+        updated_parsed_data.update({"summary": None, "topics": []})
+        updated_parsed_data.pop("programme_summary", None)
+        store.update_node(
+            programme["_id"],
+            {
+                "metadata": updated_metadata,
+                "parsed_data": updated_parsed_data,
+                "generated_pdf_url": None,
+            },
+        )
+        cleanup_errors: list[str] = []
+        for suffix in (".pdf", ".json"):
+            try:
+                (store.reports_dir / f"{programme['_id']}{suffix}").unlink(
+                    missing_ok=True
+                )
+            except OSError as exc:
+                cleanup_errors.append(f"{programme['_id']}{suffix}: {exc}")
+        return cleanup_errors
+
     def delete_records(node_ids: set[str]) -> tuple[list[str], list[str]]:
         nodes = [
             node for node in store.list_nodes() if node.get("_id") in node_ids
@@ -199,30 +236,39 @@ def create_app(data_dir: Path | None = None) -> Flask:
         removed_course_ids = {
             node["_id"] for node in removed if node.get("type") == "COURSE"
         }
-        if removed_course_ids:
-            for programme in store.list_nodes("PROGRAMME"):
-                metadata = programme.get("metadata")
-                if not isinstance(metadata, dict):
-                    continue
-                course_ids = metadata.get("course_ids")
-                if not isinstance(course_ids, list):
-                    continue
-                retained_ids = [
-                    course_id
-                    for course_id in course_ids
-                    if course_id not in removed_course_ids
-                ]
-                if len(retained_ids) == len(course_ids):
-                    continue
-                try:
-                    store.update_node(
-                        programme["_id"],
-                        {"metadata": {**metadata, "course_ids": retained_ids}},
+        affected_course_ids = removed_course_ids | {
+            node["parent_id"]
+            for node in removed
+            if node.get("type") == "LECTURE"
+            and isinstance(node.get("parent_id"), str)
+        }
+        for programme in store.list_nodes("PROGRAMME"):
+            metadata = programme.get("metadata")
+            if not isinstance(metadata, dict):
+                continue
+            course_ids = metadata.get("course_ids")
+            if not isinstance(course_ids, list) or not any(
+                course_id in affected_course_ids for course_id in course_ids
+            ):
+                continue
+            retained_ids = [
+                course_id
+                for course_id in course_ids
+                if course_id not in removed_course_ids
+            ]
+            try:
+                cleanup_errors.extend(
+                    invalidate_programme_summary(
+                        programme,
+                        retained_ids
+                        if len(retained_ids) != len(course_ids)
+                        else None,
                     )
-                except (KeyError, RuntimeError) as exc:
-                    cleanup_errors.append(
-                        f"programme {programme.get('name', programme['_id'])}: {exc}"
-                    )
+                )
+            except (KeyError, RuntimeError, ValueError) as exc:
+                cleanup_errors.append(
+                    f"programme {programme.get('name', programme['_id'])}: {exc}"
+                )
         ancestors_to_invalidate: dict[str, str] = {}
         for node in removed:
             parent_id = node.get("parent_id")
@@ -645,14 +691,27 @@ def create_app(data_dir: Path | None = None) -> Flask:
         if course["_id"] in course_ids:
             flash(f"{course['code']} is already in this programme.", "error")
         else:
-            store.update_node(
-                programme_id,
-                {"metadata": {**metadata, "course_ids": [*course_ids, course["_id"]]}},
-            )
-            flash(
-                f"Added {course['code']} {course['name']} to {programme['name']}.",
-                "success",
-            )
+            try:
+                cleanup_errors = invalidate_programme_summary(
+                    programme,
+                    [*course_ids, course["_id"]],
+                )
+            except (KeyError, RuntimeError, ValueError) as exc:
+                flash(
+                    f"Could not add {course['code']} to {programme['name']}: {exc}",
+                    "error",
+                )
+            else:
+                flash(
+                    f"Added {course['code']} {course['name']} to {programme['name']}.",
+                    "success",
+                )
+                if cleanup_errors:
+                    flash(
+                        "The programme report was invalidated, but generated files "
+                        "could not be removed: " + "; ".join(cleanup_errors),
+                        "error",
+                    )
         return redirect(
             url_for(
                 "programme_detail",
@@ -1378,6 +1437,7 @@ def create_app(data_dir: Path | None = None) -> Flask:
         if not accessible_course(course):
             abort(403)
         use_llm_outcomes = request.form.get("use_llm_outcomes") == "on"
+        programme_cleanup_errors: list[str] = []
         try:
             course_report = build_course_report(
                 course,
@@ -1482,6 +1542,26 @@ def create_app(data_dir: Path | None = None) -> Flask:
                     },
                 },
             )
+            for programme in store.list_nodes("PROGRAMME"):
+                metadata = programme.get("metadata")
+                course_ids = (
+                    metadata.get("course_ids")
+                    if isinstance(metadata, dict)
+                    else None
+                )
+                if (
+                    not isinstance(course_ids, list)
+                    or course_id not in course_ids
+                ):
+                    continue
+                try:
+                    programme_cleanup_errors.extend(
+                        invalidate_programme_summary(programme)
+                    )
+                except (KeyError, RuntimeError, ValueError) as exc:
+                    programme_cleanup_errors.append(
+                        f"{programme.get('name', programme['_id'])}: {exc}"
+                    )
         except (FileNotFoundError, OSError, RuntimeError, ValueError) as exc:
             flash(str(exc), "error")
             return redirect(url_for("course_detail", course_id=course_id))
@@ -1492,6 +1572,12 @@ def create_app(data_dir: Path | None = None) -> Flask:
             else "Course aggregation regenerated.",
             "success",
         )
+        if programme_cleanup_errors:
+            flash(
+                "Some programme reports could not be invalidated: "
+                + "; ".join(programme_cleanup_errors),
+                "error",
+            )
         return redirect(url_for("course_detail", course_id=course_id))
 
     def build_school_summary(
@@ -1715,6 +1801,266 @@ def create_app(data_dir: Path | None = None) -> Flask:
         )
         return redirect(url_for("school_detail", school_id=school_id))
 
+    def build_programme_summary(
+        programme: dict[str, Any],
+        use_llm_outcomes: bool = False,
+    ) -> dict[str, Any]:
+        metadata = programme.get("metadata", {})
+        if not isinstance(metadata, dict):
+            raise ValueError(f"Programme '{programme['name']}' has invalid metadata.")
+        course_ids = metadata.get("course_ids", [])
+        if not isinstance(course_ids, list) or any(
+            not isinstance(course_id, str) for course_id in course_ids
+        ):
+            raise ValueError(f"Programme '{programme['name']}' has an invalid course list.")
+        courses_by_id = {
+            course["_id"]: course for course in store.list_nodes("COURSE")
+        }
+        courses = [
+            courses_by_id[course_id]
+            for course_id in course_ids
+            if course_id in courses_by_id
+        ]
+        if not courses:
+            raise ValueError("Add at least one valid course to this programme first.")
+
+        school_id = programme.get("parent_id")
+        if not isinstance(school_id, str):
+            raise ValueError(f"Programme '{programme['name']}' has no parent school.")
+        school = find_node(school_id, "SCHOOL")
+        normalized_courses: list[dict[str, Any]] = []
+        for course in courses:
+            parsed = course.get("parsed_data", {})
+            lecture_nodes = course_lectures(course["_id"])
+            assigned = course.get("assigned_user_ids", [])
+            normalized_course: dict[str, Any] = {
+                "course_code": course.get("code") or "",
+                "course_title": course["name"],
+                "course_description": course.get("metadata", {}).get(
+                    "description", ""
+                ),
+                "assigned_lecturer": (
+                    _DEMO_USERS.get(assigned[0], {}).get("name", assigned[0])
+                    if assigned
+                    else None
+                ),
+            }
+            if use_llm_outcomes:
+                course_outcomes = parsed.get("learning_outcomes", [])
+                if not isinstance(course_outcomes, list) or any(
+                    not isinstance(outcome, str) or not outcome.strip()
+                    for outcome in course_outcomes
+                ):
+                    raise ValueError(
+                        f"Course '{course.get('code') or course['name']}' has "
+                        "invalid learning outcomes."
+                    )
+                course_outcomes = list(course_outcomes)
+                if not course_outcomes and lecture_nodes:
+                    for lecture in lecture_nodes:
+                        lecture_outcomes = lecture.get("parsed_data", {}).get(
+                            "learning_outcomes", []
+                        )
+                        if not isinstance(lecture_outcomes, list) or any(
+                            not isinstance(outcome, str) or not outcome.strip()
+                            for outcome in lecture_outcomes
+                        ):
+                            raise ValueError(
+                                f"Lecture '{lecture.get('name', 'Lecture')}' has "
+                                "invalid learning outcomes."
+                            )
+                        course_outcomes.extend(lecture_outcomes)
+                normalized_course["learning_outcomes"] = course_outcomes
+            if lecture_nodes:
+                normalized_course["lectures"] = [
+                    {
+                        "lecture_no": lecture.get("metadata", {}).get(
+                            "sequence_number"
+                        )
+                        or sequence,
+                        "lecture_title": (
+                            lecture.get("parsed_data", {}).get("lecture_title")
+                            or lecture.get("parsed_data", {})
+                            .get("lecture_outline", {})
+                            .get("lecture_title")
+                            or lecture.get("name", "Lecture")
+                        ),
+                        "source_document": lecture.get("metadata", {}).get(
+                            "source_filename", lecture.get("name", "")
+                        ),
+                        "node_id": lecture.get("_id", ""),
+                        "learning_outcomes": lecture.get("parsed_data", {}).get(
+                            "learning_outcomes", []
+                        ),
+                        "topics": [
+                            {
+                                "topic": topic.get("topic_name"),
+                                "subtopics": topic.get("subtopics", []),
+                            }
+                            for topic in lecture.get("parsed_data", {}).get(
+                                "topics", []
+                            )
+                            if isinstance(topic, dict)
+                        ],
+                        "bloom_level": lecture.get("parsed_data", {}).get(
+                            "bloom_level"
+                        ),
+                    }
+                    for sequence, lecture in enumerate(lecture_nodes, start=1)
+                ]
+            else:
+                normalized_course["bloom_level"] = parsed.get(
+                    "bloom_level",
+                    parsed.get("overall_bloom_level", "Not determined"),
+                )
+            normalized_courses.append(normalized_course)
+
+        school_summary = _aggregate_school_data(
+            {
+                "schema_version": 1,
+                "school": {
+                    "university_name": school.get("metadata", {}).get(
+                        "university_name", ""
+                    ),
+                    "school_name": school["name"],
+                },
+                "courses": normalized_courses,
+            }
+        )
+        summary: dict[str, Any] = {
+            "university_name": school_summary["university_name"],
+            "school_name": school_summary["school_name"],
+            "programme_name": programme["name"],
+            "date_created": school_summary["date_created"],
+            "courses_overview": school_summary["courses_overview"],
+            "programme_bloom_distribution": school_summary[
+                "school_bloom_distribution"
+            ],
+        }
+        if use_llm_outcomes:
+            course_outcomes = [
+                outcome
+                for course in normalized_courses
+                for outcome in course.get("learning_outcomes", [])
+            ]
+            summary["overall_learning_outcomes"] = (
+                generate_programme_learning_outcomes(
+                    course_outcomes,
+                    model=os.environ.get("OPENROUTER_MODEL"),
+                )
+            )
+        validate_json_schema(
+            summary,
+            "programme_summary.schema.json",
+            "Programme report",
+        )
+        return summary
+
+    @app.post("/programmes/<programme_id>/aggregate")
+    def aggregate_programme(programme_id: str) -> Any:
+        if not is_admin():
+            abort(403)
+        programme = find_node(programme_id, "PROGRAMME")
+        use_llm_outcomes = request.form.get("use_llm_outcomes") == "on"
+        try:
+            summary = build_programme_summary(
+                programme,
+                use_llm_outcomes=use_llm_outcomes,
+            )
+            pdf_path = store.reports_dir / f"{programme_id}.pdf"
+            json_path = store.reports_dir / f"{programme_id}.json"
+            sections = [
+                (
+                    "University, School, and Programme",
+                    [
+                        summary["university_name"],
+                        summary["school_name"],
+                        summary["programme_name"],
+                    ],
+                ),
+                ("Date Created", [summary["date_created"]]),
+                (
+                    "Courses Overview",
+                    [
+                        f"{course['course_code']} — {course['course_title']} | "
+                        f"Lecturer: {course['assigned_lecturer'] or 'Unassigned'}"
+                        for course in summary["courses_overview"]
+                    ],
+                ),
+                (
+                    "Bloom Distribution by Course",
+                    [
+                        f"{level}: "
+                        f"{summary['programme_bloom_distribution']['counts'][level]} "
+                        f"course(s) "
+                        f"({summary['programme_bloom_distribution']['percentages'][level]}%)"
+                        for level in _BLOOM_ORDER
+                    ]
+                    + [
+                        f"Unclassified courses: "
+                        f"{summary['programme_bloom_distribution']['unclassified']} "
+                        f"of {summary['programme_bloom_distribution']['total_courses']}"
+                    ]
+                    + [
+                        f"{course['course_code']} — {course['course_title']}: "
+                        f"{course['bloom_level']}"
+                        for course in summary["courses_overview"]
+                    ],
+                ),
+            ]
+            if "overall_learning_outcomes" in summary:
+                sections.insert(
+                    2,
+                    (
+                        "Overall Programme Learning Outcomes",
+                        summary["overall_learning_outcomes"],
+                    ),
+                )
+            render_pdf(
+                pdf_path,
+                programme["name"],
+                summary["university_name"],
+                sections,
+            )
+            json_path.write_text(
+                json.dumps(summary, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
+            programme_parsed_data = dict(programme.get("parsed_data", {}))
+            programme_parsed_data.update(
+                {
+                    "summary": (
+                        f"{programme['name']} contains "
+                        f"{len(summary['courses_overview'])} course(s)."
+                    ),
+                    "topics": [],
+                    "programme_summary": summary,
+                }
+            )
+            programme_metadata = dict(programme.get("metadata", {}))
+            programme_metadata["summary_json_url"] = f"reports/{json_path.name}"
+            store.update_node(
+                programme_id,
+                {
+                    "parsed_data": programme_parsed_data,
+                    "generated_pdf_url": f"reports/{pdf_path.name}",
+                    "metadata": programme_metadata,
+                },
+            )
+        except (FileNotFoundError, OSError, RuntimeError, ValueError) as exc:
+            flash(str(exc), "error")
+            return redirect(
+                url_for("programme_detail", programme_id=programme_id)
+            )
+        flash(
+            "Programme aggregation regenerated with 10-15 LLM-consolidated "
+            "learning outcomes."
+            if use_llm_outcomes
+            else "Programme aggregation regenerated.",
+            "success",
+        )
+        return redirect(url_for("programme_detail", programme_id=programme_id))
+
     @app.get("/reports/<node_id>.pdf")
     def download_pdf(node_id: str) -> Any:
         node = store.get_node(node_id)
@@ -1725,6 +2071,8 @@ def create_app(data_dir: Path | None = None) -> Flask:
         if node["type"] == "COURSE" and not accessible_course(node):
             abort(403)
         if node["type"] == "SCHOOL" and not is_admin():
+            abort(403)
+        if node["type"] == "PROGRAMME" and not is_admin():
             abort(403)
         return send_from_directory(
             store.reports_dir,
@@ -1743,6 +2091,8 @@ def create_app(data_dir: Path | None = None) -> Flask:
         if node["type"] == "COURSE" and not accessible_course(node):
             abort(403)
         if node["type"] == "SCHOOL" and not is_admin():
+            abort(403)
+        if node["type"] == "PROGRAMME" and not is_admin():
             abort(403)
         return send_from_directory(
             store.reports_dir,

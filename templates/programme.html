@@ -13,6 +13,27 @@
     <h1>{{ programme.name }}</h1>
     <p class="hero-copy">{{ programme_courses|length }} course{% if programme_courses|length != 1 %}s{% endif %} in this programme</p>
   </div>
+  <div class="hero-actions">
+    {% if programme.generated_pdf_url %}
+    <a class="button button-outline" href="{{ url_for('download_pdf', node_id=programme._id) }}">Download programme PDF</a>
+    <a class="button button-quiet" href="{{ url_for('download_json', node_id=programme._id) }}">JSON</a>
+    {% endif %}
+  </div>
+</section>
+
+<section class="panel compact-panel">
+  <div class="section-heading">
+    <div><p class="eyebrow">PROGRAMME REPORT</p><h2>Generate programme summary</h2></div>
+  </div>
+  <form method="post" action="{{ url_for('aggregate_programme', programme_id=programme._id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label class="consent" for="use-programme-llm-outcomes">
+      <input id="use-programme-llm-outcomes" type="checkbox" name="use_llm_outcomes">
+      Use OpenRouter to consolidate course outcomes into 10–15 programme-level outcomes.
+    </label>
+    <p class="privacy-note">Only course learning outcomes are sent to OpenRouter when this option is selected.</p>
+    <button class="button" type="submit">Generate programme summary</button>
+  </form>
 </section>
 
 <section class="panel panel-accent">
