@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Stored Programme Node",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_id",
+    "type",
+    "name",
+    "code",
+    "parent_id",
+    "created_by",
+    "assigned_user_ids",
+    "metadata",
+    "parsed_data",
+    "generated_pdf_url",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "type": {
+      "const": "PROGRAMME"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "code": {
+      "type": ["string", "null"]
+    },
+    "parent_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "created_by": {
+      "type": "string"
+    },
+    "assigned_user_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "required": ["course_ids"],
+      "properties": {
+        "course_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          }
+        },
+        "summary_json_url": {
+          "type": ["string", "null"]
+        }
+      },
+      "additionalProperties": true
+    },
+    "parsed_data": {
+      "type": "object",
+      "properties": {
+        "summary": {
+          "type": ["string", "null"]
+        },
+        "topics": {
+          "type": "array"
+        },
+        "programme_summary": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": true
+    },
+    "generated_pdf_url": {
+      "type": ["string", "null"]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

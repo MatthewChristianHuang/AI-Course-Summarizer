@@ -136,35 +136,12 @@ def _validate_lecture(lecture: Any, index: int) -> dict[str, Any]:
             f"'lectures[{index}].bloom_level' must be a Bloom level or null."
         )
     bloom_level = canonical_bloom_level(bloom_level)
-    alignment = item.get("bloom_alignment")
-    if alignment is not None:
-        alignment = _require_mapping(
-            alignment, f"lectures[{index}].bloom_alignment"
-        )
-        if not isinstance(alignment.get("is_aligned"), bool):
-            raise ValueError(
-                f"'lectures[{index}].bloom_alignment.is_aligned' must be boolean."
-            )
-        percent = alignment.get("alignment_percent")
-        if percent is not None and (
-            isinstance(percent, bool)
-            or not isinstance(percent, int)
-            or not 0 <= percent <= 100
-        ):
-            raise ValueError(
-                f"'lectures[{index}].bloom_alignment.alignment_percent' "
-                "must be an integer from 0 to 100 or null."
-            )
-    summary = item.get("summary", "")
-    if not isinstance(summary, str):
-        raise ValueError(f"'lectures[{index}].summary' must be a string.")
     return {
         **item,
         "lecture_title": title,
         "learning_outcomes": outcomes,
         "topics": topics,
-        "bloom_level": bloom_level,
-        "summary": summary,
+        "bloom_level": bloom_level
     }
 
 
@@ -207,7 +184,7 @@ def aggregate_course(data: dict[str, Any]) -> dict[str, Any]:
     """Aggregate normalized lecture summaries into a course report.
 
     Input: Version-1 mapping with course metadata and normalized lecture records.
-    Output: Course summary mapping matching course_summary.schema.json plus a summary.
+    Output: Course report mapping matching course_summary.schema.json.
     """
     payload = _require_mapping(data, "input")
     _schema_version(payload)
@@ -228,9 +205,7 @@ def aggregate_course(data: dict[str, Any]) -> dict[str, Any]:
     outcomes: list[str] = []
     topic_map: dict[str, dict[str, Any]] = {}
     included: list[dict[str, Any]] = []
-    summaries: list[str] = []
     levels: list[Any] = []
-    alignment_values: list[bool] = []
     for default_sequence, lecture in enumerate(lectures, start=1):
         outcomes.extend(lecture["learning_outcomes"])
         sequence = lecture["lecture_no"] or default_sequence
@@ -242,15 +217,7 @@ def aggregate_course(data: dict[str, Any]) -> dict[str, Any]:
                 "node_id": lecture.get("node_id", ""),
             }
         )
-        if lecture["summary"]:
-            summaries.append(lecture["summary"])
         levels.append(lecture.get("bloom_level"))
-        alignment = lecture.get("bloom_alignment")
-        if (
-            isinstance(alignment, dict)
-            and alignment.get("alignment_percent") is not None
-        ):
-            alignment_values.append(alignment["is_aligned"])
         for topic in lecture["topics"]:
             name = topic["topic"]
             entry = topic_map.setdefault(
@@ -274,12 +241,6 @@ def aggregate_course(data: dict[str, Any]) -> dict[str, Any]:
         for item in topic_map.values()
     ]
     primary_level = _dominant_level(levels)
-    alignment_available = bool(alignment_values)
-    aligned = alignment_available and all(alignment_values)
-    course_summary = (
-        f"{title} aggregates {len(lectures)} lecture(s). "
-        + " ".join(_deduplicate(summaries))
-    ).strip()
     return {
         "course_title": title,
         "course_code": code,
@@ -291,28 +252,16 @@ def aggregate_course(data: dict[str, Any]) -> dict[str, Any]:
             **_bloom_distribution(levels),
             "total_lectures": len(lectures),
         },
-        "overall_bloom_alignment": {
-            "primary_level": primary_level,
-            "is_aligned": aligned,
-            "alignment_summary": (
-                "Alignment is estimated from recognized action verbs in topic and "
-                "subtopic descriptions. Unclassified descriptions are excluded from "
-                "the percentage; lecturer review is required."
-                if alignment_available
-                else "No topic or subtopic descriptions contained recognized action "
-                "verbs, so alignment could not be estimated. Lecturer review is required."
-            ),
-        },
-        "lectures_included": included,
-        "summary": course_summary,
+        "overall_bloom_level": primary_level,
+        "lectures_included": included
     }
 
 
-def _course_summary_for_school(course: dict[str, Any]) -> dict[str, Any]:
-    """Utility: Resolve school-level fields from a course input.
+def _course_bloom_level_for_school(course: dict[str, Any]) -> str:
+    """Utility: Resolve a course Bloom level for the school report.
 
-    Input: Course mapping with lecture records, a course report, or outcomes.
-    Output: Normalized outcomes, Bloom level, and alignment flag.
+    Input: Course mapping with lecture records or a course-level Bloom level.
+    Output: Canonical Bloom level or 'Not determined'.
     """
     raw_lectures = course.get("lectures")
     if raw_lectures is not None:
@@ -330,52 +279,21 @@ def _course_summary_for_school(course: dict[str, Any]) -> dict[str, Any]:
                     "lectures": raw_lectures,
                 }
             )
-            return {
-                "learning_outcomes": normalized["overall_learning_outcomes"],
-                "bloom_level": normalized["overall_bloom_alignment"]["primary_level"],
-                "is_bloom_aligned": normalized["overall_bloom_alignment"]["is_aligned"],
-            }
-    stored = course.get("course_summary")
-    if stored is not None:
-        stored = _require_mapping(stored, "course.course_summary")
-        outcomes = _string_list(
-            stored.get("overall_learning_outcomes", []),
-            "course.course_summary.overall_learning_outcomes",
-        )
-        bloom = _require_mapping(
-            stored.get("overall_bloom_alignment", {}),
-            "course.course_summary.overall_bloom_alignment",
-        )
-        level = bloom.get("primary_level", "Not determined")
-        aligned = bloom.get("is_aligned", False)
-    else:
-        if "learning_outcomes" not in course:
-            raise ValueError(
-                "Each course must provide 'lectures', 'course_summary', "
-                "or course-level 'learning_outcomes'."
-            )
-        outcomes = _string_list(
-            course.get("learning_outcomes", []),
-            "course.learning_outcomes",
-        )
-        level = course.get("bloom_level", "Not determined")
-        aligned = course.get("is_bloom_aligned", False)
+            return normalized["overall_bloom_level"]
+    level = course.get(
+        "bloom_level",
+        course.get("overall_bloom_level", "Not determined"),
+    )
     if not isinstance(level, str):
         raise ValueError("Course Bloom level must be a string.")
-    if not isinstance(aligned, bool):
-        raise ValueError("Course alignment must be a boolean.")
-    return {
-        "learning_outcomes": outcomes,
-        "bloom_level": canonical_bloom_level(level) or "Not determined",
-        "is_bloom_aligned": aligned,
-    }
+    return canonical_bloom_level(level) or "Not determined"
 
 
 def aggregate_school(data: dict[str, Any]) -> dict[str, Any]:
-    """Aggregate course summaries or lecture inputs into a school report.
+    """Aggregate course Bloom levels into a school report.
 
     Input: Version-1 mapping with school metadata and course records. Courses may
-    provide normalized lectures or an existing course_summary report.
+    provide normalized lectures or a course-level Bloom level.
     Output: School summary mapping matching school_summary.schema.json.
     """
     payload = _require_mapping(data, "input")
@@ -385,15 +303,10 @@ def aggregate_school(data: dict[str, Any]) -> dict[str, Any]:
         school.get("university_name", ""), "school.university_name", True
     )
     school_title = _require_text(school.get("school_name"), "school.school_name")
-    own_outcomes = _string_list(
-        school.get("school_learning_outcomes", []),
-        "school.school_learning_outcomes",
-    )
     courses = payload.get("courses")
     if not isinstance(courses, list) or not courses:
         raise ValueError("'courses' must be a non-empty array.")
 
-    outcomes = list(own_outcomes)
     overview: list[dict[str, Any]] = []
     course_levels: list[str | None] = []
     for index, raw_course in enumerate(courses):
@@ -407,9 +320,7 @@ def aggregate_school(data: dict[str, Any]) -> dict[str, Any]:
         lecturer = course.get("assigned_lecturer")
         if lecturer is not None and not isinstance(lecturer, str):
             raise ValueError(f"'courses[{index}].assigned_lecturer' must be a string or null.")
-        values = _course_summary_for_school(course)
-        outcomes.extend(values["learning_outcomes"])
-        level = values["bloom_level"]
+        level = _course_bloom_level_for_school(course)
         if level not in _BLOOM_ORDER:
             level = "Not determined"
         course_levels.append(level if level in _BLOOM_ORDER else None)
@@ -419,7 +330,6 @@ def aggregate_school(data: dict[str, Any]) -> dict[str, Any]:
                 "course_title": title,
                 "assigned_lecturer": lecturer,
                 "bloom_level": level,
-                "is_bloom_aligned": values["is_bloom_aligned"],
             }
         )
     distribution = {
@@ -431,7 +341,6 @@ def aggregate_school(data: dict[str, Any]) -> dict[str, Any]:
         "university_name": university,
         "school_name": school_title,
         "date_created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "school_learning_outcomes": _deduplicate(outcomes),
         "courses_overview": overview,
         "school_bloom_distribution": distribution,
     }

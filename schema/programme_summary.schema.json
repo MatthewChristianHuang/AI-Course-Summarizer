@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Programme Level Aggregation Summary",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "university_name",
+    "school_name",
+    "programme_name",
+    "date_created",
+    "courses_overview",
+    "programme_bloom_distribution"
+  ],
+  "properties": {
+    "university_name": {
+      "type": "string"
+    },
+    "school_name": {
+      "type": "string"
+    },
+    "programme_name": {
+      "type": "string"
+    },
+    "date_created": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "courses_overview": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["course_code", "course_title", "assigned_lecturer", "bloom_level"],
+        "properties": {
+          "course_code": {
+            "type": "string"
+          },
+          "course_title": {
+            "type": "string"
+          },
+          "assigned_lecturer": {
+            "type": ["string", "null"]
+          },
+          "bloom_level": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "overall_learning_outcomes": {
+      "type": "array",
+      "description": "Optional 10 to 15 programme-level outcomes consolidated from course learning outcomes when LLM consolidation is selected.",
+      "minItems": 10,
+      "maxItems": 15,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "programme_bloom_distribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["counts", "percentages", "classified", "unclassified", "total_courses"],
+      "properties": {
+        "counts": {
+          "$ref": "#/$defs/bloom_counts"
+        },
+        "percentages": {
+          "$ref": "#/$defs/bloom_percentages"
+        },
+        "classified": { "type": "integer", "minimum": 0 },
+        "unclassified": { "type": "integer", "minimum": 0 },
+        "total_courses": { "type": "integer", "minimum": 0 }
+      }
+    }
+  },
+  "$defs": {
+    "bloom_counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["Remember", "Understand", "Apply", "Analyze", "Evaluate", "Create"],
+      "properties": {
+        "Remember": { "type": "integer", "minimum": 0 },
+        "Understand": { "type": "integer", "minimum": 0 },
+        "Apply": { "type": "integer", "minimum": 0 },
+        "Analyze": { "type": "integer", "minimum": 0 },
+        "Evaluate": { "type": "integer", "minimum": 0 },
+        "Create": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "bloom_percentages": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["Remember", "Understand", "Apply", "Analyze", "Evaluate", "Create"],
+      "properties": {
+        "Remember": { "type": "number", "minimum": 0, "maximum": 100 },
+        "Understand": { "type": "number", "minimum": 0, "maximum": 100 },
+        "Apply": { "type": "number", "minimum": 0, "maximum": 100 },
+        "Analyze": { "type": "number", "minimum": 0, "maximum": 100 },
+        "Evaluate": { "type": "number", "minimum": 0, "maximum": 100 },
+        "Create": { "type": "number", "minimum": 0, "maximum": 100 }
+      }
+    }
+  }
+}

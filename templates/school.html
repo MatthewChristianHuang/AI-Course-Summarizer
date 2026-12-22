@@ -4,15 +4,42 @@
 <nav class="breadcrumbs"><a href="{{ url_for('dashboard') }}">Workspace</a><span>/</span><span>{{ school.name }}</span></nav>
 <section class="hero detail-hero">
   <div><p class="eyebrow">SCHOOL AREA · {{ school.metadata.university_name }}</p><h1>{{ school.name }}</h1>
-    {% if school.metadata.school_learning_outcomes %}<p class="hero-copy">{{ school.metadata.school_learning_outcomes|length }} school learning outcome(s)</p>{% endif %}
   </div>
   <div class="hero-actions">
     {% if school.generated_pdf_url %}<a class="button button-outline" href="{{ url_for('download_pdf', node_id=school._id) }}">Download school PDF</a><a class="button button-quiet" href="{{ url_for('download_json', node_id=school._id) }}">JSON</a>{% endif %}
-    <form method="post" action="{{ url_for('delete_school', school_id=school._id) }}" onsubmit="return confirm('Delete this school and all its courses, lectures, reports, uploads, and course drafts? This cannot be undone.');">
+    <form method="post" action="{{ url_for('delete_school', school_id=school._id) }}" onsubmit="return confirm('Delete this school and all its programmes, courses, lectures, reports, uploads, and course drafts? This cannot be undone.');">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
       <button class="button button-quiet" type="submit">Delete school and all data</button>
     </form>
   </div>
+</section>
+
+<section class="panel compact-panel">
+  <div class="section-heading"><div><p class="eyebrow">ADMINISTRATOR</p><h2>Create a programme</h2></div></div>
+  <form method="post" action="{{ url_for('create_programme', school_id=school._id) }}" class="form-grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Programme name<input name="name" required maxlength="160" placeholder="Bachelor of Computing"></label>
+    <label>Programme code <span class="optional">(optional)</span><input name="code" maxlength="40" placeholder="BCOMP"></label>
+    <div class="span-all form-actions"><button class="button" type="submit">Create programme</button></div>
+  </form>
+</section>
+
+<section class="content-section">
+  <div class="section-heading"><div><p class="eyebrow">PROGRAMMES</p><h2>Programmes in this school</h2></div></div>
+  {% if programmes %}
+  <div class="card-grid">
+    {% for programme in programmes %}
+    <article class="card">
+      {% set programme_course_count = programme.metadata.course_ids|default([], true)|length %}
+      <div class="card-topline"><span class="tag">{{ programme.code or 'PROGRAMME' }}</span><span class="muted">{{ programme.created_at[:10] }}</span></div>
+      <h3><a href="{{ url_for('programme_detail', programme_id=programme._id) }}">{{ programme.name }}</a></h3>
+      <p class="muted small">{{ programme_course_count }} course{% if programme_course_count != 1 %}s{% endif %}</p>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state"><strong>No programmes yet</strong><span>Create a programme above to organize courses under this school.</span></div>
+  {% endif %}
 </section>
 
 <section class="panel">
@@ -36,6 +63,11 @@
   <div class="section-heading"><div><p class="eyebrow">COURSES</p><h2>Courses in this school</h2></div>
     <form method="post" action="{{ url_for('aggregate_school', school_id=school._id) }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label class="consent" for="use-school-llm-outcomes">
+        <input id="use-school-llm-outcomes" type="checkbox" name="use_llm_outcomes">
+        Use OpenRouter to consolidate course outcomes into 10–15 school-level outcomes.
+      </label>
+      <p class="privacy-note">Only course learning outcomes are sent to OpenRouter when this option is selected.</p>
       <button class="button" type="submit">Regenerate school summary</button>
     </form>
   </div>

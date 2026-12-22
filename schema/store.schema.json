@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Local Course Summarizer Store",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["nodes"],
+  "properties": {
+    "nodes": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "school_node.schema.json"
+          },
+          {
+            "$ref": "programme_node.schema.json"
+          },
+          {
+            "$ref": "course_node.schema.json"
+          },
+          {
+            "$ref": "lecture_node.schema.json"
+          }
+        ]
+      }
+    }
+  }
+}

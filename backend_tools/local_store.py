@@ -10,6 +10,8 @@ import threading
 from typing import Any
 from uuid import uuid4
 
+from backend_tools.schema_validation import validate_node
+
 
 _STORE_LOCK = threading.RLock()
 
@@ -110,6 +112,7 @@ class LocalStore:
             data = self._read()
             if any(existing.get("_id") == node.get("_id") for existing in data["nodes"]):
                 raise ValueError("A node with this identifier already exists.")
+            validate_node(node)
             data["nodes"].append(node)
             self._write(data)
             return node
@@ -124,6 +127,7 @@ class LocalStore:
             for index, node in enumerate(data["nodes"]):
                 if node.get("_id") == node_id:
                     updated = {**node, **updates, "updated_at": utc_now()}
+                    validate_node(updated)
                     data["nodes"][index] = updated
                     self._write(data)
                     return updated

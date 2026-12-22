@@ -8,11 +8,10 @@
     "course_code",
     "course_description",
     "total_lectures_aggregated",
-    "summary",
     "overall_learning_outcomes",
     "course_topics",
     "course_bloom_distribution",
-    "overall_bloom_alignment",
+    "overall_bloom_level",
     "lectures_included"
   ],
   "properties": {
@@ -20,9 +19,9 @@
     "course_code": { "type": "string" },
     "course_description": { "type": "string" },
     "total_lectures_aggregated": { "type": "integer" },
-    "summary": { "type": "string" },
     "overall_learning_outcomes": {
       "type": "array",
+      "description": "Consolidated course-level outcomes. The web app's optional LLM consolidation returns 10 to 15 outcomes.",
       "items": { "type": "string" }
     },
     "course_topics": {
@@ -62,16 +61,7 @@
         "total_lectures": { "type": "integer", "minimum": 0 }
       }
     },
-    "overall_bloom_alignment": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["primary_level", "is_aligned", "alignment_summary"],
-      "properties": {
-        "primary_level": { "type": "string" },
-        "is_aligned": { "type": "boolean" },
-        "alignment_summary": { "type": "string" }
-      }
-    },
+    "overall_bloom_level": { "type": "string" },
     "lectures_included": {
       "type": "array",
       "items": {

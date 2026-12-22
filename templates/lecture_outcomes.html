@@ -28,14 +28,20 @@
   <p class="muted">All outcomes are included. Source-stated outcomes were identified in the lecture material; generated outcomes were inferred from its content.</p>
   <form method="post" action="{{ url_for('lecture_outcomes', draft_id=draft_id) }}" class="form-grid">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% set outcome_assessments = outline.learning_outcome_assessments|default([], true) %}
     <ul class="span-all">
       {% for outcome in outline.learning_outcomes %}
-      <li>{{ outcome }} <span class="tag">{{ outcome_origins[loop.index0] }}</span></li>
+      {% set assessment = outcome_assessments[loop.index0] if loop.index0 < outcome_assessments|length else none %}
+      <li>
+        {{ outcome }}
+        <span class="tag">{{ outcome_origins[loop.index0] }}</span>
+        <span class="tag">Bloom: {{ assessment.bloom_level if assessment else 'Not determined' }}</span>
+      </li>
       {% endfor %}
     </ul>
     <div class="span-all form-actions">
       <button class="button" type="submit">
-        {% if batch_count and batch_count > 1 and batch_index < batch_count %}
+        {% if has_pending_batch %}
         Save lecture and continue
         {% else %}
         Create lecture summary
@@ -59,7 +65,7 @@
 <form method="post" action="{{ url_for('cancel_lecture_draft', draft_id=draft_id) }}">
   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
   <button class="button button-quiet" type="submit">
-    {% if batch_count and batch_count > 1 %}Discard remaining batch{% else %}Discard draft{% endif %}
+    {% if has_pending_batch %}Discard remaining batch{% else %}Discard draft{% endif %}
   </button>
 </form>
 {% endblock %}

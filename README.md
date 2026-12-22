@@ -88,9 +88,9 @@ functions document their purpose, inputs, and outputs in their docstrings.
 
 ### Standalone aggregation for external summarizers
 
-Aggregation is deterministic and independent of the lecture-generation model.
-Supervisors can export their own lecture summaries to the versioned JSON
-contracts and use the same aggregation functions as the web app:
+Standalone aggregation is deterministic and does not call an LLM. Supervisors
+can export lecture summaries to the versioned JSON contracts and use the same
+aggregation functions as the web app:
 
 ```powershell
 python -m backend_tools.aggregation course .\course-input.json --output .\course-summary.json
@@ -103,8 +103,9 @@ It has `schema_version: 1`, one `course` object (`course_code`,
 `course_title`, `course_description`), and a non-empty `lectures` array. Each
 lecture supplies `lecture_no`, `lecture_title`, `learning_outcomes`, and
 `topics` (`topic` plus `subtopics`). Optional values include
-`source_document`, `node_id`, a prewritten `summary`, `bloom_level`, and
-`bloom_alignment` (`is_aligned` and `alignment_percent`). Example:
+`source_document`, `node_id`, and `bloom_level`.
+Bloom levels are assigned from learning outcomes; topics and subtopics are
+not evaluated for alignment. Example:
 
 ```json
 {
@@ -126,12 +127,7 @@ lecture supplies `lecture_no`, `lecture_title`, `learning_outcomes`, and
           "subtopics": ["Conditionals", "Loops"]
         }
       ],
-      "summary": "Introduces conditionals and loops.",
-      "bloom_level": "Understand",
-      "bloom_alignment": {
-        "is_aligned": true,
-        "alignment_percent": 100
-      }
+      "bloom_level": "Understand"
     }
   ]
 }
@@ -142,22 +138,22 @@ The course result follows
 contains merged outcomes, case-insensitively merged topic names, deduplicated
 subtopics, lecture coverage, included lecture identifiers, and a Bloom
 distribution with the number and percentage of classified lectures at each
-level. Unclassified lectures are reported separately; percentages use only
-lectures with a recognized Bloom level.
-It also includes a concise summary assembled from the supplied lecture summary
-strings; this text is concatenated, not regenerated.
+level. `overall_bloom_level` is the most prevalent lecture Bloom level.
+Unclassified lectures are reported separately; percentages use only lectures
+with a recognized Bloom level. The web app can optionally send only lecture
+learning outcomes to OpenRouter to consolidate them into 10-15 distinct,
+course-level outcomes; this requires selecting the consent checkbox when
+generating the course report. Standalone aggregation remains deterministic.
 
 School input follows
 [`school_aggregation_input.schema.json`](./schema/school_aggregation_input.schema.json).
 It has `schema_version: 1`, a `school` object, and a non-empty `courses`
-array. Each course provides its code, title, and assigned lecturer, plus
-either:
+array. Each course provides its code, title, and assigned lecturer, plus either:
 
 - `lectures` in the same normalized format above, for aggregation directly
   from lecture summaries; or
-- `course_summary`, containing `overall_learning_outcomes` and
-  `overall_bloom_alignment`, for consuming an existing course report without
-  the original lecture records.
+- `learning_outcomes` and `bloom_level`, for aggregation without the original
+  lecture records.
 
 The school result follows
 [`school_summary.schema.json`](./schema/school_summary.schema.json). Its Bloom
@@ -181,34 +177,49 @@ unsupported schema versions are rejected rather than silently interpreted.
 5. Review and download the generated lecture PDF and JSON. Lecture reports
    distinguish the lecture title from the course title; the PDF labels each
    learning outcome as source-stated or generated, while JSON provenance
-   records explicit or inferred outcomes. Bloom levels and topic/subtopic
-   alignment are displayed only in the Bloom section.
-6. Generate or regenerate a course aggregation from the course. The
-   course JSON follows the
+   records explicit or inferred outcomes. The Bloom level is displayed in the
+   report and is based on learning outcomes, not topic or subtopic alignment.
+6. Generate or regenerate a course aggregation from the course. Optionally
+   select LLM consolidation to turn the lecture outcomes into 10-15 distinct
+   course-level outcomes; only the outcomes are sent to OpenRouter. The course
+   JSON follows the
    [`course_summary.schema.json`](./schema/course_summary.schema.json) schema.
 
-The lecture outline is generated with OpenRouter. The upload form requires
-explicit consent for each document sent to the hosted service. Follow the
-privacy instructions in [Configure OpenRouter](#configure-openrouter).
+Lecture outlines are generated with OpenRouter. The upload form requires
+explicit consent for each document sent to the hosted service. Course-level,
+school-level, and programme-level LLM consolidation each have a separate opt-in.
+Follow the privacy instructions in [Configure OpenRouter](#configure-openrouter).
 
 ### Administrator workflow
 
 1. Select **Demo Administrator**.
-2. Create a school area with university name, school name, and optional school
-   learning outcomes.
-3. Create courses inside the school with a course code, description, and
+2. Create a school area with a school name and optional school code.
+3. Create programmes inside the school with a programme name and optional
+   programme code.
+4. Create courses inside the school with a course code, description, and
    one or more assigned demo lecturers.
-4. View each course without editing it.
-5. Regenerate the school PDF/JSON at any time. School JSON follows the
+5. Open a programme and search for courses by course code to add them. Courses
+   can come from any school.
+6. Generate a programme PDF/JSON summary. Optionally select the OpenRouter
+   consolidation checkbox to derive 10–15 programme-level learning outcomes
+   from the programme courses' learning outcomes; only those outcomes are sent
+   to the hosted service. Programme JSON follows the
+   [`programme_summary.schema.json`](./schema/programme_summary.schema.json)
+   schema and includes the Bloom distribution.
+7. View each course without editing it.
+8. Regenerate the school PDF/JSON at any time. School JSON follows the
    [`school_summary.schema.json`](./schema/school_summary.schema.json) schema
-   and includes the Bloom distribution.
+   and includes the Bloom distribution. Optionally select the OpenRouter
+   consolidation checkbox to derive 10–15 school-level learning outcomes from
+   the courses' learning outcomes; only those outcomes are sent to the hosted
+   service.
 
 ### Storage and data model
 
 [`Instructions.md`](./Instructions.md) specifies MongoDB, but also says not to
-create the database yet. This implementation therefore uses a small, atomic JSON-backed local
-store, not MongoDB. School, course, and lecture entries use the specified
-`type`, `name`, `code`, `parent_id`, `created_by`, `assigned_user_ids`,
+create the database yet. This implementation therefore uses a small, atomic
+JSON-backed local store, not MongoDB. School, programme, course, and lecture
+entries use the specified `type`, `name`, `code`, `parent_id`, `created_by`, `assigned_user_ids`,
 `metadata`, `parsed_data`, `generated_pdf_url`, `created_at`, and
 `updated_at` fields. IDs and demo user assignments are local strings for this
 prototype. No MongoDB server or database is created.
@@ -218,19 +229,24 @@ replacement is atomic and process-local writes are locked, but it is not a
 multi-worker database and has no account security, backup service, or
 cross-process transaction guarantees.
 
-### Bloom alignment
+Stored node formats are described by the [`store.schema.json`](./schema/store.schema.json)
+and the per-type [`school_node.schema.json`](./schema/school_node.schema.json),
+[`programme_node.schema.json`](./schema/programme_node.schema.json),
+[`course_node.schema.json`](./schema/course_node.schema.json), and
+[`lecture_node.schema.json`](./schema/lecture_node.schema.json). The existing
+[`lecture_summary.schema.json`](./schema/lecture_summary.schema.json) describes
+the generated lecture outline inside a lecture node, not the whole stored node.
+New node additions and updates are validated against the per-type schemas, and
+generated lecture outlines are checked against the outline schema. Existing
+stored records are not automatically migrated. Schemas are loaded for each
+validation, so updates apply to subsequent node writes and lecture generations.
 
-The app estimates topic and subtopic alignment using a small local action-verb
-mapping and the canonical Bloom level. Common label variants (such as
-“Analysis” and “Analyzing”) are normalized to the six standard names before
-aggregation; unknown labels are treated as undetermined. It reports the
-exact-match percentage among descriptions containing recognized verbs;
-descriptions without a
-recognized action verb are marked unassessed, not guessed. This is a
-transparent heuristic, not a validated pedagogical assessment. Reports
-explicitly describe the heuristic and should be reviewed by a lecturer. School
-reports derive alignment from the current lecture records, even if a lecturer
-has not generated or refreshed the course aggregation yet.
+### Bloom levels
+
+Each lecture's Bloom level is taken from its learning outcomes. Topics and
+subtopics are not classified or checked for alignment. Course and school
+reports aggregate the existing lecture and course levels without computing
+alignment.
 
 ### Tests
 
@@ -315,7 +331,9 @@ The model defaults to `openrouter/free`. For long lectures, increase
 `--max-input-characters` if needed; the generator rejects oversized content
 rather than silently truncating it. To generate JSON without a PDF, pass
 `--no-pdf`. The output shape is described in
-[`course_lecture.schema.json`](./schema/course_lecture.schema.json).
+[`lecture_summary.schema.json`](./schema/lecture_summary.schema.json). Each JSON
+includes a `learning_outcome_assessments` entry for every outcome, and the
+lecture report shows each level plus a distribution chart.
 
 ### OpenRouter model and privacy
 

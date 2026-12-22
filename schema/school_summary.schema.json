@@ -7,7 +7,6 @@
     "university_name",
     "school_name",
     "date_created",
-    "school_learning_outcomes",
     "courses_overview",
     "school_bloom_distribution"
   ],
@@ -22,18 +21,12 @@
       "type": "string",
       "format": "date-time"
     },
-    "school_learning_outcomes": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      }
-    },
     "courses_overview": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["course_code", "course_title", "assigned_lecturer", "bloom_level", "is_bloom_aligned"],
+        "required": ["course_code", "course_title", "assigned_lecturer", "bloom_level"],
         "properties": {
           "course_code": {
             "type": "string"
@@ -46,11 +39,19 @@
           },
           "bloom_level": {
             "type": "string"
-          },
-          "is_bloom_aligned": {
-            "type": "boolean"
           }
         }
+      }
+    },
+    "overall_learning_outcomes": {
+      "type": "array",
+      "description": "Optional 10 to 15 school-level outcomes consolidated from course learning outcomes when LLM consolidation is selected.",
+      "minItems": 10,
+      "maxItems": 15,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
       }
     },
     "school_bloom_distribution": {
