@@ -120,6 +120,19 @@ class ProgrammeGenerationTests(unittest.TestCase):
             },
         )
 
+    def _confirm_report(
+        self,
+        response: object,
+        outcomes: list[str] | None = None,
+    ) -> object:
+        review_url = response.headers["Location"]
+        review = self.client.get(review_url)
+        self.assertEqual(review.status_code, 200)
+        data = {"csrf_token": self.csrf_token}
+        if outcomes is not None:
+            data["learning_outcomes"] = outcomes
+        return self.client.post(review_url, data=data)
+
     def test_opt_in_aggregates_cross_school_course_outcomes(self) -> None:
         outcomes = [f"Programme outcome {index}." for index in range(10)]
         with (
@@ -128,11 +141,16 @@ class ProgrammeGenerationTests(unittest.TestCase):
                 "generate_programme_learning_outcomes",
                 return_value=outcomes,
             ) as generate,
-            patch.object(app_module, "render_pdf"),
+            patch.object(app_module, "render_pdf") as render,
         ):
             response = self._post_aggregation(use_llm_outcomes=True)
+            finalized = self._confirm_report(
+                response,
+                ["Confirmed programme outcome."],
+            )
 
         self.assertEqual(response.status_code, 302)
+        self.assertEqual(finalized.status_code, 302)
         generate.assert_called_once_with(
             [
                 "Apply concepts from course one.",
@@ -142,7 +160,10 @@ class ProgrammeGenerationTests(unittest.TestCase):
         )
         report_path = self.store.reports_dir / f"{self.programme['_id']}.json"
         report = json.loads(report_path.read_text(encoding="utf-8"))
-        self.assertEqual(report["overall_learning_outcomes"], outcomes)
+        self.assertEqual(
+            report["overall_learning_outcomes"],
+            ["Confirmed programme outcome."],
+        )
         self.assertEqual(report["school_name"], "Home School")
         self.assertEqual(
             {course["course_code"] for course in report["courses_overview"]},
@@ -157,17 +178,29 @@ class ProgrammeGenerationTests(unittest.TestCase):
             stored_programme["parsed_data"]["programme_summary"][
                 "overall_learning_outcomes"
             ],
-            outcomes,
+            ["Confirmed programme outcome."],
+        )
+        report_sections = render.call_args.args[3]
+        self.assertIn(
+            ("Overall Programme Learning Outcomes", ["Confirmed programme outcome."]),
+            report_sections,
+        )
+        self.assertIn(
+            "Bloom Distribution by Course", [title for title, _ in report_sections]
         )
 
     def test_default_report_does_not_send_outcomes_to_llm(self) -> None:
         with (
-            patch.object(app_module, "generate_programme_learning_outcomes") as generate,
+            patch.object(
+                app_module, "generate_programme_learning_outcomes"
+            ) as generate,
             patch.object(app_module, "render_pdf"),
         ):
             response = self._post_aggregation(use_llm_outcomes=False)
+            finalized = self._confirm_report(response)
 
         self.assertEqual(response.status_code, 302)
+        self.assertEqual(finalized.status_code, 302)
         generate.assert_not_called()
         report = json.loads(
             (self.store.reports_dir / f"{self.programme['_id']}.json").read_text(
@@ -197,7 +230,8 @@ class ProgrammeGenerationTests(unittest.TestCase):
         )
 
     def test_adding_course_invalidates_programme_report(self) -> None:
-        self._post_aggregation(use_llm_outcomes=False)
+        response = self._post_aggregation(use_llm_outcomes=False)
+        self._confirm_report(response)
         added_course = self.store.add_node(
             _node(
                 "COURSE",
@@ -233,7 +267,8 @@ class ProgrammeGenerationTests(unittest.TestCase):
             path.write_bytes(b"test pdf")
 
         with patch.object(app_module, "render_pdf", side_effect=write_fake_pdf):
-            self._post_aggregation(use_llm_outcomes=False)
+            response = self._post_aggregation(use_llm_outcomes=False)
+            self._confirm_report(response)
 
         self.assertTrue(
             (self.store.reports_dir / f"{self.programme['_id']}.pdf").exists()

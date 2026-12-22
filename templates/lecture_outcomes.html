@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_learning_outcome_editor.html" import outcome_editor %}
 {% block title %}Review lecture summary · Course Summarizer{% endblock %}
 {% block content %}
 <nav class="breadcrumbs">
@@ -25,20 +26,17 @@
   <div class="section-heading">
     <div><p class="eyebrow">LEARNING OUTCOMES</p><h2>Source-stated or generated</h2></div>
   </div>
-  <p class="muted">All outcomes are included. Source-stated outcomes were identified in the lecture material; generated outcomes were inferred from its content.</p>
+  <p class="muted">Review, edit, add, or remove outcomes before creating the lecture summary. Bloom assessments are retained for unchanged outcomes; new or edited outcomes are marked as not determined.</p>
   <form method="post" action="{{ url_for('lecture_outcomes', draft_id=draft_id) }}" class="form-grid">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    {% set outcome_assessments = outline.learning_outcome_assessments|default([], true) %}
-    <ul class="span-all">
-      {% for outcome in outline.learning_outcomes %}
-      {% set assessment = outcome_assessments[loop.index0] if loop.index0 < outcome_assessments|length else none %}
-      <li>
-        {{ outcome }}
-        <span class="tag">{{ outcome_origins[loop.index0] }}</span>
-        <span class="tag">Bloom: {{ assessment.bloom_level if assessment else 'Not determined' }}</span>
-      </li>
-      {% endfor %}
-    </ul>
+    <div class="span-all">
+      {{ outcome_editor(
+        outline.learning_outcomes|default([], true),
+        "lecture",
+        outcome_origins,
+        outline.learning_outcome_assessments|default([], true)
+      ) }}
+    </div>
     <div class="span-all form-actions">
       <button class="button" type="submit">
         {% if has_pending_batch %}

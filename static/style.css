@@ -95,6 +95,8 @@ input:focus, select:focus, textarea:focus { border-color: #4e9ab7; box-shadow: 0
 .outcome-choice input { margin-top: 5px; }
 .outcome-choice .tag { margin-left: 5px; vertical-align: middle; }
 .choice-field > label:last-child { margin-top: 13px; }
+.learning-outcome-editor-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px; margin-bottom: 12px; }
+.learning-outcome-editor-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; padding-bottom: 4px; }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--blue); }
 .consent { display: flex; align-items: center; gap: 9px; color: #7c4b16; }
 .privacy-note { margin: -11px 0 0; color: #8b5c26; font-size: 11px; }
@@ -183,6 +185,8 @@ blockquote cite { display: block; margin-top: 5px; color: var(--muted); font-siz
   .form-grid, .report-grid { grid-template-columns: 1fr; }
   .panel { padding: 21px 18px; }
   .form-actions, .inline-form { align-items: stretch; flex-direction: column; }
+  .learning-outcome-editor-row { grid-template-columns: 1fr; }
+  .learning-outcome-editor-meta { padding-bottom: 0; }
   .inline-form select { min-width: 0; }
   .span-all { grid-column: auto; }
   .span-all.form-actions { grid-column: auto; }

@@ -21,7 +21,7 @@
     "total_lectures_aggregated": { "type": "integer" },
     "overall_learning_outcomes": {
       "type": "array",
-      "description": "Consolidated course-level outcomes. The web app's optional LLM consolidation returns 10 to 15 outcomes.",
+      "description": "Course-level outcomes confirmed by the user before the report is finalized. Optional LLM consolidation initially returns 10 to 15 outcomes.",
       "items": { "type": "string" }
     },
     "course_topics": {

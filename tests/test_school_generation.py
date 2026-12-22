@@ -68,9 +68,7 @@ class SchoolGenerationTests(unittest.TestCase):
                 [],
                 {"sequence_number": 1, "source_filename": "lecture.pdf"},
                 {
-                    "learning_outcomes": [
-                        "Analyze evidence from course two."
-                    ],
+                    "learning_outcomes": ["Analyze evidence from course two."],
                     "lecture_title": "Course Two Outcomes",
                     "topics": [],
                     "bloom_level": "Analyze",
@@ -96,18 +94,39 @@ class SchoolGenerationTests(unittest.TestCase):
             },
         )
 
+    def _confirm_report(
+        self,
+        response: object,
+        outcomes: list[str] | None = None,
+    ) -> object:
+        review_url = response.headers["Location"]
+        review = self.client.get(review_url)
+        self.assertEqual(review.status_code, 200)
+        data = {"csrf_token": self.csrf_token}
+        if outcomes is not None:
+            data["learning_outcomes"] = outcomes
+        return self.client.post(review_url, data=data)
+
     def test_default_school_report_does_not_send_outcomes_to_llm(self) -> None:
         with (
             patch.object(app_module, "generate_school_learning_outcomes") as generate,
             patch.object(app_module, "render_pdf"),
         ):
             response = self._post_aggregation(use_llm_outcomes=False)
+            finalized = self._confirm_report(
+                response,
+                ["Manually added school outcome."],
+            )
 
         self.assertEqual(response.status_code, 302)
+        self.assertEqual(finalized.status_code, 302)
         generate.assert_not_called()
         report_path = self.store.reports_dir / f"{self.school['_id']}.json"
         report = json.loads(report_path.read_text(encoding="utf-8"))
-        self.assertNotIn("overall_learning_outcomes", report)
+        self.assertEqual(
+            report["overall_learning_outcomes"],
+            ["Manually added school outcome."],
+        )
 
     def test_opt_in_aggregates_course_outcomes_and_validates_report(self) -> None:
         outcomes = [f"School outcome {index}." for index in range(10)]
@@ -117,11 +136,16 @@ class SchoolGenerationTests(unittest.TestCase):
                 "generate_school_learning_outcomes",
                 return_value=outcomes,
             ) as generate,
-            patch.object(app_module, "render_pdf"),
+            patch.object(app_module, "render_pdf") as render,
         ):
             response = self._post_aggregation(use_llm_outcomes=True)
+            finalized = self._confirm_report(
+                response,
+                ["Confirmed school outcome."],
+            )
 
         self.assertEqual(response.status_code, 302)
+        self.assertEqual(finalized.status_code, 302)
         generate.assert_called_once_with(
             [
                 "Apply concepts from course one.",
@@ -131,11 +155,22 @@ class SchoolGenerationTests(unittest.TestCase):
         )
         report_path = self.store.reports_dir / f"{self.school['_id']}.json"
         report = json.loads(report_path.read_text(encoding="utf-8"))
-        self.assertEqual(report["overall_learning_outcomes"], outcomes)
+        self.assertEqual(
+            report["overall_learning_outcomes"],
+            ["Confirmed school outcome."],
+        )
         stored_school = self.store.get_node(self.school["_id"])
         self.assertEqual(
             stored_school["parsed_data"]["school_summary"]["overall_learning_outcomes"],
-            outcomes,
+            ["Confirmed school outcome."],
+        )
+        report_sections = render.call_args.args[3]
+        self.assertIn(
+            ("Overall School Learning Outcomes", ["Confirmed school outcome."]),
+            report_sections,
+        )
+        self.assertIn(
+            "Bloom Distribution by Course", [title for title, _ in report_sections]
         )
 
     def test_schema_rejects_invalid_llm_school_outcome_count(self) -> None:

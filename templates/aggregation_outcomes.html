@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_learning_outcome_editor.html" import outcome_editor %}
+{% block title %}Confirm learning outcomes · Course Summarizer{% endblock %}
+{% block content %}
+<nav class="breadcrumbs">
+  <a href="{{ url_for('dashboard') }}">Workspace</a><span>/</span>
+  <span>Confirm {{ node.type|lower }} learning outcomes</span>
+</nav>
+<section class="hero">
+  <div>
+    <p class="eyebrow">{{ node.type }} REPORT · REVIEW BEFORE FINALIZING</p>
+    <h1>Confirm learning outcomes</h1>
+    <p class="hero-copy">{{ node.name }}</p>
+  </div>
+</section>
+
+{% if error %}
+<div class="flash flash-error" role="alert">{{ error }}</div>
+{% endif %}
+
+<section class="panel panel-accent">
+  <div class="section-heading">
+    <div><p class="eyebrow">LEARNING OUTCOMES</p><h2>Review and edit</h2></div>
+  </div>
+  {% if outcomes %}
+  <p class="muted">Edit, add, or remove outcomes. The report and its PDF will only be saved after you confirm this list.</p>
+  {% else %}
+  <p class="muted">There are no generated outcomes in this report. You can add outcomes here, or finalize the report without them.</p>
+  {% endif %}
+  <form method="post" action="{{ url_for('confirm_aggregation_outcomes', draft_id=draft_id) }}" class="form-grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="span-all">
+      {{ outcome_editor(outcomes, "aggregation") }}
+    </div>
+    <div class="span-all form-actions">
+      <button class="button" type="submit">Confirm and finalize report</button>
+      <button class="button button-quiet" type="submit" name="action" value="discard" formnovalidate>Discard report draft</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

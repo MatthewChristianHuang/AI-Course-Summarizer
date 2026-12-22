@@ -45,9 +45,7 @@
     },
     "overall_learning_outcomes": {
       "type": "array",
-      "description": "Optional 10 to 15 school-level outcomes consolidated from course learning outcomes when LLM consolidation is selected.",
-      "minItems": 10,
-      "maxItems": 15,
+      "description": "Optional school-level learning outcomes confirmed by the user before the report is finalized.",
       "uniqueItems": true,
       "items": {
         "type": "string",

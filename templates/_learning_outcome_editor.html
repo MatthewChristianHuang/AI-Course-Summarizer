@@ -1,0 +1,48 @@
+{% macro outcome_editor(outcomes, prefix, origins=none, assessments=none) -%}
+<div id="{{ prefix }}-outcomes" data-outcome-list>
+  {% for outcome in outcomes %}
+  {% set index = loop.index0 %}
+  {% set assessment = assessments[index] if assessments and index < assessments|length else none %}
+  <div class="learning-outcome-editor-row" data-outcome-row>
+    <label>
+      Learning outcome {{ loop.index }}
+      <textarea name="learning_outcomes" rows="3" required>{{ outcome }}</textarea>
+    </label>
+    <div class="learning-outcome-editor-meta">
+      {% if origins and index < origins|length %}<span class="tag">{{ origins[index] }}</span>{% endif %}
+      {% if assessments is not none %}<span class="tag">Bloom: {{ assessment.bloom_level if assessment and assessment.bloom_level else 'Not determined' }}</span>{% endif %}
+      <button class="button button-quiet button-small" type="button" data-remove-outcome>Remove</button>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+<button class="button button-outline button-small" type="button" data-add-outcome>Add learning outcome</button>
+<template id="{{ prefix }}-outcome-template">
+  <div class="learning-outcome-editor-row" data-outcome-row>
+    <label>
+      New learning outcome
+      <textarea name="learning_outcomes" rows="3" required></textarea>
+    </label>
+    <div class="learning-outcome-editor-meta">
+      <button class="button button-quiet button-small" type="button" data-remove-outcome>Remove</button>
+    </div>
+  </div>
+</template>
+<script>
+  (() => {
+    const list = document.getElementById("{{ prefix }}-outcomes");
+    const template = document.getElementById("{{ prefix }}-outcome-template");
+    const addButton = document.querySelector("[data-add-outcome]");
+    if (!list || !template || !addButton) return;
+    addButton.addEventListener("click", () => {
+      const row = template.content.firstElementChild.cloneNode(true);
+      list.appendChild(row);
+      row.querySelector("textarea").focus();
+    });
+    list.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-remove-outcome]");
+      if (button) button.closest("[data-outcome-row]").remove();
+    });
+  })();
+</script>
+{%- endmacro %}
