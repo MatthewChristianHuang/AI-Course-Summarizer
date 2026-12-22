@@ -63,6 +63,11 @@
   <div class="section-heading"><div><p class="eyebrow">COURSES</p><h2>Courses in this school</h2></div>
     <form method="post" action="{{ url_for('aggregate_school', school_id=school._id) }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label class="consent" for="use-school-llm-outcomes">
+        <input id="use-school-llm-outcomes" type="checkbox" name="use_llm_outcomes">
+        Use OpenRouter to consolidate course outcomes into 10–15 school-level outcomes.
+      </label>
+      <p class="privacy-note">Only course learning outcomes are sent to OpenRouter when this option is selected.</p>
       <button class="button" type="submit">Regenerate school summary</button>
     </form>
   </div>

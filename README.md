@@ -203,7 +203,10 @@ LLM consolidation has a separate opt-in. Follow the privacy instructions in
 6. View each course without editing it.
 7. Regenerate the school PDF/JSON at any time. School JSON follows the
    [`school_summary.schema.json`](./schema/school_summary.schema.json) schema
-   and includes the Bloom distribution.
+   and includes the Bloom distribution. Optionally select the OpenRouter
+   consolidation checkbox to derive 10–15 school-level learning outcomes from
+   the courses' learning outcomes; this sends only those outcomes to the hosted
+   service.
 
 ### Storage and data model
 

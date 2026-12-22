@@ -1,4 +1,4 @@
-"""Generate consolidated course-level learning outcomes with OpenRouter."""
+"""Generate consolidated course- and school-level learning outcomes."""
 
 from __future__ import annotations
 
@@ -15,13 +15,13 @@ _MIN_OUTCOMES = 10
 _MAX_OUTCOMES = 15
 _MAX_INPUT_CHARACTERS = 100_000
 _PROMPT = """You are an expert curriculum designer.
-Consolidate the supplied lecture learning outcomes into 10 to 15 distinct,
-measurable course-level learning outcomes. Merge overlapping outcomes while
+Consolidate the supplied {source_level} learning outcomes into 10 to 15 distinct,
+measurable {target_level} learning outcomes. Merge overlapping outcomes while
 preserving meaningful skills and concepts. Keep every outcome grounded in the
 supplied outcomes; do not introduce new topics or unsupported capabilities.
 Each outcome should describe one assessable learner behavior and start with a
 clear action verb. Return only a JSON object with this shape:
-{"learning_outcomes":["..."]}"""
+{{"learning_outcomes":["..."]}}"""
 
 
 def _validated_outcomes(content: str) -> list[str]:
@@ -101,44 +101,53 @@ def _completion(
     return message["content"]
 
 
-def generate_course_learning_outcomes(
-    lecture_outcomes: list[str],
+def _generate_learning_outcomes(
+    source_outcomes: list[str],
+    source_level: str,
+    target_level: str,
     model: str | None = None,
     timeout: float = 120,
     openrouter_api_key: str | None = None,
 ) -> list[str]:
-    """Consolidate lecture outcomes into 10-15 distinct course outcomes.
+    """Consolidate source outcomes into 10-15 distinct outcomes at a target level.
 
     Only the supplied learning outcomes are sent to OpenRouter. Invalid model
     output receives one correction attempt, then raises an actionable error.
     """
-    if not lecture_outcomes or any(
+    if not source_outcomes or any(
         not isinstance(outcome, str) or not outcome.strip()
-        for outcome in lecture_outcomes
+        for outcome in source_outcomes
     ):
         raise ValueError(
-            "At least one non-empty lecture learning outcome is required for "
+            f"At least one non-empty {source_level} learning outcome is required for "
             "LLM consolidation."
         )
-    source_outcomes = json.dumps(lecture_outcomes, ensure_ascii=False)
-    if len(source_outcomes) > _MAX_INPUT_CHARACTERS:
+    encoded_outcomes = json.dumps(source_outcomes, ensure_ascii=False)
+    if len(encoded_outcomes) > _MAX_INPUT_CHARACTERS:
         raise ValueError(
-            f"Lecture learning outcomes exceed the {_MAX_INPUT_CHARACTERS}-character "
-            "limit for LLM consolidation."
+            f"{source_level.capitalize()} learning outcomes exceed the "
+            f"{_MAX_INPUT_CHARACTERS}-character limit for LLM consolidation."
         )
 
     api_key = openrouter_api_key or os.environ.get("OPENROUTER_API_KEY")
     if not api_key:
         raise ValueError(
             "Set the OPENROUTER_API_KEY environment variable before using "
-            "LLM course outcome consolidation."
+            "LLM learning outcome consolidation."
         )
     selected_model = model or os.environ.get("OPENROUTER_MODEL") or "openrouter/free"
     messages = [
-        {"role": "system", "content": _PROMPT},
+        {
+            "role": "system",
+            "content": _PROMPT.format(
+                source_level=source_level,
+                target_level=target_level,
+            ),
+        },
         {
             "role": "user",
-            "content": "LECTURE LEARNING OUTCOMES:\n" + source_outcomes,
+            "content": f"{source_level.upper()} LEARNING OUTCOMES:\n"
+            + encoded_outcomes,
         },
     ]
 
@@ -149,8 +158,9 @@ def generate_course_learning_outcomes(
         except ValueError as exc:
             if attempt == 1:
                 raise ValueError(
-                    "OpenRouter could not produce 10-15 valid, distinct course "
-                    f"learning outcomes after one correction attempt: {exc}"
+                    "OpenRouter could not produce 10-15 valid, distinct "
+                    f"{target_level} learning outcomes after one correction "
+                    f"attempt: {exc}"
                 ) from exc
             messages.append({"role": "assistant", "content": content})
             messages.append(
@@ -159,8 +169,42 @@ def generate_course_learning_outcomes(
                     "content": (
                         f"Correct the previous response. {exc} Return a JSON object "
                         "with exactly 10 to 15 distinct, non-empty strings in "
-                        "'learning_outcomes'."
+                        f"'learning_outcomes' as {target_level} learning outcomes."
                     ),
                 }
             )
-    raise RuntimeError("Course learning outcome generation ended unexpectedly.")
+    raise RuntimeError("Learning outcome generation ended unexpectedly.")
+
+
+def generate_course_learning_outcomes(
+    lecture_outcomes: list[str],
+    model: str | None = None,
+    timeout: float = 120,
+    openrouter_api_key: str | None = None,
+) -> list[str]:
+    """Consolidate lecture outcomes into 10-15 distinct course outcomes."""
+    return _generate_learning_outcomes(
+        lecture_outcomes,
+        "lecture",
+        "course-level",
+        model=model,
+        timeout=timeout,
+        openrouter_api_key=openrouter_api_key,
+    )
+
+
+def generate_school_learning_outcomes(
+    course_outcomes: list[str],
+    model: str | None = None,
+    timeout: float = 120,
+    openrouter_api_key: str | None = None,
+) -> list[str]:
+    """Consolidate course outcomes into 10-15 distinct school outcomes."""
+    return _generate_learning_outcomes(
+        course_outcomes,
+        "course",
+        "school-level",
+        model=model,
+        timeout=timeout,
+        openrouter_api_key=openrouter_api_key,
+    )

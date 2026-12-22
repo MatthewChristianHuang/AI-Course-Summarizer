@@ -23,7 +23,10 @@ from flask import (
 )
 from werkzeug.utils import secure_filename
 
-from backend_tools.CourseOutcomeGenerator import generate_course_learning_outcomes
+from backend_tools.CourseOutcomeGenerator import (
+    generate_course_learning_outcomes,
+    generate_school_learning_outcomes,
+)
 from backend_tools.LectureJsonGenerator import generate_lecture_json
 from backend_tools.aggregation import (
     aggregate_course as _aggregate_course_data,
@@ -35,6 +38,7 @@ from backend_tools.normalizer import (
     bloom_level_distribution,
     canonical_bloom_level,
 )
+from backend_tools.schema_validation import validate_json_schema
 from backend_tools.web_reports import render_pdf
 
 
@@ -1490,7 +1494,10 @@ def create_app(data_dir: Path | None = None) -> Flask:
         )
         return redirect(url_for("course_detail", course_id=course_id))
 
-    def build_school_summary(school: dict[str, Any]) -> dict[str, Any]:
+    def build_school_summary(
+        school: dict[str, Any],
+        use_llm_outcomes: bool = False,
+    ) -> dict[str, Any]:
         courses = [
             course
             for course in store.list_nodes("COURSE")
@@ -1515,6 +1522,32 @@ def create_app(data_dir: Path | None = None) -> Flask:
                     else None
                 ),
             }
+            if use_llm_outcomes:
+                course_outcomes = parsed.get("learning_outcomes", [])
+                if not isinstance(course_outcomes, list) or any(
+                    not isinstance(outcome, str) or not outcome.strip()
+                    for outcome in course_outcomes
+                ):
+                    raise ValueError(
+                        f"Course '{course.get('code') or course['name']}' has "
+                        "invalid learning outcomes."
+                    )
+                course_outcomes = list(course_outcomes)
+                if not course_outcomes and lecture_nodes:
+                    for lecture in lecture_nodes:
+                        lecture_outcomes = lecture.get("parsed_data", {}).get(
+                            "learning_outcomes", []
+                        )
+                        if not isinstance(lecture_outcomes, list) or any(
+                            not isinstance(outcome, str) or not outcome.strip()
+                            for outcome in lecture_outcomes
+                        ):
+                            raise ValueError(
+                                f"Lecture '{lecture.get('name', 'Lecture')}' has "
+                                "invalid learning outcomes."
+                            )
+                        course_outcomes.extend(lecture_outcomes)
+                normalized_course["learning_outcomes"] = course_outcomes
             if lecture_nodes:
                 normalized_course["lectures"] = [
                     {
@@ -1558,7 +1591,7 @@ def create_app(data_dir: Path | None = None) -> Flask:
                     parsed.get("overall_bloom_level", "Not determined"),
                 )
             normalized_courses.append(normalized_course)
-        return _aggregate_school_data(
+        summary = _aggregate_school_data(
             {
                 "schema_version": 1,
                 "school": {
@@ -1570,18 +1603,39 @@ def create_app(data_dir: Path | None = None) -> Flask:
                 "courses": normalized_courses,
             }
         )
+        if use_llm_outcomes:
+            course_outcomes = [
+                outcome
+                for course in normalized_courses
+                for outcome in course.get("learning_outcomes", [])
+            ]
+            summary["overall_learning_outcomes"] = (
+                generate_school_learning_outcomes(
+                    course_outcomes,
+                    model=os.environ.get("OPENROUTER_MODEL"),
+                )
+            )
+        validate_json_schema(summary, "school_summary.schema.json", "School report")
+        return summary
 
     @app.post("/schools/<school_id>/aggregate")
     def aggregate_school(school_id: str) -> Any:
         if not is_admin():
             abort(403)
         school = find_node(school_id, "SCHOOL")
+        use_llm_outcomes = request.form.get("use_llm_outcomes") == "on"
         try:
-            summary = build_school_summary(school)
+            summary = build_school_summary(
+                school,
+                use_llm_outcomes=use_llm_outcomes,
+            )
             pdf_path = store.reports_dir / f"{school_id}.pdf"
             json_path = store.reports_dir / f"{school_id}.json"
             sections = [
-                ("University and School", [summary["university_name"], summary["school_name"]]),
+                (
+                    "University and School",
+                    [summary["university_name"], summary["school_name"]],
+                ),
                 ("Date Created", [summary["date_created"]]),
                 (
                     "Courses Overview",
@@ -1610,6 +1664,14 @@ def create_app(data_dir: Path | None = None) -> Flask:
                     ],
                 ),
             ]
+            if "overall_learning_outcomes" in summary:
+                sections.insert(
+                    2,
+                    (
+                        "Overall School Learning Outcomes",
+                        summary["overall_learning_outcomes"],
+                    ),
+                )
             render_pdf(pdf_path, school["name"], summary["university_name"], sections)
             json_path.write_text(
                 json.dumps(summary, ensure_ascii=False, indent=2) + "\n",
@@ -1644,7 +1706,13 @@ def create_app(data_dir: Path | None = None) -> Flask:
         except (FileNotFoundError, OSError, RuntimeError, ValueError) as exc:
             flash(str(exc), "error")
             return redirect(url_for("school_detail", school_id=school_id))
-        flash("School aggregation regenerated.", "success")
+        flash(
+            "School aggregation regenerated with 10-15 LLM-consolidated "
+            "learning outcomes."
+            if use_llm_outcomes
+            else "School aggregation regenerated.",
+            "success",
+        )
         return redirect(url_for("school_detail", school_id=school_id))
 
     @app.get("/reports/<node_id>.pdf")
