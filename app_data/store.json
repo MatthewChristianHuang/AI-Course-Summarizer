@@ -8518,6 +8518,1690 @@
       "generated_pdf_url": "reports/552ca10c888d4f9bbc457feb5ed8ea8f.pdf",
       "created_at": "2026-11-20T12:15:59+00:00",
       "updated_at": "2026-11-20T12:15:59+00:00"
+    },
+    {
+      "_id": "cd956c9cca144b2a91cf3ed8a5c242dc",
+      "type": "LECTURE",
+      "name": "Lecture 1: Debating Inequality",
+      "code": null,
+      "parent_id": "8f0c8b408cd94977ba4147f43f7d1427",
+      "created_by": "demo-lecturer",
+      "assigned_user_ids": [],
+      "metadata": {
+        "original_file_url": "uploads/cd956c9cca144b2a91cf3ed8a5c242dc.pdf",
+        "sequence_number": 1,
+        "source_lecture_no": null,
+        "source_filename": "mit21a_461f21_sess2.pdf",
+        "course_description": "The definition, arguments for and against the theory of capitalism and its many forms.",
+        "outcome_mode": "generated"
+      },
+      "parsed_data": {
+        "summary": "This lecture covers Two Angles Used in Class; Expanding Economic Inequality: Questions and Evidence; Piketty's Capital in the Twenty-First Century; Changes in U.S. Work and Labor Markets.",
+        "course_description": "The definition, arguments for and against the theory of capitalism and its many forms.",
+        "lecture_title": "Debating Inequality",
+        "learning_outcomes": [
+          "Describe evidence of expanding economic inequality in the United States, including wage divergence by education level, rising income shares of the top 10% and top 1%, declining intergenerational mobility, and the shrinking middle class.",
+          "Explain Piketty's r > g argument and how inherited wealth can come to dominate wealth amassed through a lifetime's labor.",
+          "Assess critiques of Piketty's analysis, including data comparability across time and regions, the treatment of the post-World War II inequality decline as 'external' shocks, and the role of policy and unions.",
+          "Summarize changes in U.S. labor markets, including the decline of manufacturing employment and unionization and the rise of temporary work."
+        ],
+        "learning_outcome_assessments": [
+          {
+            "learning_outcome": "Describe evidence of expanding economic inequality in the United States, including wage divergence by education level, rising income shares of the top 10% and top 1%, declining intergenerational mobility, and the shrinking middle class.",
+            "bloom_level": "Understand"
+          },
+          {
+            "learning_outcome": "Explain Piketty's r > g argument and how inherited wealth can come to dominate wealth amassed through a lifetime's labor.",
+            "bloom_level": "Understand"
+          },
+          {
+            "learning_outcome": "Assess critiques of Piketty's analysis, including data comparability across time and regions, the treatment of the post-World War II inequality decline as 'external' shocks, and the role of policy and unions.",
+            "bloom_level": "Evaluate"
+          },
+          {
+            "learning_outcome": "Summarize changes in U.S. labor markets, including the decline of manufacturing employment and unionization and the rise of temporary work.",
+            "bloom_level": "Understand"
+          }
+        ],
+        "learning_outcome_origins": [
+          "Generated",
+          "Generated",
+          "Generated",
+          "Generated"
+        ],
+        "topics": [
+          {
+            "topic_name": "Two Angles Used in Class",
+            "subtopics": [
+              "Wide angle: theories, datasets, and other materials that give a broader picture",
+              "Close up: ethnographic focus on people's everyday lives and experiences",
+              "What does expanding inequality feel like?"
+            ]
+          },
+          {
+            "topic_name": "Expanding Economic Inequality: Questions and Evidence",
+            "subtopics": [
+              "How much of a problem is expanding inequality? How concerned should we be?",
+              "What is the evidence for expanding inequality?",
+              "What are the reasons people give for what is causing it?",
+              "Real wages have risen for college graduates and fallen for workers with a high school degree or less since 1980 (Autor, Mindell, and Reynolds, The Work of the Future)",
+              "Median real earnings of working-age men declined from 1990 to 2013 for those without much education (New York Times / Hamilton Project)",
+              "From 1979 to 2018, the U.S. income share of the top 10% of adults rose from 25% to 47%, the top 1% rose from 11% to 19%, and the bottom 50% declined from 20% to 14% (MIT Taskforce on the Work of the Future)",
+              "50% of the U.S. was defined as 'middle class' in 2015, down from 61% in 1971 (Pew Research Foundation)",
+              "Across countries, more earnings inequality is associated with lower intergenerational economic mobility (the 'Great Gatsby curve')",
+              "The U.S. has less intergenerational mobility than most wealthier countries (Economic Policy Institute)",
+              "Chicago's middle class vanishing between 1970 and 2012, mapped by median family income (Daniel Hertz, University of Chicago)",
+              "Low-skill workers in the U.S. receive lower pay than in other industrialized countries (OECD data)"
+            ]
+          },
+          {
+            "topic_name": "Piketty's Capital in the Twenty-First Century",
+            "subtopics": [
+              "Analysis of the dynamics and distribution of wealth between and within countries since the 18th century",
+              "Data drawn from 20 countries over 3 centuries, relying most heavily on wealthier countries with more complete data",
+              "r > g: when the rate of return on capital significantly exceeds the growth rate of the economy, inherited wealth grows faster than output and income",
+              "People with inherited wealth need save only a portion of their income from capital to see that capital grow more quickly than the economy as a whole",
+              "Inherited wealth may dominate wealth amassed from a lifetime's labor, with capital concentration potentially incompatible with meritocratic values and social justice in modern democratic societies",
+              "Piketty's critique of economics' passion for mathematics and purely theoretical, often ideological speculation at the expense of historical research",
+              "Critique: data challenges in comparing across time and regions",
+              "Critique: whether the decrease in inequality after World War II should be thought of simply as 'external' shocks",
+              "Critique: the role of policy and unions"
+            ]
+          },
+          {
+            "topic_name": "Changes in U.S. Work and Labor Markets",
+            "subtopics": [
+              "Manufacturing employment fell from 1/3 of all laborers (outside of agriculture) in 1960 to 1/8 in 2010 (Bureau of Labor Statistics)",
+              "Unionization of manufacturing jobs fell from 62% in 1960 to 13.6% in 2010",
+              "2.7 million workers were temp workers in 2013, the highest recorded number in the U.S.",
+              "One-fifth of job growth since the Great Recession ended in mid-2009 has been in the temp sector",
+              "The largest growth in the temp sector has been in blue collar work, where 1 in 20 blue collar workers are temps",
+              "Temps generally earn 25% less than permanent workers, have twice the rate of injuries, and have less access to benefits, pensions, etc. (ProPublica)"
+            ]
+          }
+        ],
+        "bloom_level": "Evaluate",
+        "lecture_outline": {
+          "source_document": "mit21a_461f21_sess2.pdf",
+          "lecture_title": "Debating Inequality",
+          "lecture_no": null,
+          "learning_outcomes": [
+            "Describe evidence of expanding economic inequality in the United States, including wage divergence by education level, rising income shares of the top 10% and top 1%, declining intergenerational mobility, and the shrinking middle class.",
+            "Explain Piketty's r > g argument and how inherited wealth can come to dominate wealth amassed through a lifetime's labor.",
+            "Assess critiques of Piketty's analysis, including data comparability across time and regions, the treatment of the post-World War II inequality decline as 'external' shocks, and the role of policy and unions.",
+            "Summarize changes in U.S. labor markets, including the decline of manufacturing employment and unionization and the rise of temporary work."
+          ],
+          "learning_outcome_assessments": [
+            {
+              "learning_outcome": "Describe evidence of expanding economic inequality in the United States, including wage divergence by education level, rising income shares of the top 10% and top 1%, declining intergenerational mobility, and the shrinking middle class.",
+              "bloom_level": "Understand"
+            },
+            {
+              "learning_outcome": "Explain Piketty's r > g argument and how inherited wealth can come to dominate wealth amassed through a lifetime's labor.",
+              "bloom_level": "Understand"
+            },
+            {
+              "learning_outcome": "Assess critiques of Piketty's analysis, including data comparability across time and regions, the treatment of the post-World War II inequality decline as 'external' shocks, and the role of policy and unions.",
+              "bloom_level": "Evaluate"
+            },
+            {
+              "learning_outcome": "Summarize changes in U.S. labor markets, including the decline of manufacturing employment and unionization and the rise of temporary work.",
+              "bloom_level": "Understand"
+            }
+          ],
+          "topics": [
+            {
+              "topic": "Two Angles Used in Class",
+              "subtopics": [
+                "Wide angle: theories, datasets, and other materials that give a broader picture",
+                "Close up: ethnographic focus on people's everyday lives and experiences",
+                "What does expanding inequality feel like?"
+              ]
+            },
+            {
+              "topic": "Expanding Economic Inequality: Questions and Evidence",
+              "subtopics": [
+                "How much of a problem is expanding inequality? How concerned should we be?",
+                "What is the evidence for expanding inequality?",
+                "What are the reasons people give for what is causing it?",
+                "Real wages have risen for college graduates and fallen for workers with a high school degree or less since 1980 (Autor, Mindell, and Reynolds, The Work of the Future)",
+                "Median real earnings of working-age men declined from 1990 to 2013 for those without much education (New York Times / Hamilton Project)",
+                "From 1979 to 2018, the U.S. income share of the top 10% of adults rose from 25% to 47%, the top 1% rose from 11% to 19%, and the bottom 50% declined from 20% to 14% (MIT Taskforce on the Work of the Future)",
+                "50% of the U.S. was defined as 'middle class' in 2015, down from 61% in 1971 (Pew Research Foundation)",
+                "Across countries, more earnings inequality is associated with lower intergenerational economic mobility (the 'Great Gatsby curve')",
+                "The U.S. has less intergenerational mobility than most wealthier countries (Economic Policy Institute)",
+                "Chicago's middle class vanishing between 1970 and 2012, mapped by median family income (Daniel Hertz, University of Chicago)",
+                "Low-skill workers in the U.S. receive lower pay than in other industrialized countries (OECD data)"
+              ]
+            },
+            {
+              "topic": "Piketty's Capital in the Twenty-First Century",
+              "subtopics": [
+                "Analysis of the dynamics and distribution of wealth between and within countries since the 18th century",
+                "Data drawn from 20 countries over 3 centuries, relying most heavily on wealthier countries with more complete data",
+                "r > g: when the rate of return on capital significantly exceeds the growth rate of the economy, inherited wealth grows faster than output and income",
+                "People with inherited wealth need save only a portion of their income from capital to see that capital grow more quickly than the economy as a whole",
+                "Inherited wealth may dominate wealth amassed from a lifetime's labor, with capital concentration potentially incompatible with meritocratic values and social justice in modern democratic societies",
+                "Piketty's critique of economics' passion for mathematics and purely theoretical, often ideological speculation at the expense of historical research",
+                "Critique: data challenges in comparing across time and regions",
+                "Critique: whether the decrease in inequality after World War II should be thought of simply as 'external' shocks",
+                "Critique: the role of policy and unions"
+              ]
+            },
+            {
+              "topic": "Changes in U.S. Work and Labor Markets",
+              "subtopics": [
+                "Manufacturing employment fell from 1/3 of all laborers (outside of agriculture) in 1960 to 1/8 in 2010 (Bureau of Labor Statistics)",
+                "Unionization of manufacturing jobs fell from 62% in 1960 to 13.6% in 2010",
+                "2.7 million workers were temp workers in 2013, the highest recorded number in the U.S.",
+                "One-fifth of job growth since the Great Recession ended in mid-2009 has been in the temp sector",
+                "The largest growth in the temp sector has been in blue collar work, where 1 in 20 blue collar workers are temps",
+                "Temps generally earn 25% less than permanent workers, have twice the rate of injuries, and have less access to benefits, pensions, etc. (ProPublica)"
+              ]
+            }
+          ],
+          "bloom_level": {
+            "level": "Evaluate",
+            "bloom_description": "Make and justify judgments using criteria or evidence."
+          },
+          "provenance": [
+            {
+              "field": "lecture_title",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:1",
+                  "quote": "Debating Inequality"
+                }
+              ]
+            },
+            {
+              "field": "lecture_no",
+              "status": "unknown",
+              "evidence": []
+            },
+            {
+              "field": "topics[0].topic",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:2",
+                  "quote": "Two angles used in class:"
+                }
+              ]
+            },
+            {
+              "field": "topics[0].subtopics[0]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:2",
+                  "quote": "wide angle – theories, datasets, etc. that give broader picture"
+                }
+              ]
+            },
+            {
+              "field": "topics[0].subtopics[1]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:2",
+                  "quote": "close up – ethnographic focus on people's everyday lives and experiences; what does expanding inequality feel like?"
+                }
+              ]
+            },
+            {
+              "field": "topics[0].subtopics[2]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:2",
+                  "quote": "what does expanding inequality feel like?"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].topic",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:3",
+                  "quote": "Expanding Economic Inequality"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].subtopics[0]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:3",
+                  "quote": "How much of a problem is expanding inequality? How concerned should we be?"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].subtopics[1]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:3",
+                  "quote": "What is the evidence for expanding inequality?"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].subtopics[2]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:3",
+                  "quote": "What are the reasons people give for what is causing it?"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].subtopics[3]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:5",
+                  "quote": "Real Wages Have Risen for College Graduates and Fallen for Workers with High School Degree or Less Since 1980"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].subtopics[4]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:6",
+                  "quote": "Percent change in median real earnings of working-age men, 1990 to 2013"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].subtopics[5]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:7",
+                  "quote": "Share of national income accruing to top one percent rose from 11% to 19%, meaning 1% of adults received a fifth of all income."
+                },
+                {
+                  "source": "page:7",
+                  "quote": "Share of total income flowing to bottom 50% declined from 20% to 14%"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].subtopics[6]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:8",
+                  "quote": "50% of U.S. defined as “middle class” down from 61% in 1971"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].subtopics[7]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:9",
+                  "quote": "Across Countries, More Earnings Inequality Is Associated with Lower Intergenerational Economic Mobility"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].subtopics[8]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:10",
+                  "quote": "The U.S. has less intergenerational mobility than most wealthier countries"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].subtopics[9]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:11",
+                  "quote": "Watch Chicago's Middle Class Vanish Before Your Very Eyes."
+                }
+              ]
+            },
+            {
+              "field": "topics[1].subtopics[10]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:20",
+                  "quote": "Low-Skill Workers in the U.S. Receive Lower Pay Than in Other Industrialized Countries"
+                }
+              ]
+            },
+            {
+              "field": "topics[2].topic",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:12",
+                  "quote": "Piketty, Thomas. Capital in the Twenty-First Century."
+                }
+              ]
+            },
+            {
+              "field": "topics[2].subtopics[0]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:13",
+                  "quote": "Piketty looks at dynamics and distribution of wealth between and within countries since the 18th century"
+                }
+              ]
+            },
+            {
+              "field": "topics[2].subtopics[1]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:13",
+                  "quote": "He looks at data from 20 countries over 3 centuries – but relies most heavily upon data for wealthier countries since more complete"
+                }
+              ]
+            },
+            {
+              "field": "topics[2].subtopics[2]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:14",
+                  "quote": "r>g"
+                },
+                {
+                  "source": "page:14",
+                  "quote": "When the rate of return on capital significantly exceeds the growth rate of the economy…..then it logically follows that inherited wealth grows faster than output and income.."
+                }
+              ]
+            },
+            {
+              "field": "topics[2].subtopics[3]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:15",
+                  "quote": "People with inherited wealth need save only a portion of their income from capital to see that capital grow more quickly than the economy as a whole."
+                }
+              ]
+            },
+            {
+              "field": "topics[2].subtopics[4]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:15",
+                  "quote": "the concentration of capital will attain extremely high levels – levels potentially incompatible with the meritocratic values and principles of social justice fundamental to modern democratic societies."
+                }
+              ]
+            },
+            {
+              "field": "topics[2].subtopics[5]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:16",
+                  "quote": "the discipline of economics has yet to get over its childish passion for mathematics and for purely theoretical and often highly ideological speculation, at the expense of historical research and collaboration with other social sciences."
+                }
+              ]
+            },
+            {
+              "field": "topics[2].subtopics[6]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:17",
+                  "quote": "Data challenges: how do we compare across time and regions given differences in data?"
+                }
+              ]
+            },
+            {
+              "field": "topics[2].subtopics[7]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:17",
+                  "quote": "Should decrease in inequality after World War II be thought of simply as “external” shocks?"
+                }
+              ]
+            },
+            {
+              "field": "topics[2].subtopics[8]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:17",
+                  "quote": "Role of policy and unions"
+                }
+              ]
+            },
+            {
+              "field": "topics[3].topic",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:18",
+                  "quote": "Jobs in Manufacturing"
+                },
+                {
+                  "source": "page:19",
+                  "quote": "Increase in Temp Work"
+                }
+              ]
+            },
+            {
+              "field": "topics[3].subtopics[0]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:18",
+                  "quote": "In 1960, 1/3 of all laborers were in manufacturing (outside of agriculture); 62% of those jobs were unionized."
+                }
+              ]
+            },
+            {
+              "field": "topics[3].subtopics[1]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:18",
+                  "quote": "In 2010, 1/8 of all laborers were in manufacturing; 13.6% were unionized."
+                }
+              ]
+            },
+            {
+              "field": "topics[3].subtopics[2]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:19",
+                  "quote": "2.7 million workers were temp workers in 2013; highest recorded # in U.S."
+                }
+              ]
+            },
+            {
+              "field": "topics[3].subtopics[3]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:19",
+                  "quote": "1/5th of job growth since Great Recession ended in mid-2009 has been in temp sector"
+                }
+              ]
+            },
+            {
+              "field": "topics[3].subtopics[4]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:19",
+                  "quote": "Largest growth in temp sector has been in blue collar work; 1 in 20 blue collar workers are temps"
+                }
+              ]
+            },
+            {
+              "field": "topics[3].subtopics[5]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:19",
+                  "quote": "Temps generally earn 25% less than permanent workers, have twice the rate of injuries, and less access to benefits, pensions, etc."
+                }
+              ]
+            },
+            {
+              "field": "bloom_level.level",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:17",
+                  "quote": "Critiques of Piketty:"
+                }
+              ]
+            },
+            {
+              "field": "learning_outcomes[0]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:3",
+                  "quote": "What is the evidence for expanding inequality?"
+                },
+                {
+                  "source": "page:7",
+                  "quote": "Between 1979 and 2018, share of all pre-tax national income in the United States flowing to top 10% of adults rose from 25% to 47% - so 10% of individual adults received almost half of national income"
+                },
+                {
+                  "source": "page:10",
+                  "quote": "The U.S. has less intergenerational mobility than most wealthier countries"
+                }
+              ]
+            },
+            {
+              "field": "learning_outcomes[1]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:14",
+                  "quote": "When the rate of return on capital significantly exceeds the growth rate of the economy…..then it logically follows that inherited wealth grows faster than output and income.."
+                },
+                {
+                  "source": "page:15",
+                  "quote": "People with inherited wealth need save only a portion of their income from capital to see that capital grow more quickly than the economy as a whole."
+                }
+              ]
+            },
+            {
+              "field": "learning_outcomes[2]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:17",
+                  "quote": "Critiques of Piketty:"
+                },
+                {
+                  "source": "page:17",
+                  "quote": "Data challenges: how do we compare across time and regions given differences in data?"
+                },
+                {
+                  "source": "page:17",
+                  "quote": "Should decrease in inequality after World War II be thought of simply as “external” shocks?"
+                },
+                {
+                  "source": "page:17",
+                  "quote": "Role of policy and unions"
+                }
+              ]
+            },
+            {
+              "field": "learning_outcomes[3]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:18",
+                  "quote": "In 1960, 1/3 of all laborers were in manufacturing (outside of agriculture); 62% of those jobs were unionized."
+                },
+                {
+                  "source": "page:19",
+                  "quote": "1/5th of job growth since Great Recession ended in mid-2009 has been in temp sector"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "generated_pdf_url": "reports/cd956c9cca144b2a91cf3ed8a5c242dc.pdf",
+      "created_at": "2026-12-23T02:11:57+00:00",
+      "updated_at": "2026-12-23T02:11:57+00:00"
+    },
+    {
+      "_id": "33debf2381b54648a301cca94cf95deb",
+      "type": "LECTURE",
+      "name": "Lecture 2: Information Ecologies",
+      "code": null,
+      "parent_id": "8f0c8b408cd94977ba4147f43f7d1427",
+      "created_by": "demo-lecturer",
+      "assigned_user_ids": [],
+      "metadata": {
+        "original_file_url": "uploads/33debf2381b54648a301cca94cf95deb.pdf",
+        "sequence_number": 2,
+        "source_lecture_no": null,
+        "source_filename": "mit21a_461f21_sess3_sess4.pdf",
+        "course_description": "The definition, arguments for and against the theory of capitalism and its many forms.",
+        "outcome_mode": "generated"
+      },
+      "parsed_data": {
+        "summary": "This lecture covers Key Historic Shifts in Media Ecologies in the United States; Evidence and Peer Review in Academia.",
+        "course_description": "The definition, arguments for and against the theory of capitalism and its many forms.",
+        "lecture_title": "Information Ecologies",
+        "learning_outcomes": [
+          "Describe key historic shifts in U.S. media ecologies, including changes in newspaper audiences, the demise of the Fairness Doctrine, the rise of cable news, and the emergence of tech companies outside regulatory frameworks.",
+          "Explain how economic incentives and regulatory changes have contributed to the spread of misinformation and disinformation while placing accountability journalism behind paywalls.",
+          "Evaluate case studies of media influence and misinformation, such as Alex Jones, Russian disinformation campaigns, and Murdoch's role in climate change denialism."
+        ],
+        "learning_outcome_assessments": [
+          {
+            "learning_outcome": "Describe key historic shifts in U.S. media ecologies, including changes in newspaper audiences, the demise of the Fairness Doctrine, the rise of cable news, and the emergence of tech companies outside regulatory frameworks.",
+            "bloom_level": "Understand"
+          },
+          {
+            "learning_outcome": "Explain how economic incentives and regulatory changes have contributed to the spread of misinformation and disinformation while placing accountability journalism behind paywalls.",
+            "bloom_level": "Understand"
+          },
+          {
+            "learning_outcome": "Evaluate case studies of media influence and misinformation, such as Alex Jones, Russian disinformation campaigns, and Murdoch's role in climate change denialism.",
+            "bloom_level": "Evaluate"
+          }
+        ],
+        "learning_outcome_origins": [
+          "Generated",
+          "Generated",
+          "Generated"
+        ],
+        "topics": [
+          {
+            "topic_name": "Key Historic Shifts in Media Ecologies in the United States",
+            "subtopics": [
+              "Newspapers shifting away from working-class audiences",
+              "Demise of the Fairness Doctrine",
+              "Rise of cable broadcasts (CNN, Fox)",
+              "Tech companies outside regulatory frameworks",
+              "Accountability journalism behind paywalls and economically incentivized misinformation",
+              "Case studies: Alex Jones, Twitter misinformation, The Social Dilemma, Russian trolls, Thatcher-Murdoch deal, Murdoch and climate denial"
+            ]
+          },
+          {
+            "topic_name": "Evidence and Peer Review in Academia",
+            "subtopics": [
+              "What is considered to be good evidence",
+              "How peer review works among academics"
+            ]
+          }
+        ],
+        "bloom_level": "Evaluate",
+        "lecture_outline": {
+          "source_document": "mit21a_461f21_sess3_sess4.pdf",
+          "lecture_title": "Information Ecologies",
+          "lecture_no": null,
+          "learning_outcomes": [
+            "Describe key historic shifts in U.S. media ecologies, including changes in newspaper audiences, the demise of the Fairness Doctrine, the rise of cable news, and the emergence of tech companies outside regulatory frameworks.",
+            "Explain how economic incentives and regulatory changes have contributed to the spread of misinformation and disinformation while placing accountability journalism behind paywalls.",
+            "Evaluate case studies of media influence and misinformation, such as Alex Jones, Russian disinformation campaigns, and Murdoch's role in climate change denialism."
+          ],
+          "learning_outcome_assessments": [
+            {
+              "learning_outcome": "Describe key historic shifts in U.S. media ecologies, including changes in newspaper audiences, the demise of the Fairness Doctrine, the rise of cable news, and the emergence of tech companies outside regulatory frameworks.",
+              "bloom_level": "Understand"
+            },
+            {
+              "learning_outcome": "Explain how economic incentives and regulatory changes have contributed to the spread of misinformation and disinformation while placing accountability journalism behind paywalls.",
+              "bloom_level": "Understand"
+            },
+            {
+              "learning_outcome": "Evaluate case studies of media influence and misinformation, such as Alex Jones, Russian disinformation campaigns, and Murdoch's role in climate change denialism.",
+              "bloom_level": "Evaluate"
+            }
+          ],
+          "topics": [
+            {
+              "topic": "Key Historic Shifts in Media Ecologies in the United States",
+              "subtopics": [
+                "Newspapers shifting away from working-class audiences",
+                "Demise of the Fairness Doctrine",
+                "Rise of cable broadcasts (CNN, Fox)",
+                "Tech companies outside regulatory frameworks",
+                "Accountability journalism behind paywalls and economically incentivized misinformation",
+                "Case studies: Alex Jones, Twitter misinformation, The Social Dilemma, Russian trolls, Thatcher-Murdoch deal, Murdoch and climate denial"
+              ]
+            },
+            {
+              "topic": "Evidence and Peer Review in Academia",
+              "subtopics": [
+                "What is considered to be good evidence",
+                "How peer review works among academics"
+              ]
+            }
+          ],
+          "bloom_level": {
+            "level": "Evaluate",
+            "bloom_description": "Make and justify judgments using criteria or evidence."
+          },
+          "provenance": [
+            {
+              "field": "lecture_title",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:1",
+                  "quote": "Information Ecologies"
+                }
+              ]
+            },
+            {
+              "field": "lecture_no",
+              "status": "unknown",
+              "evidence": []
+            },
+            {
+              "field": "topics[0].topic",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:3",
+                  "quote": "Key Historic Shifts in Media Ecologies in the United States"
+                }
+              ]
+            },
+            {
+              "field": "topics[0].subtopics[0]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:4",
+                  "quote": "1) newspapers shift away from working class audiences"
+                }
+              ]
+            },
+            {
+              "field": "topics[0].subtopics[1]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:5",
+                  "quote": "2) Demise of Fairness Doctrine"
+                }
+              ]
+            },
+            {
+              "field": "topics[0].subtopics[2]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:6",
+                  "quote": "3) Rise of cable broadcasts to which Fairness Doctrine did not apply"
+                }
+              ]
+            },
+            {
+              "field": "topics[0].subtopics[3]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:7",
+                  "quote": "3) Tech companies outside regulatory frameworks"
+                }
+              ]
+            },
+            {
+              "field": "topics[0].subtopics[4]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:8",
+                  "quote": "RESULT -> media with recognized journalistic standards and accountability is increasingly behind paywalls; while misinformation and disinformation is economically incentivized to spread"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].topic",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:16",
+                  "quote": "What is Considered to be Good Evidence? How Does Peer Review Work Among Academics?"
+                }
+              ]
+            },
+            {
+              "field": "bloom_level.level",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:9",
+                  "quote": "Recent lawsuits against Alex Jones from Infowars showed that he made $800,000 a day peddling conspiracy theories"
+                },
+                {
+                  "source": "page:10",
+                  "quote": "MIT scholars show that misinformation on Twitters spreads 6x faster than accurate information"
+                },
+                {
+                  "source": "page:15",
+                  "quote": "Rupert Murdoch has had profound influence in promoting climate change denialism in UK, US, and Australia"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].subtopics[0]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:16",
+                  "quote": "What is considered to be good evidence"
+                }
+              ]
+            },
+            {
+              "field": "learning_outcomes[0]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:4",
+                  "quote": "1) newspapers shift away from working class audiences"
+                },
+                {
+                  "source": "page:5",
+                  "quote": "2) Demise of Fairness Doctrine"
+                },
+                {
+                  "source": "page:6",
+                  "quote": "3) Rise of cable broadcasts to which Fairness Doctrine did not apply"
+                },
+                {
+                  "source": "page:7",
+                  "quote": "3) Tech companies outside regulatory frameworks"
+                },
+                {
+                  "source": "page:8",
+                  "quote": "RESULT -> media with recognized journalistic standards and accountability is increasingly behind paywalls; while misinformation and disinformation is economically incentivized to spread"
+                },
+                {
+                  "source": "page:16",
+                  "quote": "What is Considered to be Good Evidence? How Does Peer Review Work Among Academics?"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "generated_pdf_url": "reports/33debf2381b54648a301cca94cf95deb.pdf",
+      "created_at": "2026-12-23T02:12:04+00:00",
+      "updated_at": "2026-12-23T02:12:04+00:00"
+    },
+    {
+      "_id": "64164f328f514ed091a02470376f49b7",
+      "type": "LECTURE",
+      "name": "Lecture 14.27: The Shift Away From Auctions",
+      "code": null,
+      "parent_id": "f78e9d7ce7424fc9b903551a59b2c3e1",
+      "created_by": "demo-lecturer-2",
+      "assigned_user_ids": [],
+      "metadata": {
+        "original_file_url": "uploads/64164f328f514ed091a02470376f49b7.pdf",
+        "sequence_number": 14,
+        "source_lecture_no": "14.27",
+        "source_filename": "03c1620f539b71e4e0e4149e958b6e2d_MIT14_27F14_lecslide7.pdf",
+        "course_description": "Economics is the beating heart of society and E-commerce is the new appendage by which more people participate in the economy. In this course, students will be equipped  to know about economics and e-commerce.",
+        "outcome_mode": "generated"
+      },
+      "parsed_data": {
+        "summary": "This lecture covers Shift Away From Auctions; Auction Format and Item Idiosyncrasy; Sales Rates by Category; Sale Prices by Category; Residual Demand and Demand Curves.",
+        "course_description": "Economics is the beating heart of society and E-commerce is the new appendage by which more people participate in the economy. In this course, students will be equipped  to know about economics and e-commerce.",
+        "lecture_title": "The Shift Away From Auctions",
+        "learning_outcomes": [
+          "Describe the trends in auction share on eBay over time as shown in Figure 1.",
+          "Compare the sale rates of posted price versus auction listings across categories using Figure 6(a).",
+          "Analyze how the relative auction demand curve changed from 2003 to 2009 using Figure 8."
+        ],
+        "learning_outcome_assessments": [
+          {
+            "learning_outcome": "Describe the trends in auction share on eBay over time as shown in Figure 1.",
+            "bloom_level": "Understand"
+          },
+          {
+            "learning_outcome": "Compare the sale rates of posted price versus auction listings across categories using Figure 6(a).",
+            "bloom_level": "Analyze"
+          },
+          {
+            "learning_outcome": "Analyze how the relative auction demand curve changed from 2003 to 2009 using Figure 8.",
+            "bloom_level": "Analyze"
+          }
+        ],
+        "learning_outcome_origins": [
+          "Generated",
+          "Generated",
+          "Generated"
+        ],
+        "topics": [
+          {
+            "topic_name": "Shift Away From Auctions",
+            "subtopics": [
+              "Trends in auction share on eBay over time (Figure 1)",
+              "Search volume trends for online auctions (Figure 2)"
+            ]
+          },
+          {
+            "topic_name": "Auction Format and Item Idiosyncrasy",
+            "subtopics": [
+              "Use of 'new' as proxy for less idiosyncratic items (Figure 3a)",
+              "Use of duplicate listings as proxy for less idiosyncratic items (Figure 3b)",
+              "Distribution of posted price versus auction listings by item category"
+            ]
+          },
+          {
+            "topic_name": "Sales Rates by Category",
+            "subtopics": [
+              "Comparison of posted price and auction sale rates across categories (Figure 6a)"
+            ]
+          },
+          {
+            "topic_name": "Sale Prices by Category",
+            "subtopics": [
+              "Average sale price differences between posted price and auction listings (Figure 6b)"
+            ]
+          },
+          {
+            "topic_name": "Residual Demand and Demand Curves",
+            "subtopics": [
+              "Relative auction demand curve in 2003 (Figure 8a)",
+              "Relative auction demand curve in 2009 (Figure 8b)"
+            ]
+          }
+        ],
+        "bloom_level": "Analyze",
+        "lecture_outline": {
+          "source_document": "03c1620f539b71e4e0e4149e958b6e2d_MIT14_27F14_lecslide7.pdf",
+          "lecture_title": "The Shift Away From Auctions",
+          "lecture_no": "14.27",
+          "learning_outcomes": [
+            "Describe the trends in auction share on eBay over time as shown in Figure 1.",
+            "Compare the sale rates of posted price versus auction listings across categories using Figure 6(a).",
+            "Analyze how the relative auction demand curve changed from 2003 to 2009 using Figure 8."
+          ],
+          "learning_outcome_assessments": [
+            {
+              "learning_outcome": "Describe the trends in auction share on eBay over time as shown in Figure 1.",
+              "bloom_level": "Understand"
+            },
+            {
+              "learning_outcome": "Compare the sale rates of posted price versus auction listings across categories using Figure 6(a).",
+              "bloom_level": "Analyze"
+            },
+            {
+              "learning_outcome": "Analyze how the relative auction demand curve changed from 2003 to 2009 using Figure 8.",
+              "bloom_level": "Analyze"
+            }
+          ],
+          "topics": [
+            {
+              "topic": "Shift Away From Auctions",
+              "subtopics": [
+                "Trends in auction share on eBay over time (Figure 1)",
+                "Search volume trends for online auctions (Figure 2)"
+              ]
+            },
+            {
+              "topic": "Auction Format and Item Idiosyncrasy",
+              "subtopics": [
+                "Use of 'new' as proxy for less idiosyncratic items (Figure 3a)",
+                "Use of duplicate listings as proxy for less idiosyncratic items (Figure 3b)",
+                "Distribution of posted price versus auction listings by item category"
+              ]
+            },
+            {
+              "topic": "Sales Rates by Category",
+              "subtopics": [
+                "Comparison of posted price and auction sale rates across categories (Figure 6a)"
+              ]
+            },
+            {
+              "topic": "Sale Prices by Category",
+              "subtopics": [
+                "Average sale price differences between posted price and auction listings (Figure 6b)"
+              ]
+            },
+            {
+              "topic": "Residual Demand and Demand Curves",
+              "subtopics": [
+                "Relative auction demand curve in 2003 (Figure 8a)",
+                "Relative auction demand curve in 2009 (Figure 8b)"
+              ]
+            }
+          ],
+          "bloom_level": {
+            "level": "Analyze",
+            "bloom_description": "Break information into parts and examine relationships or evidence."
+          },
+          "provenance": [
+            {
+              "field": "lecture_title",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:1",
+                  "quote": "The Shift Away From Auctions"
+                }
+              ]
+            },
+            {
+              "field": "lecture_no",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:9",
+                  "quote": "14.27 Economics and E-Commerce Fall 2014"
+                }
+              ]
+            },
+            {
+              "field": "topics[0].topic",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "page:1",
+                  "quote": "Shift Away From Auctions"
+                }
+              ]
+            },
+            {
+              "field": "learning_outcomes[0]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:2",
+                  "quote": "Figure 1: Auction Share on eBay over Time"
+                }
+              ]
+            },
+            {
+              "field": "learning_outcomes[1]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:6",
+                  "quote": "Figure 6(a): Sale Rate of Posted Price and Auction Listings, by Category"
+                }
+              ]
+            },
+            {
+              "field": "learning_outcomes[2]",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "page:8",
+                  "quote": "Figure 8(a): The Relative Auction Demand Curve in 2003"
+                },
+                {
+                  "source": "page:8",
+                  "quote": "Figure 8(b): The Relative Auction Demand Curve in 2009"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "generated_pdf_url": "reports/64164f328f514ed091a02470376f49b7.pdf",
+      "created_at": "2026-12-23T02:48:52+00:00",
+      "updated_at": "2026-12-23T02:48:52+00:00"
+    },
+    {
+      "_id": "cbeb81698faa4caf9d72c60caee384a0",
+      "type": "LECTURE",
+      "name": "Lecture 1: Business & IT Alignment",
+      "code": null,
+      "parent_id": "36c90217687d4421ab2593550d6a281f",
+      "created_by": "demo-lecturer",
+      "assigned_user_ids": [],
+      "metadata": {
+        "original_file_url": "uploads/cbeb81698faa4caf9d72c60caee384a0.pptx",
+        "sequence_number": 1,
+        "source_lecture_no": null,
+        "source_filename": "W01-M01-Business-IT-Alignment-Student.pptx",
+        "course_description": "In practice, a management decision to invest in business process modeling is often motivated by the need to document requirements for an information technology project. So this course aims to help students:\r\n- Understand and apply BPM project needs and life-cycle stages\r\n- Gain knowledge of business process and its role in an industry.\r\n- Understand business models and create models for the as-is business process.\r\n- Understand analysis techniques static and dynamic and analyse the business process\r\n- Apply dynamic analysis techniques using tools and analyse the simulation results\r\n- Identify business needs in the process and convert them to the IT needs\r\n- Understand techniques for solutioning and design solution models for the to-be process\r\n- Understand enterprises and they are implemented in an organization.\r\n- Gain understanding of the process innovation and identify the needs for process innovation.\r\n- Analyze and review innovated business processes in industry cases where digital transformation is applied.",
+        "outcome_mode": "source-stated"
+      },
+      "parsed_data": {
+        "summary": "This lecture covers Understanding Business Language; Business & IT Alignment; Business Model Frameworks; Business Process Management (BPM); Strategic Foundations; Course Context and Summary; Learning Journey Structure.",
+        "course_description": "In practice, a management decision to invest in business process modeling is often motivated by the need to document requirements for an information technology project. So this course aims to help students:\r\n- Understand and apply BPM project needs and life-cycle stages\r\n- Gain knowledge of business process and its role in an industry.\r\n- Understand business models and create models for the as-is business process.\r\n- Understand analysis techniques static and dynamic and analyse the business process\r\n- Apply dynamic analysis techniques using tools and analyse the simulation results\r\n- Identify business needs in the process and convert them to the IT needs\r\n- Understand techniques for solutioning and design solution models for the to-be process\r\n- Understand enterprises and they are implemented in an organization.\r\n- Gain understanding of the process innovation and identify the needs for process innovation.\r\n- Analyze and review innovated business processes in industry cases where digital transformation is applied.",
+        "lecture_title": "Business & IT Alignment",
+        "learning_outcomes": [
+          "Understand the importance of business and IT alignment",
+          "Explain the importance of the need for a business process management methodology",
+          "Explain the phases of Business Process Management"
+        ],
+        "learning_outcome_assessments": [
+          {
+            "learning_outcome": "Understand the importance of business and IT alignment",
+            "bloom_level": "Understand"
+          },
+          {
+            "learning_outcome": "Explain the importance of the need for a business process management methodology",
+            "bloom_level": "Understand"
+          },
+          {
+            "learning_outcome": "Explain the phases of Business Process Management",
+            "bloom_level": "Understand"
+          }
+        ],
+        "learning_outcome_origins": [
+          "Source-stated",
+          "Source-stated",
+          "Source-stated"
+        ],
+        "topics": [
+          {
+            "topic_name": "Understanding Business Language",
+            "subtopics": [
+              "Purpose - Why / Value",
+              "Participants - Who",
+              "Process - How",
+              "Product - What"
+            ]
+          },
+          {
+            "topic_name": "Business & IT Alignment",
+            "subtopics": [
+              "Importance of Alignment",
+              "Competitive Advantage and Commoditization",
+              "Levels of Alignment (Enterprise and Project)"
+            ]
+          },
+          {
+            "topic_name": "Business Model Frameworks",
+            "subtopics": [
+              "The 'Magic Triangle' of Business Models",
+              "Voice of the Business (AS-IS vs TO-BE)"
+            ]
+          },
+          {
+            "topic_name": "Business Process Management (BPM)",
+            "subtopics": [
+              "Definition and Concept",
+              "BPM as an Ongoing Discipline",
+              "BPM Overview and Big Picture"
+            ]
+          },
+          {
+            "topic_name": "Strategic Foundations",
+            "subtopics": [
+              "Mission and Vision",
+              "Business Objectives",
+              "Strategies to Achieve Goals",
+              "Implementation Phases"
+            ]
+          },
+          {
+            "topic_name": "Course Context and Summary",
+            "subtopics": [
+              "BPAS Learning Journey",
+              "Summary of BPM Goals",
+              "BPAS After This Course"
+            ]
+          },
+          {
+            "topic_name": "Learning Journey Structure",
+            "subtopics": [
+              "Model (Weeks 1-3)",
+              "Analyse (Weeks 4-6)",
+              "Solve (Weeks 7-9)",
+              "Innovate (Weeks 10-13)"
+            ]
+          }
+        ],
+        "bloom_level": "Understand",
+        "lecture_outline": {
+          "source_document": "W01-M01-Business-IT-Alignment-Student.pptx",
+          "lecture_title": "Business & IT Alignment",
+          "lecture_no": null,
+          "learning_outcomes": [
+            "Understand the importance of business and IT alignment",
+            "Explain the importance of the need for a business process management methodology",
+            "Explain the phases of Business Process Management"
+          ],
+          "learning_outcome_assessments": [
+            {
+              "learning_outcome": "Understand the importance of business and IT alignment",
+              "bloom_level": "Understand"
+            },
+            {
+              "learning_outcome": "Explain the importance of the need for a business process management methodology",
+              "bloom_level": "Understand"
+            },
+            {
+              "learning_outcome": "Explain the phases of Business Process Management",
+              "bloom_level": "Understand"
+            }
+          ],
+          "topics": [
+            {
+              "topic": "Understanding Business Language",
+              "subtopics": [
+                "Purpose - Why / Value",
+                "Participants - Who",
+                "Process - How",
+                "Product - What"
+              ]
+            },
+            {
+              "topic": "Business & IT Alignment",
+              "subtopics": [
+                "Importance of Alignment",
+                "Competitive Advantage and Commoditization",
+                "Levels of Alignment (Enterprise and Project)"
+              ]
+            },
+            {
+              "topic": "Business Model Frameworks",
+              "subtopics": [
+                "The 'Magic Triangle' of Business Models",
+                "Voice of the Business (AS-IS vs TO-BE)"
+              ]
+            },
+            {
+              "topic": "Business Process Management (BPM)",
+              "subtopics": [
+                "Definition and Concept",
+                "BPM as an Ongoing Discipline",
+                "BPM Overview and Big Picture"
+              ]
+            },
+            {
+              "topic": "Strategic Foundations",
+              "subtopics": [
+                "Mission and Vision",
+                "Business Objectives",
+                "Strategies to Achieve Goals",
+                "Implementation Phases"
+              ]
+            },
+            {
+              "topic": "Course Context and Summary",
+              "subtopics": [
+                "BPAS Learning Journey",
+                "Summary of BPM Goals",
+                "BPAS After This Course"
+              ]
+            },
+            {
+              "topic": "Learning Journey Structure",
+              "subtopics": [
+                "Model (Weeks 1-3)",
+                "Analyse (Weeks 4-6)",
+                "Solve (Weeks 7-9)",
+                "Innovate (Weeks 10-13)"
+              ]
+            }
+          ],
+          "bloom_level": {
+            "level": "Understand",
+            "bloom_description": "Explain ideas or concepts in one's own words."
+          },
+          "provenance": [
+            {
+              "field": "lecture_title",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:1",
+                  "quote": "BPAS – Module 1\nBusiness & IT Alignment"
+                }
+              ]
+            },
+            {
+              "field": "lecture_no",
+              "status": "unknown",
+              "evidence": []
+            },
+            {
+              "field": "topics[0].topic",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "slide:4",
+                  "quote": "Understanding Business Language"
+                }
+              ]
+            },
+            {
+              "field": "topics[0].subtopics[0]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:5",
+                  "quote": "Purpose – Why / Value"
+                }
+              ]
+            },
+            {
+              "field": "topics[0].subtopics[1]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:6",
+                  "quote": "Participants - Who"
+                }
+              ]
+            },
+            {
+              "field": "topics[0].subtopics[2]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:7",
+                  "quote": "Process - How"
+                }
+              ]
+            },
+            {
+              "field": "topics[0].subtopics[3]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:8",
+                  "quote": "Product - What"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].topic",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:1",
+                  "quote": "Business & IT Alignment"
+                },
+                {
+                  "source": "slide:9",
+                  "quote": "Business & IT Alignment"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].subtopics[0]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:9",
+                  "quote": "Need for Alignment"
+                },
+                {
+                  "source": "slide:10",
+                  "quote": "Why is IT & Business Alignment Important?"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].subtopics[1]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:11",
+                  "quote": "IT doesn't matter?"
+                }
+              ]
+            },
+            {
+              "field": "topics[1].subtopics[2]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:12",
+                  "quote": "Levels of Alignment"
+                }
+              ]
+            },
+            {
+              "field": "topics[2].topic",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "slide:5",
+                  "quote": "Figure 1.2 The 'magic triangle'of business models"
+                },
+                {
+                  "source": "slide:13",
+                  "quote": "Figure 1.2 The 'magic triangle' of business models"
+                },
+                {
+                  "source": "slide:14",
+                  "quote": "From the Business Point of View"
+                }
+              ]
+            },
+            {
+              "field": "topics[2].subtopics[0]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:5",
+                  "quote": "Figure 1.2 The 'magic triangle'of business models"
+                },
+                {
+                  "source": "slide:13",
+                  "quote": "Figure 1.2 The 'magic triangle' of business models"
+                }
+              ]
+            },
+            {
+              "field": "topics[2].subtopics[1]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:14",
+                  "quote": "Voice of the Business"
+                }
+              ]
+            },
+            {
+              "field": "topics[3].topic",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:15",
+                  "quote": "Business Process Management (BPM)"
+                }
+              ]
+            },
+            {
+              "field": "topics[3].subtopics[0]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:15",
+                  "quote": "Business Process Management (BPM) is a management discipline and a set of enabling technologies that:"
+                }
+              ]
+            },
+            {
+              "field": "topics[3].subtopics[1]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:16",
+                  "quote": "BPM determines how manual and automated processes are created, modified, cancelled, and governed."
+                }
+              ]
+            },
+            {
+              "field": "topics[3].subtopics[2]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:17",
+                  "quote": "BPM Overview"
+                },
+                {
+                  "source": "slide:17",
+                  "quote": "Big Picture"
+                }
+              ]
+            },
+            {
+              "field": "topics[4].topic",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "slide:18",
+                  "quote": "Mission and Vision"
+                },
+                {
+                  "source": "slide:19",
+                  "quote": "Business Objectives"
+                },
+                {
+                  "source": "slide:20",
+                  "quote": "Strategies to achieve the Goals"
+                },
+                {
+                  "source": "slide:21",
+                  "quote": "Implementation Phases"
+                }
+              ]
+            },
+            {
+              "field": "topics[5].topic",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "slide:3",
+                  "quote": "Learning Journey"
+                },
+                {
+                  "source": "slide:22",
+                  "quote": "Summary"
+                },
+                {
+                  "source": "slide:23",
+                  "quote": "BPAS after this course"
+                }
+              ]
+            },
+            {
+              "field": "bloom_level.level",
+              "status": "inferred",
+              "evidence": [
+                {
+                  "source": "slide:2",
+                  "quote": "Understand the importance of business and IT alignment"
+                },
+                {
+                  "source": "slide:2",
+                  "quote": "Explain the importance of the need for a business process management methodology"
+                },
+                {
+                  "source": "slide:2",
+                  "quote": "Explain the phases of Business Process Management"
+                }
+              ]
+            },
+            {
+              "field": "topics[4].subtopics[0]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:18",
+                  "quote": "Mission and Vision"
+                }
+              ]
+            },
+            {
+              "field": "topics[4].subtopics[1]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:12",
+                  "quote": "Business Objectives"
+                }
+              ]
+            },
+            {
+              "field": "topics[4].subtopics[3]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:21",
+                  "quote": "Implementation Phases"
+                }
+              ]
+            },
+            {
+              "field": "topics[5].subtopics[0]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:3",
+                  "quote": "BPAS Learning Journey"
+                }
+              ]
+            },
+            {
+              "field": "topics[5].subtopics[2]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:23",
+                  "quote": "BPAS After This Course"
+                }
+              ]
+            },
+            {
+              "field": "topics[6].subtopics[0]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:3",
+                  "quote": "Model (Weeks 1-3)"
+                }
+              ]
+            },
+            {
+              "field": "topics[6].subtopics[1]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:3",
+                  "quote": "Analyse (Weeks 4-6)"
+                }
+              ]
+            },
+            {
+              "field": "topics[6].subtopics[2]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:3",
+                  "quote": "Solve (Weeks 7-9)"
+                }
+              ]
+            },
+            {
+              "field": "topics[6].subtopics[3]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:3",
+                  "quote": "Innovate (Weeks 10-13)"
+                }
+              ]
+            },
+            {
+              "field": "learning_outcomes[0]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:2",
+                  "quote": "Understand the importance of business and IT alignment"
+                }
+              ]
+            },
+            {
+              "field": "learning_outcomes[1]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:2",
+                  "quote": "Explain the importance of the need for a business process management methodology"
+                }
+              ]
+            },
+            {
+              "field": "learning_outcomes[2]",
+              "status": "explicit",
+              "evidence": [
+                {
+                  "source": "slide:2",
+                  "quote": "Explain the phases of Business Process Management"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "generated_pdf_url": "reports/cbeb81698faa4caf9d72c60caee384a0.pdf",
+      "created_at": "2026-12-23T03:06:46+00:00",
+      "updated_at": "2026-12-23T03:06:46+00:00"
     }
   ]
 }

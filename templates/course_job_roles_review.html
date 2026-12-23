@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Review job roles · {{ course.name }}{% endblock %}
+{% block content %}
+<nav class="breadcrumbs"><a href="{{ url_for('dashboard') }}">Workspace</a><span>/</span>
+  <a href="{{ url_for('course_detail', course_id=course._id) }}">{{ course.code }}</a><span>/</span>
+  <span>Review potential jobs</span>
+</nav>
+<section class="content-section">
+  <div class="section-heading"><div><p class="eyebrow">SKILLSFUTURE · {{ course.code }}</p><h1>Review potential job roles</h1></div></div>
+  <p class="muted">Confirm the suggestions to save them to this course. Uncheck roles to remove them, or add your own below. Suggested matches include the learning outcome and Knowledge / Ability evidence used.</p>
+  {% if error %}<div class="flash flash-error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% if suggestions %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Keep</th><th>Job role</th><th>Matched learning outcomes and SkillsFuture items</th></tr></thead>
+        <tbody>
+        {% for role in suggestions %}
+        <tr>
+          <td><input type="checkbox" name="selected_job_roles" value="{{ role.role_id }}" aria-label="Keep {{ role.job_role }}" {% if role.role_id in selected_role_ids %}checked{% endif %}></td>
+          <td><strong>{{ role.job_role }}</strong>
+            {% if role.sector or role.track %}<small>{{ role.sector }}{% if role.sector and role.track %} / {% endif %}{{ role.track }}</small>{% endif %}
+            {% if role.match_score is not none and role.matched_items and role.matched_items[0].match_reason %}<small>AI relevance: {{ "%.0f"|format(role.match_score * 100) }}%</small>{% endif %}
+          </td>
+          <td>
+            {% for item in role.matched_items %}<p>{% if item.matched_outcome %}<strong>Outcome:</strong> {{ item.matched_outcome }}<br>{% endif %}<strong>{{ item.tsc_title }} ({{ item.tsc_code }})</strong><br>{{ item.knowledge_ability_item }}{% if item.classification %}<small> · {{ item.classification }}</small>{% endif %}{% if item.match_reason %}<small>AI rationale: {{ item.match_reason }}</small>{% endif %}</p>{% endfor %}
+            {% if not role.matched_items %}<span class="muted">Previously confirmed role</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><strong>No SkillsFuture roles matched these outcomes.</strong><span>You can still add job roles manually.</span></div>
+    {% endif %}
+    <div class="field-stack">
+      <label for="additional_job_roles">Add job roles (one per line)</label>
+      <textarea id="additional_job_roles" name="additional_job_roles" rows="5" maxlength="4096" placeholder="For example: Product Analyst">{{ manual_roles }}</textarea>
+    </div>
+    <div class="hero-actions">
+      <button class="button" type="submit" name="action" value="confirm">Save confirmed job roles</button>
+      <button class="button button-quiet" type="submit" name="action" value="discard" formnovalidate>Discard</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

@@ -17,6 +17,7 @@ from backend_tools.llm_config import (
     api_key as configured_api_key,
     chat_completions_url,
     model_name,
+    reasoning_options,
 )
 from backend_tools.normalizer import (
     bloom_level_description,
@@ -353,7 +354,7 @@ def _write_generation_debug(
     path: Path,
     provider: str,
     model: str,
-    attempts: list[dict[str, str]],
+    attempts: list[dict[str, Any]],
 ) -> Path:
     """Utility: Persist failed model responses and validation errors locally."""
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -373,6 +374,55 @@ def _write_generation_debug(
     return path
 
 
+def _completion_diagnostic(
+    api_result: dict[str, Any],
+    choice: dict[str, Any],
+    message: dict[str, Any] | None,
+) -> dict[str, Any]:
+    usage = api_result.get("usage")
+    completion_tokens = (
+        usage.get("completion_tokens") if isinstance(usage, dict) else None
+    )
+    completion_details = (
+        usage.get("completion_tokens_details") if isinstance(usage, dict) else None
+    )
+    return {
+        "response_id": api_result.get("id"),
+        "response_model": api_result.get("model"),
+        "finish_reason": choice.get("finish_reason"),
+        "message_role": message.get("role") if message else None,
+        "content_type": (
+            type(message.get("content")).__name__ if message else "missing message"
+        ),
+        "has_reasoning": bool(
+            message and (message.get("reasoning") or message.get("reasoning_content"))
+        ),
+        "completion_tokens": completion_tokens,
+        "reasoning_tokens": (
+            completion_details.get("reasoning_tokens")
+            if isinstance(completion_details, dict)
+            else None
+        ),
+        "has_refusal": bool(message and message.get("refusal")),
+    }
+
+
+def _completion_text(content: Any) -> str | None:
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        text_parts = [
+            item["text"]
+            for item in content
+            if isinstance(item, dict)
+            and item.get("type") == "text"
+            and isinstance(item.get("text"), str)
+        ]
+        if text_parts:
+            return "".join(text_parts)
+    return None
+
+
 def _generate_with_provider(
     source_material: dict[str, str],
     model: str,
@@ -382,6 +432,7 @@ def _generate_with_provider(
     schema: dict[str, Any],
     correction_prompt: str = "",
     raw_responses: list[str] | None = None,
+    response_diagnostics: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Utility: Request and normalize a structured completion from the provider."""
     material = "\n\n".join(
@@ -404,6 +455,7 @@ def _generate_with_provider(
         "model": model,
         "stream": False,
         "response_format": {"type": "json_object"},
+        "reasoning": reasoning_options(),
         "messages": [
             {"role": "system", "content": system_prompt},
             {
@@ -453,13 +505,35 @@ def _generate_with_provider(
             detail = "unexpected response format"
         raise RuntimeError(f"The LLM provider did not return a completion: {detail}.")
 
-    message = choices[0].get("message")
-    if not isinstance(message, dict) or not isinstance(message.get("content"), str):
-        raise RuntimeError("The LLM provider returned an empty or unexpected completion.")
+    choice = choices[0]
+    message = choice.get("message")
+    if not isinstance(message, dict):
+        message = None
+    diagnostic = _completion_diagnostic(api_result, choice, message)
+    if response_diagnostics is not None:
+        response_diagnostics.append(diagnostic)
+    content = _completion_text(message.get("content")) if message else None
+    if content is None or not content.strip():
+        finish_reason = diagnostic["finish_reason"] or "not provided"
+        response_id = diagnostic["response_id"] or "not provided"
+        details = (
+            f"finish_reason={finish_reason}, response_id={response_id}, "
+            f"content_type={diagnostic['content_type']}, "
+            f"has_reasoning={diagnostic['has_reasoning']}, "
+            f"completion_tokens={diagnostic['completion_tokens']}, "
+            f"reasoning_tokens={diagnostic['reasoning_tokens']}"
+        )
+        if diagnostic["has_refusal"]:
+            details += ", provider marked the response as a refusal"
+        raise RuntimeError(
+            "The LLM provider returned no text completion "
+            f"({details}). If finish_reason is 'length', lower "
+            "LLM_REASONING_MAX_TOKENS or select a model with a larger output budget."
+        )
     if raw_responses is not None:
-        raw_responses.append(message["content"])
+        raw_responses.append(content)
     try:
-        result = json.loads(message["content"])
+        result = json.loads(content)
     except json.JSONDecodeError as exc:
         raise RuntimeError(
             f"The LLM provider did not return valid JSON "
@@ -467,7 +541,7 @@ def _generate_with_provider(
         ) from exc
     if not isinstance(result, dict):
         raise RuntimeError("The LLM provider's JSON response root must be an object.")
-    return normalize_raw_ai_response(message["content"], source_material)
+    return normalize_raw_ai_response(content, source_material)
 
 
 def generate_lecture_json(
@@ -526,9 +600,11 @@ def generate_lecture_json(
             schema=response_schema or schema,
             correction_prompt=correction_prompt,
             raw_responses=raw_responses,
+            response_diagnostics=response_diagnostics,
         )
 
-    attempts: list[dict[str, str]] = []
+    attempts: list[dict[str, Any]] = []
+    response_diagnostics: list[dict[str, Any]] = []
 
     def generate_and_record(
         correction_prompt: str = "",
@@ -536,7 +612,39 @@ def generate_lecture_json(
     ) -> dict[str, Any]:
         """Utility: Run generation and retain its raw response for diagnostics."""
         response_count = len(raw_responses)
-        response = generate(correction_prompt, response_schema)
+        diagnostic_count = len(response_diagnostics)
+        try:
+            response = generate(correction_prompt, response_schema)
+        except RuntimeError as exc:
+            diagnostic = (
+                response_diagnostics[-1]
+                if len(response_diagnostics) > diagnostic_count
+                else {}
+            )
+            attempts.append(
+                {
+                    "error": str(exc),
+                    "response_metadata": diagnostic,
+                }
+            )
+            output_path = debug_output_path or input_path.with_name(
+                f"{input_path.stem}_generation_debug.json"
+            )
+            try:
+                _write_generation_debug(
+                    output_path,
+                    "configured-llm-provider",
+                    selected_model,
+                    attempts,
+                )
+            except OSError as debug_exc:
+                raise RuntimeError(
+                    f"{exc} Additionally, provider diagnostics could not be saved: "
+                    f"{debug_exc}"
+                ) from exc
+            raise RuntimeError(
+                f"{exc} Provider diagnostics saved to {output_path}."
+            ) from exc
         raw_response = (
             raw_responses[response_count]
             if len(raw_responses) > response_count

@@ -6,6 +6,7 @@ import argparse
 from functools import lru_cache
 from io import BytesIO
 import json
+import logging
 import re
 from pathlib import Path
 from typing import Any
@@ -18,6 +19,7 @@ _BULLET_PREFIX = re.compile(
     r"^(?:[•●▪‣◦*§\uF0A7]|\uFFFD)\s*|^(?:[-–—]\s+|\d+[.)]\s+)"
 )
 _TABLE_CELL_SEPARATOR = re.compile(r"\s{2,}")
+_LOGGER = logging.getLogger(__name__)
 _IMAGE_EXTENSIONS = {
     ".bmp",
     ".gif",
@@ -380,9 +382,30 @@ def extract_pptx(path: Path) -> dict[str, Any]:
         blocks: list[dict[str, Any]] = []
         for shape in slide.shapes:
             if shape.shape_type == MSO_SHAPE_TYPE.PICTURE:
+                try:
+                    image_data = shape.image.blob
+                except ValueError as exc:
+                    if str(exc) != "no embedded image":
+                        raise
+                    _LOGGER.warning(
+                        "Skipping linked PowerPoint image '%s' on slide %s; "
+                        "the image is not embedded in the presentation.",
+                        shape.name,
+                        slide_number,
+                    )
+                    blocks.append(
+                        {
+                            "type": "image",
+                            "name": shape.name,
+                            "source": f"slide:{slide_number}",
+                            "embedded": False,
+                            "children": [],
+                        }
+                    )
+                    continue
                 blocks.append(
                     _image_node(
-                        shape.image.blob,
+                        image_data,
                         shape.name,
                         source=f"slide:{slide_number}",
                     )

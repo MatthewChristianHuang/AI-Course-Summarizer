@@ -41,6 +41,7 @@ from backend_tools.normalizer import (
     canonical_bloom_level,
 )
 from backend_tools.schema_validation import validate_json_schema
+from backend_tools.skillsfuture import custom_job_role, recommend_job_roles
 from backend_tools.storage import create_store, new_id, utc_now
 from backend_tools.web_reports import render_pdf
 
@@ -464,6 +465,24 @@ def create_app(data_dir: Path | None = None) -> Flask:
                 abort(403)
         return draft
 
+    def job_role_draft(
+        draft_id: str,
+    ) -> tuple[dict[str, Any], dict[str, Any]]:
+        if is_admin():
+            abort(403)
+        try:
+            draft = store.get_draft(draft_id)
+        except ValueError:
+            abort(404)
+        if not isinstance(draft, dict) or draft.get("kind") != "job_role_review":
+            abort(404)
+        course = find_node(draft.get("course_id", ""), "COURSE")
+        if not accessible_course(course):
+            abort(403)
+        if draft.get("created_by") != session.get("user_id", "demo-lecturer"):
+            abort(403)
+        return draft, course
+
     def next_course_sequence(course_id: str) -> int:
         sequences = [
             lecture.get("metadata", {}).get("sequence_number")
@@ -837,6 +856,175 @@ def create_app(data_dir: Path | None = None) -> Flask:
             school=school,
             lectures=lectures,
             movable_lectures=movable_lectures,
+        )
+
+    @app.post("/courses/<course_id>/potential-jobs/suggest")
+    def suggest_course_job_roles(course_id: str) -> Any:
+        if is_admin():
+            abort(403)
+        course = find_node(course_id, "COURSE")
+        if not accessible_course(course):
+            abort(403)
+        if request.form.get("use_ai_skillsfuture") != "on":
+            flash(
+                "Confirm that course outcomes and shortlisted SkillsFuture items "
+                "may be sent to the configured AI provider.",
+                "error",
+            )
+            return redirect(url_for("course_detail", course_id=course_id))
+        outcomes = course.get("parsed_data", {}).get("learning_outcomes", [])
+        try:
+            recommendations = recommend_job_roles(outcomes, store.data_dir)
+            existing_roles = course.get("parsed_data", {}).get(
+                "potential_job_roles", []
+            )
+            candidates_by_id = {
+                role["role_id"]: role
+                for role in (
+                    existing_roles if isinstance(existing_roles, list) else []
+                )
+                if isinstance(role, dict) and isinstance(role.get("role_id"), str)
+            }
+            candidates_by_id.update(
+                {
+                    role["role_id"]: role
+                    for role in recommendations
+                    if isinstance(role.get("role_id"), str)
+                }
+            )
+            draft_id = new_id()
+            store.add_draft(
+                draft_id,
+                {
+                    "kind": "job_role_review",
+                    "created_by": session.get("user_id", "demo-lecturer"),
+                    "course_id": course_id,
+                    "suggestions": list(candidates_by_id.values()),
+                    "created_at": utc_now(),
+                },
+            )
+        except (FileNotFoundError, OSError, RuntimeError, ValueError) as exc:
+            flash(str(exc), "error")
+            return redirect(url_for("course_detail", course_id=course_id))
+        return redirect(
+            url_for("confirm_course_job_roles", draft_id=draft_id)
+        )
+
+    @app.route("/courses/job-role-drafts/<draft_id>", methods=["GET", "POST"])
+    def confirm_course_job_roles(draft_id: str) -> Any:
+        draft, course = job_role_draft(draft_id)
+        suggestions = draft.get("suggestions", [])
+        if not isinstance(suggestions, list) or any(
+            not isinstance(role, dict)
+            or not isinstance(role.get("role_id"), str)
+            or not isinstance(role.get("job_role"), str)
+            for role in suggestions
+        ):
+            raise RuntimeError("The job-role review draft is invalid.")
+
+        if request.method == "GET":
+            return render_template(
+                "course_job_roles_review.html",
+                course=course,
+                draft_id=draft_id,
+                suggestions=suggestions,
+                selected_role_ids={
+                    role["role_id"] for role in suggestions
+                },
+                manual_roles="",
+                error=None,
+            )
+
+        if request.form.get("action") == "discard":
+            store.delete_draft(draft_id)
+            flash("Job-role review discarded.", "success")
+            return redirect(
+                url_for("course_detail", course_id=course["_id"])
+            )
+
+        selected_ids = list(dict.fromkeys(request.form.getlist("selected_job_roles")))
+        suggestions_by_id = {
+            role["role_id"]: role for role in suggestions
+        }
+        unknown_ids = set(selected_ids) - suggestions_by_id.keys()
+        manual_roles_text = request.form.get("additional_job_roles", "")
+        manual_roles = [
+            " ".join(line.split())
+            for line in manual_roles_text.splitlines()
+            if line.strip()
+        ]
+        error = None
+        if unknown_ids:
+            error = "The selected job roles were invalid. Refresh and try again."
+        elif len(manual_roles) > 25 or any(len(role) > 160 for role in manual_roles):
+            error = "Add at most 25 job roles, each no longer than 160 characters."
+        elif len(selected_ids) + len(manual_roles) > 50:
+            error = "A course can have at most 50 potential job roles."
+
+        if error is None:
+            confirmed_roles: dict[str, dict[str, Any]] = {
+                role_id: suggestions_by_id[role_id]
+                for role_id in selected_ids
+            }
+            for role_name in manual_roles:
+                role = custom_job_role(role_name)
+                confirmed_roles.setdefault(role["role_id"], role)
+
+            parsed_data = dict(course.get("parsed_data", {}))
+            parsed_data["potential_job_roles"] = list(confirmed_roles.values())
+            try:
+                store.update_node(course["_id"], {"parsed_data": parsed_data})
+                store.delete_draft(draft_id)
+            except (KeyError, RuntimeError, ValueError) as exc:
+                error = str(exc)
+            else:
+                flash(
+                    f"Saved {len(confirmed_roles)} potential job role(s) for "
+                    f"{course['code']}.",
+                    "success",
+                )
+                return redirect(
+                    url_for("course_detail", course_id=course["_id"])
+                )
+
+        return render_template(
+            "course_job_roles_review.html",
+            course=course,
+            draft_id=draft_id,
+            suggestions=suggestions,
+            selected_role_ids=set(selected_ids),
+            manual_roles=manual_roles_text,
+            error=error,
+        )
+
+    @app.get("/jobs/<role_id>")
+    def job_role_detail(role_id: str) -> Any:
+        associated_courses: list[dict[str, Any]] = []
+        job_role: dict[str, Any] | None = None
+        for course in store.list_nodes("COURSE"):
+            if not accessible_course(course):
+                continue
+            roles = course.get("parsed_data", {}).get("potential_job_roles", [])
+            if not isinstance(roles, list):
+                continue
+            role = next(
+                (
+                    item
+                    for item in roles
+                    if isinstance(item, dict) and item.get("role_id") == role_id
+                ),
+                None,
+            )
+            if role is None:
+                continue
+            job_role = role
+            associated_courses.append(course)
+        if job_role is None:
+            abort(404)
+        return render_template(
+            "job_role.html",
+            job_role=job_role,
+            courses=associated_courses,
         )
 
     @app.post("/courses/<course_id>/delete")

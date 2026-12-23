@@ -3,16 +3,14 @@
 from __future__ import annotations
 
 import json
-from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
 
 from backend_tools.llm_config import (
     OUTCOME_CONSOLIDATION_PROMPT,
     OUTCOME_CORRECTION_PROMPT,
     api_key as configured_api_key,
-    chat_completions_url,
     model_name,
 )
+from backend_tools.llm_client import chat_completion_content
 
 _MIN_OUTCOMES = 10
 _MAX_OUTCOMES = 15
@@ -48,53 +46,7 @@ def _completion(
     api_key: str,
     timeout: float,
 ) -> str:
-    payload = {
-        "model": model,
-        "stream": False,
-        "response_format": {"type": "json_object"},
-        "messages": messages,
-    }
-    request = Request(
-        chat_completions_url(),
-        data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-        headers={
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json",
-        },
-        method="POST",
-    )
-    try:
-        with urlopen(request, timeout=timeout) as response:
-            result = json.loads(response.read().decode("utf-8"))
-    except HTTPError as exc:
-        raise RuntimeError(
-            f"The LLM provider returned HTTP {exc.code}. Check the API key, model "
-            "availability, account limits, and provider response."
-        ) from exc
-    except URLError as exc:
-        raise RuntimeError(
-            f"Could not reach the configured LLM endpoint: {exc.reason}. "
-            "Check the network connection and endpoint URL."
-        ) from exc
-    except TimeoutError as exc:
-        raise RuntimeError(
-            f"The configured LLM endpoint did not respond within {timeout} seconds."
-        ) from exc
-    except json.JSONDecodeError as exc:
-        raise RuntimeError("The LLM provider returned an invalid response object.") from exc
-
-    if not isinstance(result, dict):
-        raise RuntimeError("The LLM provider returned an invalid response object.")
-    choices = result.get("choices")
-    if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
-        error = result.get("error")
-        message = error.get("message") if isinstance(error, dict) else None
-        detail = message if isinstance(message, str) else "unexpected response format"
-        raise RuntimeError(f"The LLM provider did not return a completion: {detail}.")
-    message = choices[0].get("message")
-    if not isinstance(message, dict) or not isinstance(message.get("content"), str):
-        raise RuntimeError("The LLM provider returned an empty or unexpected completion.")
-    return message["content"]
+    return chat_completion_content(messages, model, api_key, timeout)
 
 
 def _generate_learning_outcomes(

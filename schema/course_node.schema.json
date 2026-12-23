@@ -79,6 +79,93 @@
         },
         "overall_bloom_level": {
           "type": "string"
+        },
+        "potential_job_roles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "role_id",
+              "job_role",
+              "sector",
+              "track",
+              "source",
+              "match_score",
+              "matched_outcomes",
+              "matched_items"
+            ],
+            "properties": {
+              "role_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "job_role": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sector": {
+                "type": "string"
+              },
+              "track": {
+                "type": "string"
+              },
+              "source": {
+                "enum": ["skillsfuture", "user"]
+              },
+              "match_score": {
+                "type": ["number", "null"],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "matched_outcomes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "matched_items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "knowledge_ability_item",
+                    "tsc_code",
+                    "tsc_title",
+                    "classification",
+                    "match_score"
+                  ],
+                  "properties": {
+                    "knowledge_ability_item": {
+                      "type": "string"
+                    },
+                    "tsc_code": {
+                      "type": "string"
+                    },
+                    "tsc_title": {
+                      "type": "string"
+                    },
+                    "classification": {
+                      "type": "string"
+                    },
+                    "matched_outcome": {
+                      "type": "string"
+                    },
+                    "match_score": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "match_reason": {
+                      "type": "string",
+                      "maxLength": 300
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "additionalProperties": false
+          }
         }
       },
       "additionalProperties": true

@@ -31,6 +31,38 @@
   </div>
 </section>
 
+<section class="content-section">
+  <div class="section-heading">
+    <div><p class="eyebrow">SKILLSFUTURE</p><h2>Potential job roles</h2></div>
+  </div>
+  <p class="muted">Use AI to compare course learning outcomes with relevant SkillsFuture Knowledge / Ability items. The workbook is refreshed from the official source at least every seven days.</p>
+  {% set job_roles = course.parsed_data.potential_job_roles or [] %}
+  {% if job_roles %}
+  <ul class="outcome-list">
+    {% for role in job_roles %}
+    <li>
+      <a href="{{ url_for('job_role_detail', role_id=role.role_id) }}"><strong>{{ role.job_role }}</strong></a>
+      {% if role.sector or role.track %}<span class="muted small"> · {{ role.sector }}{% if role.sector and role.track %} / {% endif %}{{ role.track }}</span>{% endif %}
+      {% if role.matched_outcomes %}<small>Matched to: {{ role.matched_outcomes|join("; ") }}</small>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">No potential job roles have been confirmed for this course.</p>
+  {% endif %}
+  {% if not is_admin %}
+  <form method="post" action="{{ url_for('suggest_course_job_roles', course_id=course._id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label class="consent" for="use-ai-skillsfuture">
+      <input id="use-ai-skillsfuture" type="checkbox" name="use_ai_skillsfuture" required>
+      Send the course learning outcomes and shortlisted SkillsFuture items to the configured AI provider for matching.
+    </label>
+    <p class="privacy-note">The workbook stays local. Only the outcomes and a shortlist of candidate items are sent, and only when this box is checked.</p>
+    <button class="button button-outline" type="submit">Find and review potential jobs</button>
+  </form>
+  {% endif %}
+</section>
+
 {% if not is_admin and movable_lectures %}
 <section class="panel compact-panel">
   <div class="section-heading"><div><p class="eyebrow">PERSONAL LIBRARY</p><h2>Add an existing lecture</h2></div></div>

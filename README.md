@@ -33,7 +33,10 @@ resolution are centralized in [`llm_config.py`](./backend_tools/llm_config.py).
 The defaults use OpenRouter. For another OpenAI-compatible chat-completions
 provider, set `LLM_API_URL`, `LLM_API_KEY`, and `LLM_MODEL`; existing
 `LLM_URL`, `OPENROUTER_API_KEY`, and `OPENROUTER_MODEL` settings remain
-supported as fallback names.
+supported as fallback names. Reasoning models default to a 1,024-token
+reasoning budget so reasoning does not consume the full response budget before
+the requested JSON is produced. Set `LLM_REASONING_MAX_TOKENS=0` to disable the
+reasoning limit or use another non-negative value supported by the provider.
 
 ## Run the web app
 
@@ -58,6 +61,21 @@ role selector is for demonstrating the workflows and is not authentication or
 access control. Do not expose this app to the internet or use it for sensitive
 materials without adding real identity, authorization, and deployment
 security.
+
+Courses can also generate SkillsFuture potential job-role suggestions from
+their confirmed learning outcomes. The app retrieves a shortlist of Knowledge /
+Ability items locally, asks the configured AI provider to assess semantic
+relevance, then joins selected items to roles through their TSC_CCS codes.
+Lecturers must explicitly consent before outcomes and shortlisted workbook
+items are sent to the configured provider. The full workbook stays local.
+The workbook is refreshed from the official SkillsFuture source every 168
+hours by default and cached at
+`app_data/skillsfuture/skillsfuture-framework-dataset.xlsx` (or under the
+configured `LECTURE_APP_DATA_DIR`). Set `SKILLSFUTURE_DATASET_REFRESH_HOURS`
+to change the refresh interval, or `SKILLSFUTURE_DATASET_URL` to use a trusted
+source mirror. Lecturers review suggestions before they are saved, and can
+remove suggestions or add their own roles. A job-role page lists all courses
+in the current user's scope that share that role.
 
 Persistent app data defaults to the project’s `app_data/` directory. It
 contains:

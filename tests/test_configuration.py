@@ -5,7 +5,12 @@ from pathlib import Path
 from unittest.mock import patch
 
 from backend_tools.local_store import LocalStore
-from backend_tools.llm_config import api_key, chat_completions_url, model_name
+from backend_tools.llm_config import (
+    api_key,
+    chat_completions_url,
+    model_name,
+    reasoning_options,
+)
 from backend_tools.storage import create_store, new_id
 
 
@@ -56,6 +61,32 @@ class ConfigurationTests(unittest.TestCase):
             self.assertTrue(store.drafts_dir.is_dir())
             self.assertEqual(len(new_id()), 32)
             self.assertEqual(len(LocalStore.new_id()), 32)
+
+    def test_reasoning_budget_can_be_configured_or_disabled(self) -> None:
+        with patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(reasoning_options(), {"max_tokens": 1024})
+
+        with patch.dict(
+            os.environ,
+            {"LLM_REASONING_MAX_TOKENS": "512"},
+            clear=True,
+        ):
+            self.assertEqual(reasoning_options(), {"max_tokens": 512})
+
+        with patch.dict(
+            os.environ,
+            {"LLM_REASONING_MAX_TOKENS": "0"},
+            clear=True,
+        ):
+            self.assertEqual(reasoning_options(), {})
+
+        with patch.dict(
+            os.environ,
+            {"LLM_REASONING_MAX_TOKENS": "-1"},
+            clear=True,
+        ):
+            with self.assertRaisesRegex(ValueError, "non-negative integer"):
+                reasoning_options()
 
 
 if __name__ == "__main__":
