@@ -4,7 +4,6 @@ from pathlib import Path
 from unittest.mock import patch
 
 from app import _node, create_app
-from backend_tools.skillsfuture import custom_job_role
 
 
 class SkillsFutureRouteTests(unittest.TestCase):
@@ -80,12 +79,17 @@ class SkillsFutureRouteTests(unittest.TestCase):
             "role_id": "skillsfuture-database-administrator",
             "job_role": "Database Administrator",
         }
-        additional_role = custom_job_role("Product Analyst")
+        additional_role = {
+            "role_id": "skillsfuture-product-analyst",
+            "job_role": "Product Analyst",
+            "sector": "Infocomm Technology",
+            "track": "Product Management",
+        }
 
         with patch(
             "app.recommend_job_roles",
             return_value=[suggested_role, rejected_role],
-        ):
+        ), patch("app.job_role_options", return_value=[additional_role]):
             response = self.client.post(
                 f"/courses/{self.course['_id']}/potential-jobs/suggest",
                 data={
@@ -98,13 +102,14 @@ class SkillsFutureRouteTests(unittest.TestCase):
         review = self.client.get(review_url)
         self.assertEqual(review.status_code, 200)
         self.assertIn(b"Design relational data models using SQL", review.data)
+        self.assertIn(b"Product Analyst", review.data)
 
         response = self.client.post(
             review_url,
             data={
                 "csrf_token": self.csrf_token,
                 "selected_job_roles": [suggested_role["role_id"]],
-                "additional_job_roles": "Product Analyst",
+                "additional_job_role_ids": [additional_role["role_id"]],
                 "action": "confirm",
             },
         )
@@ -119,7 +124,9 @@ class SkillsFutureRouteTests(unittest.TestCase):
         self.assertIn(b"Data Analyst", course_page.data)
         self.assertIn(b"Product Analyst", course_page.data)
 
-        with patch("app.recommend_job_roles", return_value=[suggested_role]):
+        with patch(
+            "app.recommend_job_roles", return_value=[suggested_role]
+        ), patch("app.job_role_options", return_value=[additional_role]):
             response = self.client.post(
                 f"/courses/{self.other_course['_id']}/potential-jobs/suggest",
                 data={
@@ -166,6 +173,39 @@ class SkillsFutureRouteTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 302)
         recommend.assert_not_called()
+
+    def test_only_roles_from_catalogue_can_be_added(self) -> None:
+        draft_id = self.store.new_id()
+        catalogue_role = {
+            "role_id": "skillsfuture-data-analyst",
+            "job_role": "Data Analyst",
+            "sector": "Infocomm Technology",
+            "track": "Data",
+        }
+        self.store.add_draft(
+            draft_id,
+            {
+                "kind": "job_role_review",
+                "created_by": "demo-lecturer",
+                "course_id": self.course["_id"],
+                "suggestions": [],
+                "available_roles": [catalogue_role],
+            },
+        )
+
+        response = self.client.post(
+            f"/courses/job-role-drafts/{draft_id}",
+            data={
+                "csrf_token": self.csrf_token,
+                "additional_job_role_ids": ["not-in-the-skillsfuture-catalogue"],
+                "action": "confirm",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Select additional roles from the SkillsFuture list", response.data)
+        saved = self.store.get_node(self.course["_id"])
+        self.assertNotIn("potential_job_roles", saved["parsed_data"])
 
 
 if __name__ == "__main__":

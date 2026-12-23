@@ -41,7 +41,7 @@ from backend_tools.normalizer import (
     canonical_bloom_level,
 )
 from backend_tools.schema_validation import validate_json_schema
-from backend_tools.skillsfuture import custom_job_role, recommend_job_roles
+from backend_tools.skillsfuture import job_role_options, recommend_job_roles
 from backend_tools.storage import create_store, new_id, utc_now
 from backend_tools.web_reports import render_pdf
 
@@ -875,6 +875,7 @@ def create_app(data_dir: Path | None = None) -> Flask:
         outcomes = course.get("parsed_data", {}).get("learning_outcomes", [])
         try:
             recommendations = recommend_job_roles(outcomes, store.data_dir)
+            available_roles = job_role_options(store.data_dir)
             existing_roles = course.get("parsed_data", {}).get(
                 "potential_job_roles", []
             )
@@ -900,6 +901,7 @@ def create_app(data_dir: Path | None = None) -> Flask:
                     "created_by": session.get("user_id", "demo-lecturer"),
                     "course_id": course_id,
                     "suggestions": list(candidates_by_id.values()),
+                    "available_roles": available_roles,
                     "created_at": utc_now(),
                 },
             )
@@ -921,6 +923,19 @@ def create_app(data_dir: Path | None = None) -> Flask:
             for role in suggestions
         ):
             raise RuntimeError("The job-role review draft is invalid.")
+        available_roles = draft.get("available_roles", [])
+        if not isinstance(available_roles, list) or any(
+            not isinstance(role, dict)
+            or not isinstance(role.get("role_id"), str)
+            or not isinstance(role.get("job_role"), str)
+            or not isinstance(role.get("sector"), str)
+            or not isinstance(role.get("track"), str)
+            for role in available_roles
+        ):
+            raise RuntimeError("The SkillsFuture job-role catalogue is invalid.")
+        available_roles_by_id = {
+            role["role_id"]: role for role in available_roles
+        }
 
         if request.method == "GET":
             return render_template(
@@ -931,7 +946,8 @@ def create_app(data_dir: Path | None = None) -> Flask:
                 selected_role_ids={
                     role["role_id"] for role in suggestions
                 },
-                manual_roles="",
+                available_roles=available_roles,
+                selected_catalog_role_ids=set(),
                 error=None,
             )
 
@@ -943,22 +959,22 @@ def create_app(data_dir: Path | None = None) -> Flask:
             )
 
         selected_ids = list(dict.fromkeys(request.form.getlist("selected_job_roles")))
+        selected_catalog_ids = list(
+            dict.fromkeys(request.form.getlist("additional_job_role_ids"))
+        )
         suggestions_by_id = {
             role["role_id"]: role for role in suggestions
         }
         unknown_ids = set(selected_ids) - suggestions_by_id.keys()
-        manual_roles_text = request.form.get("additional_job_roles", "")
-        manual_roles = [
-            " ".join(line.split())
-            for line in manual_roles_text.splitlines()
-            if line.strip()
-        ]
+        unknown_catalog_ids = set(selected_catalog_ids) - available_roles_by_id.keys()
         error = None
         if unknown_ids:
             error = "The selected job roles were invalid. Refresh and try again."
-        elif len(manual_roles) > 25 or any(len(role) > 160 for role in manual_roles):
-            error = "Add at most 25 job roles, each no longer than 160 characters."
-        elif len(selected_ids) + len(manual_roles) > 50:
+        elif unknown_catalog_ids:
+            error = "Select additional roles from the SkillsFuture list."
+        elif len(selected_catalog_ids) > 25:
+            error = "Add at most 25 extra job roles at a time."
+        elif len(set(selected_ids) | set(selected_catalog_ids)) > 50:
             error = "A course can have at most 50 potential job roles."
 
         if error is None:
@@ -966,9 +982,18 @@ def create_app(data_dir: Path | None = None) -> Flask:
                 role_id: suggestions_by_id[role_id]
                 for role_id in selected_ids
             }
-            for role_name in manual_roles:
-                role = custom_job_role(role_name)
-                confirmed_roles.setdefault(role["role_id"], role)
+            for role_id in selected_catalog_ids:
+                option = available_roles_by_id[role_id]
+                confirmed_roles.setdefault(
+                    role_id,
+                    {
+                        **option,
+                        "source": "skillsfuture",
+                        "match_score": None,
+                        "matched_outcomes": [],
+                        "matched_items": [],
+                    },
+                )
 
             parsed_data = dict(course.get("parsed_data", {}))
             parsed_data["potential_job_roles"] = list(confirmed_roles.values())
@@ -993,7 +1018,8 @@ def create_app(data_dir: Path | None = None) -> Flask:
             draft_id=draft_id,
             suggestions=suggestions,
             selected_role_ids=set(selected_ids),
-            manual_roles=manual_roles_text,
+            available_roles=available_roles,
+            selected_catalog_role_ids=set(selected_catalog_ids),
             error=error,
         )
 

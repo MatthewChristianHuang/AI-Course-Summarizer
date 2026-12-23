@@ -7,7 +7,7 @@
 </nav>
 <section class="content-section">
   <div class="section-heading"><div><p class="eyebrow">SKILLSFUTURE · {{ course.code }}</p><h1>Review potential job roles</h1></div></div>
-  <p class="muted">Confirm the suggestions to save them to this course. Uncheck roles to remove them, or add your own below. Suggested matches include the learning outcome and Knowledge / Ability evidence used.</p>
+  <p class="muted">Confirm the suggestions to save them to this course. Uncheck roles to remove them, or add roles from the SkillsFuture workbook below. Suggested matches include the learning outcome and Knowledge / Ability evidence used.</p>
   {% if error %}<div class="flash flash-error" role="alert">{{ error }}</div>{% endif %}
   <form method="post">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
@@ -33,11 +33,20 @@
       </table>
     </div>
     {% else %}
-    <div class="empty-state"><strong>No SkillsFuture roles matched these outcomes.</strong><span>You can still add job roles manually.</span></div>
+    <div class="empty-state"><strong>No SkillsFuture roles matched these outcomes.</strong><span>You can still choose roles from the SkillsFuture catalogue below.</span></div>
     {% endif %}
     <div class="field-stack">
-      <label for="additional_job_roles">Add job roles (one per line)</label>
-      <textarea id="additional_job_roles" name="additional_job_roles" rows="5" maxlength="4096" placeholder="For example: Product Analyst">{{ manual_roles }}</textarea>
+      <label for="job-role-search">Add roles from the SkillsFuture catalogue ({{ available_roles|length }} options)</label>
+      <input id="job-role-search" type="search" placeholder="Filter by job role, sector, or track" autocomplete="off">
+      <label class="visually-hidden" for="additional_job_role_ids">Select additional SkillsFuture job roles</label>
+      <select id="additional_job_role_ids" name="additional_job_role_ids" multiple size="10">
+        {% for role in available_roles %}
+        <option value="{{ role.role_id }}" data-search="{{ (role.job_role ~ ' ' ~ role.sector ~ ' ' ~ role.track)|lower }}" {% if role.role_id in selected_catalog_role_ids %}selected{% endif %}>
+          {{ role.job_role }}{% if role.sector or role.track %} — {{ role.sector }}{% if role.sector and role.track %} / {% endif %}{{ role.track }}{% endif %}
+        </option>
+        {% endfor %}
+      </select>
+      <small class="muted">Select up to 25 additional roles. Use Ctrl (Windows) or Command (Mac) to select more than one.</small>
     </div>
     <div class="hero-actions">
       <button class="button" type="submit" name="action" value="confirm">Save confirmed job roles</button>
@@ -45,4 +54,16 @@
     </div>
   </form>
 </section>
+<script>
+  const jobRoleSearch = document.getElementById("job-role-search");
+  const jobRoleOptions = [...document.querySelectorAll("#additional_job_role_ids option")];
+  if (jobRoleSearch) {
+    jobRoleSearch.addEventListener("input", () => {
+      const query = jobRoleSearch.value.trim().toLocaleLowerCase();
+      for (const option of jobRoleOptions) {
+        option.hidden = !option.dataset.search.includes(query);
+      }
+    });
+  }
+</script>
 {% endblock %}

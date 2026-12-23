@@ -62,6 +62,7 @@ class _Role:
 @dataclass(frozen=True)
 class _DatasetIndex:
     roles_by_code: dict[str, tuple[_Role, ...]]
+    all_roles: tuple[_Role, ...]
     inverse_document_frequency: dict[str, float]
     document_count: int
 
@@ -71,22 +72,6 @@ def _role_id(sector: str, track: str, job_role: str) -> str:
         (sector.casefold().strip(), track.casefold().strip(), job_role.casefold().strip())
     )
     return hashlib.sha256(identity.encode("utf-8")).hexdigest()
-
-
-def custom_job_role(job_role: str) -> dict[str, Any]:
-    """Create a stable user-defined role entry for a course."""
-    normalized_name = " ".join(job_role.split())
-    identity = f"custom\0{normalized_name.casefold()}"
-    return {
-        "role_id": hashlib.sha256(identity.encode("utf-8")).hexdigest(),
-        "job_role": normalized_name,
-        "sector": "",
-        "track": "",
-        "source": "user",
-        "match_score": None,
-        "matched_outcomes": [],
-        "matched_items": [],
-    }
 
 
 def _dataset_path(data_dir: Path) -> Path:
@@ -230,6 +215,7 @@ def _load_index(path: str, modified_ns: int) -> _DatasetIndex:
         sector_index = _column(role_headers, "Sector", role_sheet_name)
         track_index = _column(role_headers, "Track", role_sheet_name)
         roles_by_code: dict[str, set[_Role]] = {}
+        all_roles: set[_Role] = set()
         for row in role_sheet.iter_rows(min_row=2, values_only=True):
             code = _text(_row_value(row, role_code_index))
             job_role = _text(_row_value(row, role_name_index))
@@ -239,6 +225,7 @@ def _load_index(path: str, modified_ns: int) -> _DatasetIndex:
             track = _text(_row_value(row, track_index))
             role = _Role(_role_id(sector, track, job_role), job_role, sector, track)
             roles_by_code.setdefault(code, set()).add(role)
+            all_roles.add(role)
 
         ka_sheet = workbook[ka_sheet_name]
         ka_headers = _headers(ka_sheet)
@@ -287,11 +274,38 @@ def _load_index(path: str, modified_ns: int) -> _DatasetIndex:
                 code: tuple(sorted(roles, key=lambda role: role.job_role.casefold()))
                 for code, roles in roles_by_code.items()
             },
+            all_roles=tuple(
+                sorted(
+                    all_roles,
+                    key=lambda role: (
+                        role.job_role.casefold(),
+                        role.sector.casefold(),
+                        role.track.casefold(),
+                    ),
+                )
+            ),
             inverse_document_frequency=inverse_document_frequency,
             document_count=document_count,
         )
     finally:
         workbook.close()
+
+
+def job_role_options(data_dir: Path) -> list[dict[str, str]]:
+    """Return unique job roles from the current SkillsFuture workbook."""
+    workbook_path = _dataset_path(data_dir)
+    _ensure_dataset(workbook_path)
+    stat = workbook_path.stat()
+    index = _load_index(str(workbook_path), stat.st_mtime_ns)
+    return [
+        {
+            "role_id": role.role_id,
+            "job_role": role.job_role,
+            "sector": role.sector,
+            "track": role.track,
+        }
+        for role in index.all_roles
+    ]
 
 
 def _matched_records(

@@ -74,7 +74,8 @@ hours by default and cached at
 configured `LECTURE_APP_DATA_DIR`). Set `SKILLSFUTURE_DATASET_REFRESH_HOURS`
 to change the refresh interval, or `SKILLSFUTURE_DATASET_URL` to use a trusted
 source mirror. Lecturers review suggestions before they are saved, and can
-remove suggestions or add their own roles. A job-role page lists all courses
+remove suggestions or add roles from the SkillsFuture workbook catalogue. A
+job-role page lists all courses
 in the current user's scope that share that role.
 
 Persistent app data defaults to the project’s `app_data/` directory. It

@@ -11,6 +11,7 @@ from backend_tools.skillsfuture import (
     _dataset_needs_refresh,
     _download_dataset,
     _ensure_dataset,
+    job_role_options,
     recommend_job_roles,
 )
 
@@ -114,6 +115,17 @@ class SkillsFutureTests(unittest.TestCase):
             )
             workbook.save(workbook_path)
 
+            options = job_role_options(data_dir)
+            self.assertEqual(
+                {role["job_role"] for role in options},
+                {"Data Analyst", "Database Administrator", "Data Quality Analyst"},
+            )
+            self.assertTrue(
+                all(
+                    {"role_id", "job_role", "sector", "track"} <= role.keys()
+                    for role in options
+                )
+            )
             outcomes = ["Design relational data models using SQL."]
 
             def ai_response(messages, model, api_key, **kwargs):
